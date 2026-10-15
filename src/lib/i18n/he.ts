@@ -801,14 +801,16 @@ export const he = {
   help: {
     title: SCREEN_NAMES.help,
     /**
-     * **The user's own wording, 2026-10-01, used verbatim**, in place of the
-     * artboard's lead.
+     * **The user's own wording, used verbatim.**
      *
      * It is impersonal — `ניתן`, never `אני` — so the screen is never given a
-     * gender in any sentence it says, and it states the boundary as well as the
-     * purpose: navigation and where to press, not the law itself.
+     * gender in any sentence it says, and it names all three kinds of answer
+     * the panel gives: where to go, which presses a gesture takes, and what the
+     * account itself knows. The marking is named last because it is the one
+     * thing here that writes: a sentence is read as a proposal and waits for a
+     * press (item 24).
      */
-    lead: "כאן ניתן לשאול שאלות לניווט באתר ועל מה ללחוץ כדי לבצע פעולה מסוימת. אפשר לכתוב או לבחור מהרשימה.",
+    lead: "כאן ניתן לשאול שאלות על הניווט באתר, על מה ללחוץ כדי לבצע פעולה, ועל מה שהחשבון עצמו יודע — יתרות, תשלומים ומועדים. אפשר גם לתאר סימון במילים ולאשר אותו בלחיצה.",
     /** What the launcher and the search field say. */
     ask: {
       /** The floating control that opens the screen, and its only visible
