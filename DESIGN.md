@@ -5,6 +5,18 @@ every file; this holds the look, and the places the code departs from the canvas
 
 - Source of truth for the look: the Claude Design canvas, home screen `דף הבית v4`:
   https://claude.ai/design/p/b11cf323-ac11-490d-994d-3145e8e07a6b
+- **The canvas is a historical reference and not a live specification, and this
+  file is the record** — the user, 2026-10-15. The artboards were drawn before
+  much of the application existed and were not corrected as it grew: twelve of
+  them still put a circular `?` in the header where the help control is now a
+  floating `עוזר דיגיטלי` pill in the bottom corner, the `הגדרות` artboard
+  draws rows the screen does not have (`דמי טיפול לחברה`, a `ויזת עובד זר`
+  document row) and lacks most of the rows it does have, and neither the
+  assistant's panel nor the first sign-in's one card is drawn at all. **So a
+  disagreement between an artboard and a built screen is settled by the
+  departures below and never by the artboard**, and correcting the canvas is the
+  user's to ask for rather than work that is owed. A screen being built for the
+  first time still reads its artboard — that is what they are for.
 - Tokens (colour, radius, fonts): `src/app/globals.css`. Add or change tokens there, never inline.
 - Type: Assistant for UI; Gveret Levin only for the band's hand-written slogan.
 - RTL, bidi isolation, `dir="auto"`, `translate="no"`: CLAUDE.md "Code conventions".
