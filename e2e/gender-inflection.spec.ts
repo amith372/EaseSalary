@@ -260,3 +260,98 @@ test("the pre-export question names the worker in their own gender", async ({
   await expect(question).toContainText("היו חגים שעבד בהם?");
   await expect(question).not.toContainText("שעבדה");
 });
+
+/**
+ * **The sentence that says the month will be confirmed at the minimum wage**
+ * (items 3, 18 and 31).
+ *
+ * Scenario: the same household and the same worker, on the month
+ * `/month/export` opens by itself. The demo worker's salary is the ₪6,247.65 in
+ * force from 1.4.2025 and the month is valued at the ₪6,443.85 in force from
+ * 1.4.2026, so the salary sits below the minimum and the screen says before the
+ * press that the month will be confirmed at the higher figure — a sentence that
+ * names the worker twice.
+ *
+ * Expected — Hebrew grammar, not the screen: `המשכורת הרשומה לעובדת` and
+ * `בדף העובדת` for a woman, `המשכורת הרשומה לעובד` and `בדף העובד` for a man.
+ *
+ * What it would catch: this sentence drawn from a fixed gender, which
+ * `build_plan.md` carried as unverified because nothing read it through a
+ * browser at all. The masculine read also asserts no feminine form survives,
+ * since `לעובד` is a prefix of `לעובדת` and `העובד` of `העובדת` — so a
+ * masculine `toContainText` would otherwise match the feminine sentence and
+ * report a pass on the exact defect being hunted.
+ */
+test("the raised-wage sentence names the worker in their own gender", async ({
+  page,
+}) => {
+  await useHousehold(page, `gender-${RUN}`, "raised-wage");
+
+  const raised = page.locator("[data-raised]");
+
+  await page.goto("/month/export");
+  await switchToTestWorker(page);
+  await settled(page);
+  await expect(raised).toContainText("המשכורת הרשומה לעובדת");
+  await expect(raised).toContainText("בדף העובדת");
+
+  await chooseGender(page, "male");
+
+  await page.goto("/month/export");
+  await switchToTestWorker(page);
+  await settled(page);
+  await expect(raised).toContainText("המשכורת הרשומה לעובד");
+  await expect(raised).toContainText("בדף העובד");
+  await expect(raised).not.toContainText("לעובדת");
+  await expect(raised).not.toContainText("העובדת");
+});
+
+/**
+ * **The holiday picker's amendment hint** (items 10 and 31).
+ *
+ * Scenario: the `filed` household, where a month of the year is already
+ * confirmed — which is what puts the year's holiday list in force and turns a
+ * move into an agreed amendment. Opening the move form on a chosen holiday then
+ * draws the hint, which names the worker's own page as where the amendment is
+ * kept.
+ *
+ * `build_plan.md` carried this as a sentence no gesture reaches. It does: the
+ * form is the same one `holiday-picker.spec.ts` already fills, and the hint sits
+ * above its fields whenever the list is in force.
+ *
+ * Expected — Hebrew grammar, not the screen: `בדף העובדת` for a woman and
+ * `בדף העובד` for a man.
+ *
+ * What it would catch: the picker drawing this sentence from a fixed gender. The
+ * masculine read also asserts no feminine form survives, since `העובד` is a
+ * prefix of `העובדת`.
+ */
+test("the amendment hint names the worker in their own gender", async ({
+  page,
+}) => {
+  await useHousehold(page, "filed", `amend-${RUN}`);
+
+  const hint = page.locator('[data-role="amendment-hint"]');
+
+  async function openTheMoveForm(): Promise<void> {
+    await page.goto("/settings/holidays");
+    await switchToTestWorker(page);
+    await settled(page);
+    // The first holiday the year holds, whichever it is: what is under test is
+    // the sentence the form draws, not which date it was opened on.
+    await page
+      .getByRole("button", { name: /^להעביר את החג/ })
+      .first()
+      .click();
+    await settled(page);
+  }
+
+  await openTheMoveForm();
+  await expect(hint).toContainText("בדף העובדת");
+
+  await chooseGender(page, "male");
+
+  await openTheMoveForm();
+  await expect(hint).toContainText("בדף העובד");
+  await expect(hint).not.toContainText("העובדת");
+});

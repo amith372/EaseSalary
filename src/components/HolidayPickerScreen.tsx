@@ -776,6 +776,11 @@ function DateForm({
         {hint ? (
           <span
             dir="auto"
+            // The suite's handle on this sentence, by what it is rather than by
+            // the Hebrew in it (`CLAUDE.md` rule 10): it names the worker and so
+            // has to be read in both genders (item 31), and the masculine form
+            // is a prefix of the feminine one.
+            data-role="amendment-hint"
             className="max-w-[62ch] text-[13px] leading-[1.5] font-light text-ink-quiet text-pretty"
           >
             {hint}
