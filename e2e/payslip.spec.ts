@@ -34,6 +34,11 @@ const RUN = Date.now().toString(36);
 /** The last month of the demo that has ended, given a `today` in September —
  * the same figure `month-export.spec.ts` names. */
 const ENDED = "אוגוסט 2026";
+/** ₪6,443.85 — the minimum wage in force from 1.4.2026, which is the rate every
+ * month from April on is valued at and confirmed at (specs.md item 4). The
+ * figure is `חודש  4.26` of the family's 2026 workbook and is not read back
+ * from the application. */
+const MINIMUM_WAGE_FROM_APRIL_2026 = 644385;
 const ENDED_QUERY = "2026-08";
 /** September is the month still running: it has a file, with a warning (item 21). */
 const RUNNING_QUERY = "2026-09";
@@ -155,6 +160,36 @@ test.describe("the payslip (specs.md item 2, criterion 1)", () => {
     await switchToTestWorker(page);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(ENDED);
     await expect(page.locator("[data-payslip-export]")).toHaveCount(1);
+  });
+
+  /**
+   * **Which minimum wage the month was confirmed at, read off the stored
+   * figure.**
+   *
+   * `build_plan.md` carried this as a gap: the payslip prints the figure, but
+   * nothing in the browser read it — so a defect in what is *written* at
+   * confirmation would have been invisible from the interface. It matters
+   * because the pre-export screen prefers what the rates table offers for a
+   * month and falls back to the stored figure only where the table is silent,
+   * so the two can differ with no screen saying which is which.
+   *
+   * Read off `data-confirmed-wage`, which carries the agorot, so the assertion
+   * is on the figure rather than on the Hebrew beside it (rule 10).
+   *
+   * **What it would catch**: a confirmation that stored the rate in force today
+   * instead of the one in force during the month, and a payslip printing the
+   * table's current figure in place of the one the month was actually confirmed
+   * at.
+   */
+  test("says which minimum wage the month was confirmed at", async ({ page }) => {
+    await useHousehold(page, "confirmed-wage", "confirmed");
+    await page.goto(`/month/payslip?month=${ENDED_QUERY}`);
+    await switchToTestWorker(page);
+    await expect(page.locator("[data-confirmed-on]")).toBeVisible();
+    await expect(page.locator("[data-confirmed-wage]")).toHaveAttribute(
+      "data-confirmed-wage",
+      String(MINIMUM_WAGE_FROM_APRIL_2026),
+    );
   });
 
   /**
