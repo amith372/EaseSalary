@@ -106,6 +106,19 @@ async function useBlockedHousehold(page: Page, label: string): Promise<void> {
   ]);
 }
 
+/** The `filed` seed: the demo with two months confirmed and not exported
+ * (`src/lib/dev/seed.ts`), which is the one household here that arrives having
+ * already approved a month. */
+async function useApprovedHousehold(page: Page, label: string): Promise<void> {
+  await page.context().addCookies([
+    {
+      name: "household",
+      value: `filed-e2e-${RUN}-${label}`,
+      url: "http://localhost:3000",
+    },
+  ]);
+}
+
 /** A sentence from `he.ts` as the screen reads it, each figure in its own
  * isolate on the page and all of it one run of text here. */
 function text(said: Said): string {
@@ -192,6 +205,49 @@ test.describe("the questions that open an export (specs.md item 18)", () => {
       );
     });
   }
+
+  /**
+   * **A month the family already approved says so, above the questions**
+   * (specs.md item 18).
+   *
+   * The questions are still asked below it, and that is item 18's own rule
+   * rather than a shortcoming of the line: exporting *begins* with them, so they
+   * are asked again before every export. What the line says is that the family
+   * has been here before and approved this month.
+   *
+   * **The mark is derived and never stored.** The route reads `monthState`, so a
+   * month corrected after being approved loses the mark for free — that
+   * derivation is `monthState.test.ts`'s and is not re-proved here; what this
+   * asserts is the half only a browser can see, that the screen draws it for an
+   * approved month and draws nothing for one nobody has approved.
+   *
+   * **What it would catch**: the line drawn from `confirmedAt` alone, which would
+   * leave it standing on a month that had since been corrected, and the line
+   * drawn on every month whether approved or not — which would tell a family
+   * they had approved a month they had never seen.
+   */
+  test("says so when the month was already approved, and only then", async ({
+    page,
+  }) => {
+    // March 2026, because the `filed` seed confirms months 1 to 4 and this
+    // screen opens by itself on the last month that *ended* — August, which that
+    // household has not approved. Addressed rather than stepped to, so the test
+    // does not depend on how many presses away it is.
+    await useApprovedHousehold(page, "approved");
+    await page.goto("/month/export?month=2026-03");
+    await switchToTestWorker(page);
+    await settled(page);
+    await expect(page.locator("[data-approved-on]")).toBeVisible();
+    // And the questions are still there: the mark does not replace them.
+    await expect(page.locator("[data-question]").first()).toBeVisible();
+
+    // The demo household has approved nothing, so the same screen says nothing.
+    await useHousehold(page, "unapproved");
+    await page.goto("/month/export?month=2026-03");
+    await switchToTestWorker(page);
+    await settled(page);
+    await expect(page.locator("[data-approved-on]")).toHaveCount(0);
+  });
 
   /**
    * The gate itself. A month is not exported by silence: the button is offered

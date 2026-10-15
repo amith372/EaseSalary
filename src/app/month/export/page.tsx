@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { cookies } from "next/headers";
+import { monthState } from "@/lib/engine/monthState";
 import {
   SCRAPE_FAILURE_COOKIE,
   fetchThatFails,
@@ -109,6 +110,14 @@ export default async function BeforeExportPage({
         months: series.map(({ facts }) => ({
           month: facts.month,
           confirmedWage: facts.confirmedWage,
+          // **Approved earlier and not corrected since** (specs.md item 18).
+          // Read from `monthState` rather than from `confirmedAt` alone,
+          // because a correction after the confirmation sends the month back
+          // and the mark has to go back with it — which it does for free,
+          // since the state is derived from the three instants the store keeps
+          // and never from a stored word.
+          approvedOn:
+            monthState(facts) === "corrected" ? undefined : facts.confirmedAt,
           baseMonthlySalaryAgorot: salaryFor(profile, facts.month),
           questions: exportQuestions(facts, today),
           blocks: blocksExport(facts, today),

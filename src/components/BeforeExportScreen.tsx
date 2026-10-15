@@ -14,7 +14,7 @@ import {
   sameMonth,
 } from "@/lib/dates";
 import type { RestDay } from "@/lib/dates";
-import { monthLabel } from "@/lib/dateLabels";
+import { fullDayLabel, monthLabel } from "@/lib/dateLabels";
 import type {
   ExportBlockKey,
   ExportQuestion,
@@ -66,6 +66,13 @@ export interface MonthBeforeExport {
    * with a warning, not refused (specs.md item 21). */
   stillRunning: boolean;
   openSpell: { spanId: string; from: IsoDate } | null;
+  /**
+   * The day the family approved this month, where they have and have not
+   * corrected it since (specs.md item 18). `undefined` for a month they have
+   * not approved, and for one they have corrected after approving — the route
+   * reads both off `monthState`, so the mark goes back when the month does.
+   */
+  approvedOn?: string;
   /** `null` in a month that owes no recuperation, which is eleven months of
    * twelve (specs.md item 15). */
   recuperation: {
@@ -184,6 +191,16 @@ export function BeforeExportScreen({
             onMonthChange={setMonth}
           />
         </div>
+        {/* Above the lead, because it is about the month rather than about the
+            screen: a family that has been here before reads first that they
+            already approved this month, and then why the questions are being
+            asked again (item 18). */}
+        {shown?.approvedOn === undefined ? null : (
+          <p data-approved-on dir="auto" className="text-[15px] font-medium text-forest">
+            <span dir="auto">{he.beforeExport.alreadyApproved}</span>
+            <Bidi>{fullDayLabel(shown.approvedOn)}</Bidi>
+          </p>
+        )}
         <p
           dir="auto"
           className="max-w-[62ch] text-[17px] leading-[1.5] font-light text-ink-mute text-pretty sm:text-[18px]"

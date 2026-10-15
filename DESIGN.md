@@ -560,6 +560,17 @@ folded sheet.
 
 ### Before the export
 
+- **A month already approved says so above the lead, which no artboard draws.**
+  `החודש הזה כבר אושר ב־` and the day, in the user's own shape of
+  2026-10-15. **Above the lead and not below it**, because it is about the month
+  where the lead is about the screen: a family that has been here before reads
+  first that they already approved this month, and then why the questions are
+  being asked again. **The questions are not replaced or pre-filled** — that is
+  `specs.md` item 18's own rule, which says exporting *begins* with them, and the
+  user settled on 2026-10-15 that the rule stands rather than keeping the answers
+  (so this line says the family has been here, never that there is nothing to
+  answer). The mark is derived from `monthState` and never stored, so a month
+  corrected after being approved loses it without anything having to clear it.
 - **The income tax has a card of its own, which the canvas does not draw.** The
   tax is confirmed before every export and stored with the month exactly as the
   minimum wage is (`specs.md` item 17), and it had no surface at all: the figure

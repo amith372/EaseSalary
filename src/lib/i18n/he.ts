@@ -3616,6 +3616,18 @@ export const he = {
      * month is approved on the last answer would tell a family a month is filed
      * while nothing has been written. */
     lead: "כמה שאלות קצרות כדי לוודא שמה שסימנת באפליקציה נכון. אחרי המענה אפשר לאשר את החודש ולייצא את הגיליון.",
+    /**
+     * A month approved earlier, said at the top before the questions
+     * (specs.md item 18). The day is joined to it, as `אושר ב־` on the
+     * payslip is.
+     *
+     * **The questions are still asked below it**, and that is item 18's own
+     * rule rather than a shortcoming of this line: exporting *begins* with
+     * them, so they are asked again before every export. What this says is
+     * that the family has been here before and approved this month — not that
+     * there is nothing to answer.
+     */
+    alreadyApproved: "החודש הזה כבר אושר ב־",
 
     /**
      * The minimum-wage confirmation (specs.md item 4). It carries all four
