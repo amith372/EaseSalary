@@ -18,7 +18,17 @@
  * - `implausible` — it was read, and it is outside the range the application's
  *   own stored history allows.
  */
-export type ScrapeFailureKind = "unreachable" | "notFound" | "implausible";
+export const scrapeFailureKinds = [
+  "unreachable",
+  "notFound",
+  "implausible",
+] as const;
+
+/** Derived from the array above rather than written twice, so a kind added to
+ * one is a kind in the other — the rule `thirdPartyKinds` is held to, and for
+ * the same reason: a hand-kept union beside a hand-kept list compiles clean
+ * while they disagree. */
+export type ScrapeFailureKind = (typeof scrapeFailureKinds)[number];
 
 /**
  * A failure a caller can act on.

@@ -7,6 +7,7 @@ import {
   TODAY,
 } from "./household";
 import { he, type Said } from "../src/lib/i18n/he";
+import { SCRAPE_FAILURE_COOKIE } from "../src/lib/forcedScrapeFailure";
 import { formatAgorot, formatRate } from "../src/lib/money";
 import { monthOf, SATURDAY } from "../src/lib/dates";
 import { dayLabel, fullDayLabel, rangeLabel } from "../src/lib/dateLabels";
@@ -68,6 +69,26 @@ async function useHousehold(page: Page, label: string): Promise<void> {
   ]);
 }
 
+/**
+ * Makes the wage source fail in a named way for this browser context, which is
+ * the one state on this screen that no gesture reaches: nothing a user presses
+ * makes kolzchut.org.il stop answering.
+ *
+ * The cookie is refused outside development by `forcedScrapeFailure`, and that
+ * gate plus the proof that each forced page really produces its named kind are
+ * in `src/lib/forcedScrapeFailure.test.ts` — so what is left for the browser is
+ * the half only the browser can see: which sentence the screen draws, and that
+ * the cached figure is still offered under it.
+ */
+async function failTheWageSource(
+  page: Page,
+  kind: "unreachable" | "notFound" | "implausible",
+): Promise<void> {
+  await page.context().addCookies([
+    { name: SCRAPE_FAILURE_COOKIE, value: kind, url: "http://localhost:3000" },
+  ]);
+}
+
 async function settled(page: Page): Promise<void> {
   await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
 }
@@ -126,6 +147,52 @@ async function answerEverything(
 const AUGUST_AGREES = ["holidaysWorked"];
 
 test.describe("the questions that open an export (specs.md item 18)", () => {
+  /**
+   * **The three sentences a family reads when the wage source cannot be used**,
+   * each drawn for its own kind (`specs.md` Part 4: a source that is down may
+   * work in a minute, markup that moved is a defect here, and a figure outside
+   * the plausible range means the page was read and disbelieved).
+   *
+   * **What this would catch that the unit tests cannot**: a screen that drew one
+   * sentence for every kind, or the `implausible` kind reaching the screen as
+   * `notFound`; the provenance link missing beside the sentence, which is what
+   * answers the question the sentence raises; and a failure that took the stored
+   * figure away with it, leaving the family unable to confirm the month at all —
+   * all three sentences promise the figure below is the last one the application
+   * knows.
+   */
+  for (const kind of ["unreachable", "notFound", "implausible"] as const) {
+    test(`says which way the wage source failed: ${kind}`, async ({ page }) => {
+      await useHousehold(page, `wage-${kind}`);
+      await failTheWageSource(page, kind);
+      await page.goto("/month/export");
+      await switchToTestWorker(page);
+
+      const said = page.locator(`[data-wage-failure="${kind}"]`);
+      await expect(said).toBeVisible();
+      await expect(said).toContainText(he.beforeExport.wage.failed[kind]);
+      // The other two sentences must not be on the screen with it.
+      await expect(page.locator("[data-wage-failure]")).toHaveCount(1);
+
+      // The provenance link, which is the whole errand the sentence sends them
+      // on: it promises the figure below is the stored one and this is where
+      // they see which figure that is and out of where.
+      await expect(
+        said.getByRole("link", { name: he.beforeExport.wage.failedWhere }),
+      ).toBeVisible();
+
+      // And the cached figure is still on the screen under the sentence, which
+      // is what all three of them promise — a failure that took the wage away
+      // with it would leave the family unable to confirm the month at all.
+      // **Not the confirm button**: this worker's salary sits below the minimum,
+      // so the screen offers `לתקן` and the raised-wage sentence instead, which
+      // is a different rule (item 3) and is asserted on its own below.
+      await expect(page.locator("main")).toContainText(
+        formatRate(WAGE_IN_FORCE),
+      );
+    });
+  }
+
   /**
    * The gate itself. A month is not exported by silence: the button is offered
    * only once every question has an answer, which is the whole of item 18.

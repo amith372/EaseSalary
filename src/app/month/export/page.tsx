@@ -1,4 +1,10 @@
 import { connection } from "next/server";
+import { cookies } from "next/headers";
+import {
+  SCRAPE_FAILURE_COOKIE,
+  fetchThatFails,
+  forcedScrapeFailure,
+} from "@/lib/forcedScrapeFailure";
 import { BeforeExportScreen } from "@/components/BeforeExportScreen";
 import type { WorkerBeforeExport } from "@/components/BeforeExportScreen";
 import { rateInForce } from "@/lib/datedRates";
@@ -55,7 +61,18 @@ export default async function BeforeExportPage({
   // the row that had just been learned. The real clock and not `today`:
   // staleness is measured against the instant of the last fetch (`/`).
   const { taxBrackets } = await refreshIncomeTaxIfStale(repository, new Date());
-  const { rates, failure } = await refreshMinimumWage(repository);
+  // **The fetch is the real one unless a browser test has asked for a failure**
+  // (`forcedScrapeFailure`, refused outside development). The three sentences
+  // this screen draws when the source is unreadable are reachable no other way:
+  // nothing a user can press makes kolzchut.org.il fail.
+  const forced = forcedScrapeFailure(
+    (await cookies()).get(SCRAPE_FAILURE_COOKIE)?.value,
+    process.env.NODE_ENV === "production",
+  );
+  const { rates, failure } = await refreshMinimumWage(
+    repository,
+    forced === null ? fetch : fetchThatFails(forced),
+  );
   // The household's own base, read here for the same reason the walk below is
   // made here rather than taken from `householdSeries`: the figure this screen
   // confirms is the figure the file carries, and the two must come from one
