@@ -702,17 +702,20 @@ function standingLinesFor(
  * sheet's, so the set can be read against the template without a lookup and
  * neither the chips nor the export has to choose an order of its own.
  *
- * **There are seven because the sheet has two visa rows.** B14 is the fee for
- * extending the work visa and B15 is `ויזת עובד זר`, the visa itself,
- * issued through the private agency against a charge of its own (item 28). A
- * single `visaFee` covering both was not merely a missing member: item 16
- * refuses two payments of one kind, so a month that paid both would have been
- * refused outright and told to sum two figures the sheet keeps apart.
+ * **There are seven because the sheet keeps the worker's visa and the
+ * employer's permit apart.** B14 is the fee for extending the work visa; B15 is
+ * `ויזת עובד זר`, which despite its name is the **employer's**
+ * permit-request fee paid to the Authority — the family's own note beside that
+ * row calls it `אגרה בעבור חידוש היתר העסקה` and records it as paid
+ * to the Interior Ministry (specs.md items 16, 28). A single `visaFee` covering
+ * both was not merely a missing member: item 16 refuses two payments of one
+ * kind, so a month that paid both would have been refused outright and told to
+ * sum two figures the sheet keeps apart.
  *
- * `visaExtensionFee` carries item 28's own wording for B14: a name meaning "the
- * visa fee" where there are two visa payments would preserve exactly the
- * confusion the seventh member exists to end. The names are stored, so a
- * rename is a migration.
+ * `visaExtensionFee` carries item 28's own wording for B14. **`workerVisa` is
+ * named for the row it fills and not for what the money is**, and that is the
+ * one member here of which that is true: the names are stored, so correcting it
+ * is a migration, and item 16 is where what the money is, is settled.
  */
 export const thirdPartyKinds = [
   "medicalInsurance",

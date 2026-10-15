@@ -706,7 +706,7 @@ a question about one of them is the expensive mistake.
     months each covers. Two payments of one kind are entered as one summed payment,
     which is what the workbook itself writes.
     **The kinds are the sheet's own rows, and there are seven of them because the sheet
-    has two visa rows.** `template_month_standard.xlsx` cell **B14** is the fee for
+    keeps the worker's visa and the employer's permit apart.** `template_month_standard.xlsx` cell **B14** is the fee for
     extending the work visa and **B15** is `ויזת עובד זר`, which is the fee for the
     *employer's permit* and not for a visa at all: the family's own note beside that row
     calls it `אגרה בעבור חידוש היתר העסקה` and records it as paid to the Interior Ministry,
@@ -718,7 +718,7 @@ a question about one of them is the expensive mistake.
     that paid both would be refused outright, with a message telling the family to sum two
     figures their own sheet keeps apart. The extension fee is therefore named for what it
     is — the visa **extension** fee, which is the wording item 28 already uses for B14 —
-    and the visa itself is a seventh kind beside it.
+    and the permit's request fee is a seventh kind beside it.
     **`דמי השמה` (B12) is paid once for each worker and not again while that employment
     lasts**, so it is owed until a payment of it is recorded against that worker and never
     afterwards. A household employing two carries one for each of them, because the fee is

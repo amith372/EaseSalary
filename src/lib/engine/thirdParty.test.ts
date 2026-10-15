@@ -412,10 +412,11 @@ describe("one row per kind, and a month with two is refused (item 16)", () => {
     ).toThrow(InvalidMonthError);
   });
 
-  it("lets a month pay both of the sheet's two visa rows", () => {
+  it("lets a month pay both the visa extension and the permit's fee", () => {
     // The reason B15 has a member of its own (specs.md items 16, 28). While one
-    // `visaFee` covered both rows, a month that paid the extension fee and the
-    // visa itself was two payments of one kind — so it was refused outright,
+    // `visaFee` covered both rows, a month that paid the worker's extension fee
+    // and the employer's permit fee was two payments of one kind — so it was
+    // refused outright,
     // and the family was told to sum two figures their own sheet keeps apart in
     // B14 and B15. The figures are two different fees and neither is derived:
     // what is asserted is that the month calculates at all and that both rows

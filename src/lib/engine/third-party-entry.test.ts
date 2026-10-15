@@ -128,7 +128,7 @@ describe("a draft becomes a payment, or says why not (specs.md item 16)", () => 
     ).toBe(true);
   });
 
-  it("lets one month hold both of the sheet's two visa rows", () => {
+  it("lets one month hold both the visa extension and the permit's fee", () => {
     // The reason B15 has a member of its own (items 16, 28). While one
     // `visaFee` covered both template rows, this pair was two payments of one
     // kind and the month was refused outright.
