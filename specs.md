@@ -1484,8 +1484,12 @@ a question about one of them is the expensive mistake.
     A household registered a moment ago holds no worker, so the opening screen is a
     calendar about nobody and five tabs with nothing under them. The card says what the
     application is for and what the rhythm of a month is — mark what departed from an
-    ordinary month, confirm the wage, export one sheet — and then hands them to the step
-    that adds a worker. **It teaches no rule, no rate and no entitlement**, because an
+    ordinary month, confirm the month's summary, export one sheet — and then hands them
+    to the step that adds a worker. **The middle beat is named for the whole
+    confirmation and not for the minimum wage alone**, because the screen before the
+    export asks about the recuperation rate, the income tax and an open sick spell as
+    well, and a card that named one of them would describe a smaller screen than the one
+    the family meets. **It teaches no rule, no rate and no entitlement**, because an
     explanation lives in exactly one place (item 24) and a tutorial that taught them would
     be the second place, drifting from the first without anything looking wrong. **It tours
     no screen either**: four of the five hold nothing until a worker exists, and the step

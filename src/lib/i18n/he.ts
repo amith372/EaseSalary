@@ -504,7 +504,7 @@ export const he = {
      * knows: the first is the only one that takes them time. */
     steps: [
       "לסמן בלוח מה שיצא דופן — חופשה, מחלה, חג או יום שנעבד בו.",
-      "לאשר את שכר המינימום שבתוקף, פעם בחודש.",
+      "לאשר את החודש — הפרטים המסכמים שלו.",
       "לייצא גיליון אחד. היתרות נספרות לבד ועוברות לחודש הבא.",
     ],
     /** What the card is for: it ends at the step that adds a worker, because
