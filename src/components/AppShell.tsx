@@ -334,6 +334,19 @@ export function AppShell({
         reads as a broken one.
       */}
       <header className="flex flex-none flex-wrap items-center gap-x-4 border-b border-line bg-surface px-4 pb-2 md:px-7 xl:h-15.5 xl:flex-nowrap xl:gap-x-5 xl:pb-0">
+        {/*
+          **The logo and the controls are one row-unit below `xl`, and that is
+          what keeps the bar at two rows.** A wrapping flex container wraps
+          before it shrinks, so a cluster that outgrows the line moves to a line
+          of its own however shrinkable its contents are — which is the third row
+          of chrome this exists to prevent. Holding the two inside one
+          non-wrapping item makes the overflow shrink the worker's name instead,
+          at any width rather than at one that was measured.
+
+          `xl:contents` dissolves the wrapper where the bar is one row, so the
+          three `order` values below still arrange the row themselves.
+        */}
+        <div className="order-1 flex w-full min-w-0 items-center gap-x-4 xl:contents">
         <Link
           href="/"
           prefetch={false}
@@ -356,83 +369,8 @@ export function AppShell({
           </span>
         </Link>
 
-        {/* The negative inline margin lets the scrolled row run to both edges
-            of the phone, so the last tab is not hidden under the padding. The
-            wrapper exists to hang the two fades on; the nav itself is the
-            thing that scrolls. */}
-        {/* `min-w-0` is load-bearing: without it this flex item takes its
-            content's full 527px, the nav inside it never clips, and the page
-            itself scrolls sideways instead of the tab strip. */}
-        <div className="relative order-3 -mx-4 min-w-0 basis-full md:-mx-7 xl:order-2 xl:mx-0 xl:basis-auto">
-          <nav
-            ref={navRef}
-            onScroll={readEdges}
-            aria-label={he.nav.landmark}
-            className="flex min-w-0 items-center gap-1 overflow-x-auto px-4 md:px-7 xl:px-0"
-          >
-            {NAV_SCREENS.map((item) => {
-              const active =
-                item.route === "/" ? pathname === "/" : pathname.startsWith(item.route);
-              // **No prefetch, here or on the other links in the bar.** Every
-              // route is server-rendered on demand, so a prefetch is a full
-              // render of a page nobody asked for -- and the bar is drawn on
-              // every screen, so landing anywhere put nine of them on the
-              // server at once and the click that followed queued behind them.
-              // It bought nothing it was meant to buy either: a prefetched
-              // navigation was no faster, because the router re-fetches a
-              // dynamic route on the click regardless.
-              return (
-                <Link
-                  key={item.route}
-                  href={item.route}
-                  prefetch={false}
-                  ref={active ? activeTabRef : undefined}
-                  aria-current={active ? "page" : undefined}
-                  className={[
-                    // 44px tall, a finger's height, rather than the 40 the padding gave.
-                    "flex min-h-11 flex-none items-center gap-1.75 rounded-tab px-3 py-2 text-[16px] whitespace-nowrap transition-colors",
-                    active
-                      ? "bg-chip font-semibold text-ink"
-                      : "font-normal text-ink-mute hover:bg-hover hover:text-ink",
-                  ].join(" ")}
-                >
-                  {/* Decorative: the label is what names the tab, so the icon
-                      is `aria-hidden` inside `TwoToneIcon`. */}
-                  <TwoToneIcon name={item.tab} className="size-4" />
-                  <span dir="auto">{screenName(item.id)}</span>
-                </Link>
-              );
-            })}
-          </nav>
 
-          {/*
-            What says there are more tabs than the phone is showing. Each fade
-            appears only while there is something behind that edge, so a bar
-            with nothing hidden carries none.
-
-            The gradients are named by physical direction because a gradient
-            has no logical form, and this document is `dir="rtl"` from the
-            `<html>` element down: `start` is the right edge and fades leftward.
-
-            Driven by overflow alone and not by a breakpoint, because the one
-            row is a near thing at exactly 1280 and a strip that clips there
-            should say so too.
-          */}
-          {edges.start ? (
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 start-0 w-8 bg-gradient-to-l from-surface to-transparent"
-            />
-          ) : null}
-          {edges.end ? (
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 end-0 w-8 bg-gradient-to-r from-surface to-transparent"
-            />
-          ) : null}
-        </div>
-
-        <div className="order-2 ms-auto flex h-15.5 flex-none items-center gap-2.5 ps-2 sm:gap-3.5 xl:order-3">
+        <div className="order-2 ms-auto flex h-15.5 min-w-0 items-center gap-2.5 ps-2 sm:gap-3.5 xl:flex-none xl:order-3">
           <WorkerSwitcher />
 
           {bell !== null ? <Bell bell={bell} /> : null}
@@ -515,6 +453,82 @@ export function AppShell({
               </span>
             </button>
           </form>
+        </div>
+        </div>
+        {/* The negative inline margin lets the scrolled row run to both edges
+            of the phone, so the last tab is not hidden under the padding. The
+            wrapper exists to hang the two fades on; the nav itself is the
+            thing that scrolls. */}
+        {/* `min-w-0` is load-bearing: without it this flex item takes its
+            content's full 527px, the nav inside it never clips, and the page
+            itself scrolls sideways instead of the tab strip. */}
+        <div className="relative order-3 -mx-4 min-w-0 basis-full md:-mx-7 xl:order-2 xl:mx-0 xl:basis-auto">
+          <nav
+            ref={navRef}
+            onScroll={readEdges}
+            aria-label={he.nav.landmark}
+            className="flex min-w-0 items-center gap-1 overflow-x-auto px-4 md:px-7 xl:px-0"
+          >
+            {NAV_SCREENS.map((item) => {
+              const active =
+                item.route === "/" ? pathname === "/" : pathname.startsWith(item.route);
+              // **No prefetch, here or on the other links in the bar.** Every
+              // route is server-rendered on demand, so a prefetch is a full
+              // render of a page nobody asked for -- and the bar is drawn on
+              // every screen, so landing anywhere put nine of them on the
+              // server at once and the click that followed queued behind them.
+              // It bought nothing it was meant to buy either: a prefetched
+              // navigation was no faster, because the router re-fetches a
+              // dynamic route on the click regardless.
+              return (
+                <Link
+                  key={item.route}
+                  href={item.route}
+                  prefetch={false}
+                  ref={active ? activeTabRef : undefined}
+                  aria-current={active ? "page" : undefined}
+                  className={[
+                    // 44px tall, a finger's height, rather than the 40 the padding gave.
+                    "flex min-h-11 flex-none items-center gap-1.75 rounded-tab px-3 py-2 text-[16px] whitespace-nowrap transition-colors",
+                    active
+                      ? "bg-chip font-semibold text-ink"
+                      : "font-normal text-ink-mute hover:bg-hover hover:text-ink",
+                  ].join(" ")}
+                >
+                  {/* Decorative: the label is what names the tab, so the icon
+                      is `aria-hidden` inside `TwoToneIcon`. */}
+                  <TwoToneIcon name={item.tab} className="size-4" />
+                  <span dir="auto">{screenName(item.id)}</span>
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/*
+            What says there are more tabs than the phone is showing. Each fade
+            appears only while there is something behind that edge, so a bar
+            with nothing hidden carries none.
+
+            The gradients are named by physical direction because a gradient
+            has no logical form, and this document is `dir="rtl"` from the
+            `<html>` element down: `start` is the right edge and fades leftward.
+
+            Driven by overflow alone and not by a breakpoint, because the one
+            row is a near thing at exactly 1280 and a strip that clips there
+            should say so too.
+          */}
+          {edges.start ? (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 start-0 w-8 bg-gradient-to-l from-surface to-transparent"
+            />
+          ) : null}
+          {edges.end ? (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 end-0 w-8 bg-gradient-to-r from-surface to-transparent"
+            />
+          ) : null}
         </div>
       </header>
 

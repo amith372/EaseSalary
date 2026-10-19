@@ -161,7 +161,7 @@ export function WorkerSwitcher({ className }: { className?: string }) {
       role="group"
       aria-label={he.header.workerSwitcher.showing}
       className={[
-        "flex flex-none items-center gap-0.5 rounded-tab border border-line px-1 py-1",
+        "flex min-w-0 flex-shrink items-center gap-0.5 rounded-tab border border-line px-1 py-1",
         className ?? "",
       ]
         .filter(Boolean)
@@ -178,7 +178,7 @@ export function WorkerSwitcher({ className }: { className?: string }) {
       {/* Narrower on a phone, where the whole bar is 400px: the name truncates
           rather than pushing the switcher onto a row of its own, which cost
           the screen a third row of chrome. */}
-      <Bidi className="max-w-24 truncate px-1 text-[15px] font-medium sm:max-w-40">
+      <Bidi className="min-w-0 max-w-24 truncate px-1 text-[15px] font-medium sm:max-w-40">
         {worker.name}
       </Bidi>
       <button
