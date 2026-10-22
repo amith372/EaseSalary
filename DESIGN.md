@@ -3,7 +3,7 @@
 Read when working on a screen. `CLAUDE.md` holds the conventions that apply to
 every file; this holds the look, and the places the code departs from the canvas.
 
-- Source of truth for the look: the Claude Design canvas, home screen `דף הבית v4`:
+- Source of truth for the look: the Claude Design canvas, home screen `דף הבית v5`:
   https://claude.ai/design/p/b11cf323-ac11-490d-994d-3145e8e07a6b
 - **The canvas is a historical reference and not a live specification, and this
   file is the record** — the user, 2026-10-15. The artboards were drawn before
@@ -31,28 +31,20 @@ every file; this holds the look, and the places the code departs from the canvas
 **The canvas is obeyed for a screen being built; it does not license undoing a
 decision already taken against the built screen.** Every departure below is the
 user's, and each carries the reason it was made — a departure with no reason
-beside it is indistinguishable from a screen nobody finished. `דף הבית v4` is
-canonical for the home screen, and the departures that were weighed against the
-superseded `v3 לוח במרכז` are not departures any more.
+beside it is indistinguishable from a screen nobody finished. `דף הבית v5` is
+canonical for the home screen — drawn to match what is built, so that the canvas
+stops showing controls the product does not have — and the departures that were
+weighed against the superseded `v4` and `v3 לוח במרכז` are not departures any
+more.
 
 ### The opening screen
 
 | Departure | Why |
 |---|---|
-| A strip of up to four blocker cards leads the screen, above the columns, with the rest counted beside "הצג הכל". v4 draws none | `specs.md` item 27: the opening screen leads with what blocks a correct salary |
-| v4's workers card is cut from the rail | The top bar's switcher and its `עובדים/ות` tab already reach both workers, and the balances name them |
-| v4's row of action cards under the columns is cut | The tabs, the money card's link and the blockers lead to each of them |
-| The day panel's `סוג יום` and `עובד/ת` rows are cut; `חלק מהיום` and `הערה` show only when the day has one | The tinted card is the kind and the switcher is the worker |
-| The day panel draws no kind card at all for an ordinary work day | An ordinary day has nothing to say about itself |
 | `עריכת היום` opens the calendar's own picker on that day | It is no editor of its own |
-| The "החודש" button stays beside the band's arrows | — |
-| The money card carries **one** link, to the payslip. v4 draws two | See *The link* below |
-| The money card opens with `ימים בפועל / ימי תקן`, which v4 has no row for | The Wage Protection Act asks both counts of the payslip (items 2, 5). The payslip has them, but it opens on the last month that *ended* — so without this the running month's counts are readable nowhere, and a vacation day wrongly shrinking the standard count would show on no screen at all |
-| Each balance in the rail carries a `ימים שנוצלו החודש` hint. v4 draws the balance alone | Criterion 2: a balance with no days behind it cannot be checked, and this month's are what the user just changed by marking a day |
-| Under it, the vacation balance carries a second hint, `מסומן בחודשים הבאים`, drawn only where the figure is not nil. v4 draws neither | `specs.md` item 21: no month after the current one is valued, so vacation marked in one has taken nothing from the balance — and a day recorded with nothing on screen to acknowledge it is indistinguishable from a day that was not saved. A nil line would sit under every balance for the whole of a year, which is why it is drawn only when there is something to say |
-| Under the money card: the payslip link first, then a `כדאי לדעת` card that v4 does not draw | The warnings appear on no other screen. The link is read first; a running month raises no warning, since it is this screen's ordinary state |
-| Under the payslip link: a `הערה לחודש` card, a text field and a save button, which no artboard draws. The payslip's `להוסיף הערה לחודש` opens here on its own month | `specs.md` item 5 writes the month's note on the month screen, and the payslip only shows it |
-| The third-party and national-insurance rows sit **below** the total. v4 draws the third-party row among the others | Money paid to a third party never reaches the worker's total (item 16) and the national-insurance figure is an estimate still owed (item 19). Either drawn above `סך הכל תשלום לעובד/ת` reads as part of it — a sum the family would act on |
+| Under the money card, after the payslip link, a `כדאי לדעת` card the canvas draws on no screen | The warnings appear nowhere else. A running month raises none — it is this screen's ordinary state, and the ordinary state is what an artboard draws |
+| The payslip's `להוסיף הערה לחודש` opens the `הערה לחודש` card here, on its own month | `specs.md` item 5 writes the month's note on the month screen, and the payslip only shows it |
+| The third-party and national-insurance rows sit **below** the total | Money paid to a third party never reaches the worker's total (item 16) and the national-insurance figure is an estimate still owed (item 19). Either drawn above `סך הכל תשלום לעובד/ת` reads as part of it — a sum the family would act on |
 
 Measured after the cuts: nothing scrolls sideways at any width, and 1440×700
 fits without scrolling.
