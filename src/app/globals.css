@@ -168,6 +168,25 @@
   --color-icon-hill-deep: #b1b072; /* the near one, which the sun sets behind */
   --color-icon-horizon: #e98649; /* the evening rule the sun rests on, and the two strokes under it at lower opacity */
 
+  /* The type scale. Seven steps, named for the role they fill like the radii
+     below, read off the canonical artboard's own census and drawn there first.
+     Sizes are `rem` and never `px`: the spacing scale is already rem-based, so
+     an absolute size pins the words while the gaps around them grow, and a
+     reader who raised their browser's default font size gets a wider layout
+     and no larger text. **A title drops one step at one column** (`DESIGN.md`),
+     which is the whole of how this scale answers a phone.
+
+     Tailwind's own `xs`/`sm`/`base`/`lg`/… are cleared below so that this is
+     the only set of sizes the application can name. Nothing used them. */
+  --text-*: initial;
+  --text-meta: 0.75rem; /* 12px — a hint, a note, a source line. The floor: nothing is set smaller */
+  --text-body: 0.875rem; /* 14px — running text and most controls */
+  --text-lead: 1rem; /* 16px — a row's label, a card's own line */
+  --text-section: 1.1875rem; /* 19px — a block's heading */
+  --text-title: 1.5rem; /* 24px — the screen's own name */
+  --text-display: 2rem; /* 32px — a month's name, a wizard's question */
+  --text-figure: 2.625rem; /* 42px — the month's net, the lead figure of the one screen that states it */
+
   /* Radii, named for what they belong to rather than by size: the artboard
      uses eight, and a scale of xs/sm/md/lg would say nothing about which. */
   --radius-mark: 7px; /* the square beside the wordmark */

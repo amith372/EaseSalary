@@ -17,8 +17,9 @@ every file; this holds the look, and the places the code departs from the canvas
   departures below and never by the artboard**, and correcting the canvas is the
   user's to ask for rather than work that is owed. A screen being built for the
   first time still reads its artboard — that is what they are for.
-- Tokens (colour, radius, fonts): `src/app/globals.css`. Add or change tokens there, never inline.
+- Tokens (colour, radius, type, fonts): `src/app/globals.css`. Add or change tokens there, never inline.
 - Type: Assistant for UI; Gveret Levin only for the band's hand-written slogan.
+- **The type scale is seven steps and a size is never stated outside it:** `meta` 12px, `body` 14px, `lead` 16px, `section` 19px, `title` 24px, `display` 32px, `figure` 42px — in `rem` in `globals.css`, where each carries the role it fills. **A title drops one step at one column** (`display` to `title`, `title` to `section`), which is why no screen decides its own phone size. The steps come from the canonical artboard's own census and are drawn there; Tailwind's `xs`/`sm`/`base`/… are cleared, so a size the scale does not hold cannot be named at all. Nothing is set below `meta`.
 - RTL, bidi isolation, `dir="auto"`, `translate="no"`: CLAUDE.md "Code conventions".
 - **The artboards are lettered in the feminine throughout; the screens are not.** Copy read off the canvas is inflected through `workerWords(gender)` before it is written down (CLAUDE.md "Code conventions"), so an artboard's `בדף שלה` is not a licence to ship it.
 - No meaningful text inside an image or CSS `content:`; icons are inline `<svg aria-hidden>`.
