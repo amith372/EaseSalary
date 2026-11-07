@@ -1740,6 +1740,10 @@ export const he = {
     /** One such press, named for the month it answers — four buttons drawn
      * alike are four buttons a screen reader cannot tell apart. */
     markHandledMonth: (month: string) => `לסמן את ${month} כטופל`,
+    /** **It follows the law's own topic rather than leading it** — the topic
+     * is what tells two of these links apart, and in a right-to-left line the
+     * first characters are the ones the eye reaches. `RuleLink` carries the
+     * order and the measurement. */
     whatTheLawSays: "מה אומר החוק",
     /** The chip beside a title. A blockage stops a correct salary; a warning
      * still has time in it. */

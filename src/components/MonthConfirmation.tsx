@@ -22,7 +22,12 @@ import { Sentence } from "@/components/AlertsScreen";
 import { Bidi } from "@/components/Bidi";
 import { Card } from "@/components/Card";
 import { Chip } from "@/components/Chip";
-import { AmountField, busyAttrs, inputClass } from "@/components/Field";
+import {
+  AmountField,
+  busyAttrs,
+  inputClass,
+  primaryButtonClass,
+} from "@/components/Field";
 import { SheetBadge } from "@/components/icons";
 import { MoneyValue } from "@/components/MoneyValue";
 import {
@@ -527,7 +532,7 @@ export function MonthConfirmation({
               }}
               {...busyAttrs(
                 busyAt(which),
-                "flex items-center gap-2.75 rounded-tint bg-forest px-6 py-3.5 text-lead font-semibold text-surface transition-colors hover:bg-forest-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest disabled:cursor-not-allowed disabled:opacity-45 sm:px-7.5 sm:text-section",
+                `flex items-center gap-2.75 px-6 py-3.5 text-lead sm:px-7.5 sm:text-section ${primaryButtonClass}`,
               )}
             >
               <SheetBadge className="size-5 text-forest" />

@@ -21,6 +21,27 @@ export const inputClass =
 export const buttonClass =
   "rounded-card-sm bg-forest px-3.5 py-2 text-body font-semibold text-surface transition-colors hover:bg-forest-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest disabled:cursor-not-allowed disabled:bg-chip disabled:text-ink-quiet disabled:hover:bg-chip";
 
+/**
+ * The page-level primary: the one filled forest action a screen leads with,
+ * against `buttonClass`'s smaller filled save inside a form.
+ *
+ * **It carries the look and not the metrics.** Padding and size belong to what
+ * the screen is — a card's action, a wizard's step, the export — and a constant
+ * that set them too would be overridden at those sites by a conflicting utility
+ * of equal specificity, where the winner is the order Tailwind emitted the two
+ * rules in and not the order the class string names them.
+ *
+ * **Disabled it goes to the chip grey, exactly as `buttonClass` does above, and
+ * never to an opacity**: a translucent forest reads as a deliberate sage action
+ * rather than as a dead control, which is the reason written there.
+ *
+ * It spells out no focus ring. `globals.css` gives every link and button the
+ * same 2px forest at 2px offset through a `:where` rule of no specificity, so a
+ * copy here would be the identical ring said twice.
+ */
+export const primaryButtonClass =
+  "rounded-tint bg-forest font-semibold text-surface transition-colors hover:bg-forest-deep hover:text-surface disabled:cursor-not-allowed disabled:bg-chip disabled:text-ink-quiet disabled:hover:bg-chip";
+
 /** The outlined button, in a form and outside one alike. Disabled, it goes
  * quiet and stops answering the hover. */
 export const outlineButtonClass =

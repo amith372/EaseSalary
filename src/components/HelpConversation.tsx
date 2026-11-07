@@ -11,6 +11,7 @@ import {
   type Staging,
 } from "@/app/help/actions";
 import { Card } from "@/components/Card";
+import { primaryButtonClass } from "@/components/Field";
 import { HelpAnswer } from "@/components/HelpAnswer";
 import { HelpStaged } from "@/components/HelpStaged";
 import { Chevron } from "@/components/icons";
@@ -578,7 +579,7 @@ export function HelpConversation({
           type="submit"
           data-role="help-submit"
           className={[
-            "flex min-h-11 flex-none items-center rounded-[13px] bg-forest font-semibold text-white transition-colors hover:bg-forest-deep hover:text-white",
+            `flex min-h-11 flex-none items-center ${primaryButtonClass}`,
             compact ? "px-4 text-body" : "px-6 text-lead",
           ].join(" ")}
         >
@@ -708,7 +709,7 @@ function Answer({ topic, compact }: { topic: HelpTopic; compact: boolean }) {
           href={routeOf(topic.screen)}
           data-role="help-go"
           className={[
-            "flex flex-none items-center gap-2.5 rounded-tint bg-forest font-semibold whitespace-nowrap text-white transition-colors hover:bg-forest-deep hover:text-white",
+            `flex flex-none items-center gap-2.5 whitespace-nowrap ${primaryButtonClass}`,
             compact ? "px-4 py-2.5 text-body" : "px-6 py-3.5 text-lead",
           ].join(" ")}
         >

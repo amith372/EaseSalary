@@ -5,6 +5,7 @@ import { useState } from "react";
 import { performGesture, type NamedWorker, type Staging } from "@/app/help/actions";
 import { Sentence } from "@/components/AlertsScreen";
 import { Bidi } from "@/components/Bidi";
+import { primaryButtonClass } from "@/components/Field";
 import { Chevron } from "@/components/icons";
 import { monthLabel, rangeLabel, weekdayDayLabel } from "@/lib/dateLabels";
 import type { GestureKind } from "@/lib/help/gesture";
@@ -180,7 +181,7 @@ function Ready({
               aria-busy={marked === "working"}
               onClick={() => void press()}
               className={[
-                "flex min-h-11 items-center rounded-tint bg-forest font-semibold text-white transition-colors hover:bg-forest-deep hover:text-white disabled:opacity-60",
+                `flex min-h-11 items-center ${primaryButtonClass}`,
                 compact ? "px-4 text-body" : "px-6 text-lead",
               ].join(" ")}
             >

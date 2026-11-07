@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Bidi } from "@/components/Bidi";
 import { Card } from "@/components/Card";
-import { busyAttrs } from "@/components/Field";
+import { busyAttrs, primaryButtonClass } from "@/components/Field";
 import { MoneyValue } from "@/components/MoneyValue";
 import { useOneAtATime } from "@/components/useAction";
 import { confirmMonths } from "@/app/workers/[id]/actions";
@@ -329,7 +329,7 @@ export function MonthsSection({
               onClick={press}
               {...busyAttrs(
                 saving,
-                "rounded-tint bg-forest px-5.5 py-2.75 text-lead font-semibold text-surface transition-colors hover:bg-forest-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest disabled:cursor-not-allowed disabled:opacity-45",
+                `px-5.5 py-2.75 text-lead ${primaryButtonClass}`,
               )}
             >
               <span dir="auto">{words.action(picked.length)}</span>

@@ -13,6 +13,7 @@ import type { ReactNode, RefObject } from "react";
 import { Sentence } from "@/components/AlertsScreen";
 import { Bidi } from "@/components/Bidi";
 import { Chip } from "@/components/Chip";
+import { primaryButtonClass } from "@/components/Field";
 import type { Country } from "@/lib/holidaySources";
 import { RuleLink as SharedRuleLink } from "@/components/WhyDisclosure";
 import {
@@ -961,7 +962,7 @@ export function DoneStep({
         <Link
           href={workerId === null ? "/workers" : `/workers/${workerId}`}
           data-role="add-worker-finish"
-          className="rounded-[15px] bg-forest px-9 py-3.75 text-section font-semibold whitespace-nowrap text-white transition-colors hover:bg-forest-deep hover:text-white"
+          className={`px-9 py-3.75 text-section whitespace-nowrap ${primaryButtonClass}`}
         >
           <span dir="auto">{words.toWorker(gender)}</span>
         </Link>

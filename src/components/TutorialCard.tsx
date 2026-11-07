@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { primaryButtonClass } from "@/components/Field";
 import { Chevron } from "@/components/icons";
 import { he } from "@/lib/i18n/he";
 import { routeOf } from "@/lib/help/screens";
@@ -94,7 +95,7 @@ export function TutorialCard({ onLeave }: { onLeave: () => Promise<void> }) {
              is written out). */
           onClick={() => void onLeave()}
           data-role="tutorial-add"
-          className="flex flex-none items-center gap-2.5 rounded-tint bg-forest px-4 py-2.5 text-body font-semibold whitespace-nowrap text-white transition-colors hover:bg-forest-deep hover:text-white"
+          className={`flex flex-none items-center gap-2.5 px-4 py-2.5 text-body whitespace-nowrap ${primaryButtonClass}`}
         >
           <span dir="auto">{words.add}</span>
           <Chevron towards="next" className="flex-none" />

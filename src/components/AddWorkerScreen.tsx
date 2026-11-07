@@ -16,6 +16,7 @@ import {
   WhoStep,
   wizardPlan,
 } from "@/components/AddWorkerSteps";
+import { primaryButtonClass } from "@/components/Field";
 import {
   yearMonthText,
 } from "@/lib/dates";
@@ -395,7 +396,7 @@ export function AddWorkerScreen({
                 disabled={saving}
                 aria-busy={saving}
                 data-role="add-worker-next"
-                className="rounded-[15px] bg-forest px-9 py-3.75 text-section font-semibold whitespace-nowrap text-white transition-colors hover:bg-forest-deep disabled:cursor-not-allowed disabled:opacity-45"
+                className={`px-9 py-3.75 text-section whitespace-nowrap ${primaryButtonClass}`}
               >
                 <span dir="auto">{words.next}</span>
               </button>

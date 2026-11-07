@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Bidi } from "@/components/Bidi";
 import { Card } from "@/components/Card";
 import { CoveredMonths } from "@/components/CoveredMonths";
+import { primaryButtonClass } from "@/components/Field";
 import { SheetBadge } from "@/components/icons";
 import { MoneyValue } from "@/components/MoneyValue";
 import { RefusalCard } from "@/components/RefusalCard";
@@ -251,7 +252,7 @@ export function PayslipScreen({ household }: PayslipScreenProps) {
             <Link
               href={`/month/export?${monthQuery}`}
               data-payslip-confirm
-              className="flex items-center gap-2.5 rounded-tint bg-forest px-6 py-3.5 text-lead font-semibold whitespace-nowrap text-white hover:bg-forest-deep hover:text-white"
+              className={`flex items-center gap-2.5 px-6 py-3.5 text-lead whitespace-nowrap ${primaryButtonClass}`}
             >
               <SheetBadge className="size-5 flex-none text-forest" />
               <Bidi>{he.beforeExport.confirmAndExport}</Bidi>
@@ -261,7 +262,7 @@ export function PayslipScreen({ household }: PayslipScreenProps) {
             <a
               href={`/month/export/file?${monthQuery}`}
               data-payslip-export
-              className="flex items-center gap-2.5 rounded-tint bg-forest px-6 py-3.5 text-lead font-semibold whitespace-nowrap text-white hover:bg-forest-deep hover:text-white"
+              className={`flex items-center gap-2.5 px-6 py-3.5 text-lead whitespace-nowrap ${primaryButtonClass}`}
             >
               <SheetBadge className="size-5 flex-none text-forest" />
               <Bidi>{he.home.paid.exportToExcel}</Bidi>

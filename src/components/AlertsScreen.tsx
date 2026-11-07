@@ -5,7 +5,13 @@ import { useRef, useState, useTransition } from "react";
 import { dismiss, saveReminders } from "@/app/alerts/actions";
 import { Bidi } from "@/components/Bidi";
 import { Card } from "@/components/Card";
-import { busyAttrs, FaultLine, touchTargetClass } from "@/components/Field";
+import {
+  busyAttrs,
+  FaultLine,
+  outlineButtonClass,
+  primaryButtonClass,
+  touchTargetClass,
+} from "@/components/Field";
 import type { AlertCard, AlertsView } from "@/lib/alertsView";
 import { warningKinds, type WarningKind } from "@/lib/engine/alerts";
 import { he, type Said } from "@/lib/i18n/he";
@@ -238,9 +244,19 @@ function OpenCard({ card }: { card: AlertCard }) {
         ) : null}
       </div>
       <div className="flex items-center gap-4">
+        {/* **The fill follows item 27's own division** (the user, 2026-11-07):
+            a blockage stops a correct salary and a warning still has time in
+            it, so the weight says which of the two a card is. Every card drawn
+            filled left the screen with no first move, and the two lists are the
+            distinction the spec already makes — so this introduces no idea of
+            its own. */}
         <Link
           href={returningTo(card.action.href, "/alerts")}
-          className="rounded-card-sm bg-forest px-5 py-2.5 text-body font-semibold whitespace-nowrap text-white transition-colors hover:bg-forest-deep hover:text-white"
+          className={
+            card.blockage
+              ? `px-5 py-2.5 text-body whitespace-nowrap ${primaryButtonClass}`
+              : `whitespace-nowrap ${outlineButtonClass}`
+          }
         >
           <span dir="auto">{card.action.label}</span>
         </Link>
@@ -444,9 +460,15 @@ export function LawLink({
       rel="noopener noreferrer"
       className={`${touchTargetClass} self-start text-ink-quiet hover:text-forest hover:underline hover:underline-offset-[3px] ${className}`}
     >
-      <span dir="auto">{he.alerts.whatTheLawSays}</span>
-      <span> — </span>
+      {/* **The law's own topic leads and the label follows** (the user,
+          2026-11-07). Eleven of these stand in one column on `/alerts`, four
+          on `/` and four on `/settings/holidays`, and with the label first
+          every one of them was identical for its first thirteen characters —
+          which in a right-to-left line are the characters the eye reaches
+          first, leaving what distinguishes the links at the far end. */}
       <span dir="auto">{law.label}</span>
+      <span> — </span>
+      <span dir="auto">{he.alerts.whatTheLawSays}</span>
     </a>
   );
 }

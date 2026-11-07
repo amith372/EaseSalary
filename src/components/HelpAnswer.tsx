@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { AnswerGiven, AnsweredWorker } from "@/app/help/actions";
 import { Sentence } from "@/components/AlertsScreen";
 import { Bidi } from "@/components/Bidi";
+import { primaryButtonClass } from "@/components/Field";
 import { Chevron } from "@/components/icons";
 import { RuleLink } from "@/components/WhyDisclosure";
 import { coveredMonthsLabel, fullDayLabel, monthLabel } from "@/lib/dateLabels";
@@ -580,7 +581,7 @@ function Onward({
         href={routeOf(screen)}
         data-role="help-go"
         className={[
-          "flex flex-none items-center gap-2.5 rounded-tint bg-forest font-semibold whitespace-nowrap text-white transition-colors hover:bg-forest-deep hover:text-white",
+          `flex flex-none items-center gap-2.5 whitespace-nowrap ${primaryButtonClass}`,
           compact ? "px-4 py-2.5 text-body" : "px-6 py-3.5 text-lead",
         ].join(" ")}
       >

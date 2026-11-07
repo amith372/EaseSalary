@@ -5,6 +5,7 @@ import { Fragment } from "react";
 import { Sentence } from "@/components/AlertsScreen";
 import { Bidi } from "@/components/Bidi";
 import { Card } from "@/components/Card";
+import { primaryButtonClass } from "@/components/Field";
 import { SheetBadge, TwoToneIcon } from "@/components/icons";
 import { MoneyValue } from "@/components/MoneyValue";
 import { RefusalCard } from "@/components/RefusalCard";
@@ -268,7 +269,7 @@ export function ReportsScreen({ household }: ReportsScreenProps) {
           {mine.latest !== null && latestHasFile ? (
             <a
               href={monthHref(mine.workerId, mine.latest)}
-              className="flex flex-none items-center justify-center gap-3 rounded-tint bg-forest px-8 py-4 text-section font-semibold whitespace-nowrap text-white transition-colors hover:bg-forest-deep hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest max-sm:w-full"
+              className={`flex flex-none items-center justify-center gap-3 px-8 py-4 text-section whitespace-nowrap max-sm:w-full ${primaryButtonClass}`}
             >
               <SheetBadge className="size-5.5 text-forest" />
               <Bidi>{words.thisMonth.action}</Bidi>
@@ -278,7 +279,7 @@ export function ReportsScreen({ household }: ReportsScreenProps) {
             <Link
               href={confirmHref(mine.latest)}
               data-confirm-month
-              className="flex flex-none items-center justify-center gap-3 rounded-tint bg-forest px-8 py-4 text-section font-semibold whitespace-nowrap text-white transition-colors hover:bg-forest-deep hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest max-sm:w-full"
+              className={`flex flex-none items-center justify-center gap-3 px-8 py-4 text-section whitespace-nowrap max-sm:w-full ${primaryButtonClass}`}
             >
               <SheetBadge className="size-5.5 text-forest" />
               <Bidi>{he.beforeExport.confirmAndExport}</Bidi>
