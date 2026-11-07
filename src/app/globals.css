@@ -168,6 +168,18 @@
   --color-icon-hill-deep: #b1b072; /* the near one, which the sun sets behind */
   --color-icon-horizon: #e98649; /* the evening rule the sun rests on, and the two strokes under it at lower opacity */
 
+  /* The spacing scale, in absolute pixels and never in `rem`. The type scale
+     below is `rem` on purpose — a reader who raised their browser's default
+     font size is asking for larger words — and a gap that grew with them would
+     widen the layout instead of the words: measured at 390px with the root at
+     32px, that was 104px of sideways scroll on eight screens and up to 163 on
+     the rest. So **the words scale and the gaps hold**. `4px` is what
+     Tailwind's own `0.25rem` already resolved to at the default root, which is
+     why no screen moves at 100%, and it holds `min-w-11` at the 44 CSS pixels
+     WCAG 2.5.8 counts a pointer target in rather than at a figure that drifts
+     with a browser setting. */
+  --spacing: 4px;
+
   /* The type scale. Seven steps, named for the role they fill like the radii
      below, read off the canonical artboard's own census and drawn there first.
      Sizes are `rem` and never `px`: the spacing scale is already rem-based, so

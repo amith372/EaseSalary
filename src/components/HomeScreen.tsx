@@ -145,8 +145,11 @@ function numericDate(iso: IsoDate): string {
   return `${day}.${month}.${year}`;
 }
 
+/* `min-w-0`, because a grid item sits at `min-width: auto` and will not shrink
+   below its own content: at a raised root font size the rail's links are wider
+   than a phone and the page scrolls sideways instead of the words wrapping. */
 export const railLink =
-  "flex items-center gap-2.75 rounded-card-sm px-2.75 py-2.5 text-ink transition-colors hover:bg-row-hover hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-forest";
+  "flex min-w-0 items-center gap-2.75 rounded-card-sm px-2.75 py-2.5 text-ink transition-colors hover:bg-row-hover hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-forest";
 
 export function HomeScreen({
   household,

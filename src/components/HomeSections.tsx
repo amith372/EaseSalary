@@ -138,7 +138,10 @@ export function BalancesRail({
       className={`order-3 grid min-w-0 items-start gap-3 ${stated.length === 0 ? "" : "sm:grid-cols-2"} lg:col-span-2 lg:row-start-2 xl:col-span-1 xl:col-start-1 xl:row-start-1 xl:flex xl:flex-col xl:items-stretch`}
     >
       {stated.length === 0 ? null : (
-        <Card data-role="balances" className="flex flex-col px-1.5 pt-1.5 pb-3">
+        /* `min-w-0` for the same reason as `railLink`: a grid item will not
+           shrink below its content, and at a raised root font size this card's
+           own lines are wider than a phone. */
+        <Card data-role="balances" className="flex min-w-0 flex-col px-1.5 pt-1.5 pb-3">
           <div className="flex items-center gap-2.75 px-2.75 pt-2.5 pb-2">
             <span className="flex size-8.5 flex-none items-center justify-center rounded-tab bg-tile-sage text-icon-sage">
               <RailIcon name="calendar" />
