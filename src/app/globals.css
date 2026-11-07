@@ -229,6 +229,17 @@
      states a duration. */
   --default-transition-duration: 150ms;
   --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Icons: one weight for the whole interface set. Ten `strokeWidth` numbers
+     over seven files drew between 1.24px and 2.18px on screen, because a
+     number says nothing without the viewBox it sits in and the size the call
+     site renders it at — `1.4` in an 18 box drew 1.24px at 16px and 2.18px at
+     28px, in this same application. 1.5px is the median of what was already
+     there, so the set closes on its own centre rather than on a new taste.
+     **An icon drawn next uses an `0 0 18 18` box** (`DESIGN.md`): a box is
+     geometry and no token can enforce one, so what is written here is the
+     weight, and the box is written where conventions are. */
+  --icon-stroke: 1.5px;
 }
 
 /* The font stack resolves a variable set by next/font, so it is inlined into
@@ -304,6 +315,31 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    /* **Figures are tabular everywhere**, which is one declaration here rather
+       than a class on each amount: a proportional `1` is narrower than a `4`,
+       so a column of amounts has its units digits on as many verticals as it
+       has rows, and finding the total means reading the column instead of
+       seeing it. It is set on `body` because a date, a count and an amount are
+       all read down a column in this application, and Hebrew has no digits of
+       its own — so nothing but the Latin figures is affected. */
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* **One number is enough only because the stroke leaves the viewBox's
+     coordinate system.** `vector-effect: non-scaling-stroke` makes the weight
+     a device width, so the same declaration draws the same line in a 9 box and
+     in a 32 box, and at every size a call site renders an icon at — without
+     it, one weight needs a different number per box *per size*, which is the
+     state this replaces and the reason the set had ten.
+     `data-icon` is what scopes it: an **illustration** keeps its own line
+     weights, because a drawing is allowed a thick stroke and a thin one in the
+     same figure (`DESIGN.md`), so the band and its scene carry no marker.
+     The declaration reaches every shape rather than the `<svg>`, because
+     `vector-effect` does not inherit and a shape's own `stroke-width`
+     attribute would otherwise outrank what it inherited. */
+  :where(svg[data-icon]) * {
+    stroke-width: var(--icon-stroke);
+    vector-effect: non-scaling-stroke;
   }
 
   /* Every link in the system is forest, and darkens rather than underlining. */

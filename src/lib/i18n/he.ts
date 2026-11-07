@@ -1514,6 +1514,12 @@ export const he = {
 
   placeholder: {
     amount: "[סכום]",
+    /** Where a figure is not known yet rather than not supplied yet — the fee
+     * nobody has paid before, which has no previous amount to show. A cell left
+     * blank reads as one that failed to draw. It is `aria-hidden` at its one
+     * call site: the row already says the month, the fee and why it falls due,
+     * and a dash read aloud is noise. */
+    notKnownYet: "—",
     /** What an empty amount field shows. Not a translatable sentence — it is
      * the shape of the figure being asked for — but it is text the user reads,
      * and every such string lives in this file (`CLAUDE.md`). */

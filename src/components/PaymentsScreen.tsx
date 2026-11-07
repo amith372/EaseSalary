@@ -366,7 +366,15 @@ function UpcomingSection({ entries }: { entries: UpcomingEntry[] }) {
                       {words.lastPaid}
                     </span>
                   </span>
-                ) : null}
+                ) : (
+                  /* A fee nobody has paid before has no previous amount, and a
+                     cell left blank reads as one that failed to draw rather
+                     than as a figure not known yet. It carries no "paid last
+                     time" line beside it, because there was no last time. */
+                  <span aria-hidden="true" className="text-lead font-semibold text-ink-quiet">
+                    {he.placeholder.notKnownYet}
+                  </span>
+                )}
               </li>
             );
           })}

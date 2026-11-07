@@ -13,7 +13,7 @@ import {
 import { Bidi } from "@/components/Bidi";
 import { Chip } from "@/components/Chip";
 import { Card } from "@/components/Card";
-import { Chevron } from "@/components/icons";
+import { Chevron, Tick } from "@/components/icons";
 import { useWorkerScope } from "@/components/WorkerScope";
 import {
   busyAttrs,
@@ -710,26 +710,6 @@ function HolidayRowView({
   );
 }
 
-function Tick() {
-  return (
-    <svg
-      aria-hidden="true"
-      focusable="false"
-      viewBox="0 0 12 9"
-      fill="none"
-      className="size-3"
-    >
-      <path
-        d="M1 4.6 4.3 7.9 11 1.2"
-        stroke="currentColor"
-        strokeWidth={1.9}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="text-day-ink"
-      />
-    </svg>
-  );
-}
 
 /**
  * A date typed by hand — item 12's own answer to a fetch that failed, and item

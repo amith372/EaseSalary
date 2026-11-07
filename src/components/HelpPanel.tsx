@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { dismissTutorial, loadHelpPages } from "@/app/help/actions";
 import { HelpConversation } from "@/components/HelpConversation";
+import { CloseGlyph, HelpGlyph } from "@/components/icons";
 import { TutorialCard } from "@/components/TutorialCard";
 import { he } from "@/lib/i18n/he";
 import type { CachedPage } from "@/lib/scrape/pageSections";
@@ -329,51 +330,4 @@ export function HelpPanel({
   );
 }
 
-/** The artboard's own help mark: a ring, a centre, and four ticks pointing out
- * of it. Decorative — the label beside it is what names the control. It is
- * radially symmetric, so unlike a chevron it needs no mirroring under RTL. */
-function HelpGlyph() {
-  return (
-    <svg
-      width="17"
-      height="17"
-      viewBox="0 0 18 18"
-      fill="none"
-      aria-hidden="true"
-      focusable="false"
-      className="flex-none"
-    >
-      <circle cx="9" cy="9" r="7.2" stroke="currentColor" strokeWidth="1.5" />
-      <circle cx="9" cy="9" r="2.8" stroke="currentColor" strokeWidth="1.5" />
-      <path
-        d="M4.1 4.1L7 7M11 11l2.9 2.9M13.9 4.1L11 7M7 11l-2.9 2.9"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
 
-/** The cross on the way out. Decorative, beside the word that names it, and
- * symmetric, so it needs no mirroring under RTL. */
-function CloseGlyph() {
-  return (
-    <svg
-      width="15"
-      height="15"
-      viewBox="0 0 18 18"
-      fill="none"
-      aria-hidden="true"
-      focusable="false"
-      className="flex-none"
-    >
-      <path
-        d="M4.5 4.5l9 9M13.5 4.5l-9 9"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}

@@ -14,7 +14,7 @@ import { Card } from "@/components/Card";
 import { primaryButtonClass } from "@/components/Field";
 import { HelpAnswer } from "@/components/HelpAnswer";
 import { HelpStaged } from "@/components/HelpStaged";
-import { Chevron } from "@/components/icons";
+import { Chevron, SearchGlyph } from "@/components/icons";
 import { instructionIn } from "@/lib/help/gesture";
 import { bestReach, narrowTopics, saysNothing, type Reach } from "@/lib/help/match";
 import type { AnswerId } from "@/lib/help/answers";
@@ -834,19 +834,3 @@ function NoMatch({ onScreens }: { onScreens: () => void }) {
   );
 }
 
-/** The magnifier in the field. Decorative: the field carries its own label. */
-function SearchGlyph() {
-  return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 18 18"
-      fill="none"
-      aria-hidden="true"
-      className="flex-none text-ink-faint"
-    >
-      <circle cx="8" cy="8" r="5.6" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M12.2 12.2L16 16" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  );
-}

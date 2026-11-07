@@ -28,10 +28,10 @@ export function Chevron({
     <svg
       aria-hidden="true"
       focusable="false"
+      data-icon
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={2}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={[
@@ -61,10 +61,10 @@ export function SignOutIcon({ className }: { className?: string }) {
     <svg
       aria-hidden="true"
       focusable="false"
+      data-icon
       viewBox="0 0 18 18"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.6}
       strokeLinecap="round"
       strokeLinejoin="round"
       className={["size-[17px] flex-none", className ?? ""].filter(Boolean).join(" ")}
@@ -90,6 +90,7 @@ export function SheetBadge({
     <svg
       aria-hidden="true"
       focusable="false"
+      data-icon
       viewBox="0 0 16 16"
       fill="none"
       className={["size-4.25", className ?? ""].filter(Boolean).join(" ")}
@@ -98,7 +99,6 @@ export function SheetBadge({
       <path
         d="M4.2 6.4h7.6M4.2 9.6h7.6M7 4.4v7.2"
         stroke="currentColor"
-        strokeWidth={1.3}
         strokeLinecap="round"
       />
     </svg>
@@ -291,9 +291,9 @@ export function PartOfDayIcon({ part }: { part: PartOfDay }) {
     <svg
       aria-hidden="true"
       focusable="false"
+      data-icon
       viewBox="0 0 16 16"
       fill="none"
-      strokeWidth={0.75}
       strokeLinecap="round"
       className="size-full"
     >
@@ -317,10 +317,10 @@ export function RailIcon({
   const common = {
     "aria-hidden": true,
     focusable: false,
+    "data-icon": true,
     viewBox: name === "pencil" ? "0 0 16 16" : "0 0 18 18",
     fill: "none",
     stroke: "currentColor",
-    strokeWidth: 1.4,
     className: ["flex-none", className ?? "size-4.25"].join(" "),
   } as const;
   switch (name) {
@@ -360,7 +360,7 @@ export function RailIcon({
       );
     case "plus":
       return (
-        <svg {...common} strokeWidth={1.7}>
+        <svg {...common}>
           <path d="M9 3.5v11M3.5 9h11" strokeLinecap="round" />
         </svg>
       );
@@ -384,6 +384,95 @@ export function LogoMark({ className = "size-7" }: { className?: string }) {
       <path
         d="M16.9 29.5C23 25 29 20.4 29 14.6c0-3.1-2.5-5.2-5.6-5.2-2.8 0-5 1.5-6.5 3.9Z"
         className="fill-clay"
+      />
+    </svg>
+  );
+}
+/** The artboard's own help mark: a ring, a centre, and four ticks pointing out
+ * of it. Decorative — the label beside it is what names the control. It is
+ * radially symmetric, so unlike a chevron it needs no mirroring under RTL. */
+export function HelpGlyph() {
+  return (
+    <svg
+      data-icon
+      width="17"
+      height="17"
+      viewBox="0 0 18 18"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+      className="flex-none"
+    >
+      <circle cx="9" cy="9" r="7.2" stroke="currentColor" />
+      <circle cx="9" cy="9" r="2.8" stroke="currentColor" />
+      <path
+        d="M4.1 4.1L7 7M11 11l2.9 2.9M13.9 4.1L11 7M7 11l-2.9 2.9"
+        stroke="currentColor"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+/** The cross on the way out, and the one that clears a chosen month. Decorative,
+ * beside the word that names it, and symmetric, so it needs no mirroring under
+ * RTL. The caller sizes it: it closes a panel at 15px and clears a chip at 9. */
+export function CloseGlyph({ className = "size-[15px]" }: { className?: string }) {
+  return (
+    <svg
+      data-icon
+      viewBox="0 0 18 18"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+      className={`flex-none ${className}`}
+    >
+      <path d="M4.5 4.5l9 9M13.5 4.5l-9 9" stroke="currentColor" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** The magnifier in the help field. Decorative: the field carries its own label. */
+export function SearchGlyph() {
+  return (
+    <svg
+      data-icon
+      width="20"
+      height="20"
+      viewBox="0 0 18 18"
+      fill="none"
+      aria-hidden="true"
+      className="flex-none text-ink-faint"
+    >
+      <circle cx="8" cy="8" r="5.6" stroke="currentColor" />
+      <path d="M12.2 12.2L16 16" stroke="currentColor" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/**
+ * The tick, for a day that is chosen and for an alert that is handled.
+ *
+ * **One mark and not two.** The two were drawn separately in two boxes, 12×9
+ * and 10×8, which is a second copy of the same checkmark and the accretion the
+ * icon row exists to stop. The caller sizes it, because the day it ticks is
+ * 12px and the disc it sits in is 10.
+ */
+export function Tick({ className = "size-3" }: { className?: string }) {
+  return (
+    <svg
+      data-icon
+      aria-hidden="true"
+      focusable="false"
+      viewBox="0 0 12 9"
+      fill="none"
+      className={`flex-none ${className}`}
+    >
+      <path
+        d="M1 4.6 4.3 7.9 11 1.2"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </svg>
   );

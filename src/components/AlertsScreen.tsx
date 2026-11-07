@@ -5,6 +5,7 @@ import { useRef, useState, useTransition } from "react";
 import { dismiss, saveReminders } from "@/app/alerts/actions";
 import { Bidi } from "@/components/Bidi";
 import { Card } from "@/components/Card";
+import { CloseGlyph, Tick } from "@/components/icons";
 import {
   busyAttrs,
   FaultLine,
@@ -101,15 +102,7 @@ export function AlertsScreen({ view }: { view: AlertsView }) {
                   aria-hidden="true"
                   className="flex size-4.5 flex-none items-center justify-center rounded-full bg-sage text-sage-ink"
                 >
-                  <svg width="10" height="8" viewBox="0 0 10 8" fill="none" aria-hidden="true">
-                    <path
-                      d="M1 4.2L3.6 6.8L9 1.4"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
+                  <Tick className="h-2 w-2.5" />
                 </span>
                 <span className="min-w-0 flex-[1_1_14rem] text-lead text-ink-warm">
                   <AlertTitle card={row} />
@@ -223,21 +216,7 @@ function OpenCard({ card }: { card: AlertCard }) {
                 )}
               >
                 <Bidi>{one.month}</Bidi>
-                <svg
-                  width="9"
-                  height="9"
-                  viewBox="0 0 9 9"
-                  fill="none"
-                  aria-hidden="true"
-                  className="flex-none"
-                >
-                  <path
-                    d="M1 1L8 8M8 1L1 8"
-                    stroke="currentColor"
-                    strokeWidth="1.4"
-                    strokeLinecap="round"
-                  />
-                </svg>
+                <CloseGlyph className="size-2.25" />
               </button>
             ))}
           </div>
