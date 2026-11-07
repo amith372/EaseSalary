@@ -71,7 +71,12 @@ export function FoldSection({
         </h2>
         {fold.open ? aside : (summary ?? aside)}
       </div>
-      <div id={bodyId} hidden={!fold.open} className="flex min-w-0 flex-col gap-2.5">
+      <div
+        id={bodyId}
+        data-fold-body=""
+        hidden={!fold.open}
+        className="flex min-w-0 flex-col gap-2.5"
+      >
         {children}
       </div>
     </section>

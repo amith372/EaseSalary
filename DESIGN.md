@@ -28,6 +28,30 @@ every file; this holds the look, and the places the code departs from the canvas
 - A visual change is made on the canvas first, or written down as a departure below.
 - Out of scope: redesigns, "bolder", "overdrive", "delight".
 
+## Motion
+
+One duration and one curve, in `globals.css`: **150ms on `cubic-bezier(0.4, 0, 0.2, 1)`**,
+read by every `transition-*` utility, so a screen never states a speed of its own. It is
+the speed the application already moved at — written down it is a decision, where before
+it was the framework's default applied alike to a nav tab and to the export button.
+
+- **A colour change is said once** for every link, button and `summary`, so no control
+  snaps while the one beside it fades. A control that wants other properties or another
+  speed still says so and wins; the shared rule carries no specificity.
+- **Every control acknowledges a press** — `scale: 0.98` while held, instant in both
+  directions, because a press that eases in reads as a control answering late. Hover was
+  the only feedback the application gave, and the device a family marks the calendar on
+  has no hover. Being a transform is what scopes it: it reaches a button and a link drawn
+  as a box, and measurably does not move a link inside a sentence, which is an inline box
+  and has no press shape of its own. A disabled control does not answer a press.
+- **A folded body arrives rather than appearing**, over the same 150ms, and it stays
+  `hidden` throughout — which is what keeps a folded field out of the tab order and out of
+  the page's own text. `transition-behavior: allow-discrete` lets `display` wait for the
+  rest of the transition, and `@starting-style` gives the opening its first frame.
+- **Nothing moves under `prefers-reduced-motion: reduce`.** The press, the fold's
+  interpolation and `MonthConfirmation`'s one smooth scroll are each inside that query, so
+  a reader who asked for no motion gets the same screens without any.
+
 ## Departures from the canvas
 
 **The canvas is obeyed for a screen being built; it does not license undoing a
