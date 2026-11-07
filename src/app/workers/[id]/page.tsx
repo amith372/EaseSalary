@@ -66,7 +66,7 @@ export default async function WorkerPage({
   if (refused !== null) {
     return (
       <div className="mx-auto flex w-full max-w-[860px] min-w-0 flex-col gap-3">
-        <p className="text-[22px] leading-[1.2] font-bold tracking-[-0.02em] break-words">
+        <p className="text-title leading-[1.2] font-bold tracking-[-0.02em] break-words">
           <Bidi>{profile.name}</Bidi>
         </p>
         <RefusalCard refused={refused} heading="h1" tone="compact" wayHome />

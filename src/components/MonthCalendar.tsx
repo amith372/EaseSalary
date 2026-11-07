@@ -158,7 +158,7 @@ function chipClass({
   fill = false,
 }: { selected?: boolean; disabled?: boolean; fill?: boolean } = {}): string {
   return [
-    "flex items-center gap-2 rounded-full border px-3.25 py-1.75 text-[14px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest",
+    "flex items-center gap-2 rounded-full border px-3.25 py-1.75 text-body font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest",
     disabled
       ? "cursor-not-allowed border-line bg-surface text-ink-quiet opacity-60"
       : selected
@@ -534,7 +534,7 @@ export function MonthCalendar({
             // The month's name is inside the band, so it takes the band's ink
             // rather than the page's: in a seasonal scene the page ink is the
             // one warm-brown thing in a winter band.
-            <Heading className="text-[24px] font-bold tracking-[-0.02em] whitespace-nowrap text-band-ink">
+            <Heading className="text-title font-bold tracking-[-0.02em] whitespace-nowrap text-band-ink">
               <Bidi>{monthLabel(month)}</Bidi>
             </Heading>
           }
@@ -546,7 +546,7 @@ export function MonthCalendar({
           <span
             key={name}
             dir="auto"
-            className="truncate pb-0.5 text-center text-[12px] font-medium text-ink-quiet sm:text-[14px]"
+            className="truncate pb-0.5 text-center text-meta font-medium text-ink-quiet sm:text-body"
           >
             {name}
           </span>
@@ -611,7 +611,7 @@ export function MonthCalendar({
             stateName ? `, ${stateName}` : ""
           }`;
           const face = [
-            "flex min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-[10px] text-[15px] transition-colors sm:rounded-day sm:text-[17px]",
+            "flex min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-[10px] text-body transition-colors sm:rounded-day sm:text-lead",
             fill,
             partly ? PART_DAY : "",
             date === selectedDay && !inSelection
@@ -632,7 +632,7 @@ export function MonthCalendar({
                       hold it; the icon and the cell's label still say it. */}
                   <span
                     dir="auto"
-                    className="hidden text-[11px] leading-[1.1] font-medium sm:inline"
+                    className="hidden text-meta leading-[1.1] font-medium sm:inline"
                   >
                     {holiday ? marks.holiday : marks[span.kind as MarkKind]}
                   </span>
@@ -669,7 +669,7 @@ export function MonthCalendar({
           a screen reader hears it after the day's own label. */}
       <span aria-live="polite" className="contents">
         {anchor !== null && !picking && asking === null ? (
-          <span dir="auto" className="flex-none text-[14px] font-medium text-ink-warm">
+          <span dir="auto" className="flex-none text-body font-medium text-ink-warm">
             {he.calendar.secondClick}
           </span>
         ) : null}
@@ -682,10 +682,10 @@ export function MonthCalendar({
       {asking ? (
         <div className="flex flex-none flex-wrap items-center gap-3.5 rounded-card-sm border border-line-strong bg-ground px-3.5 py-3">
           <div className="flex min-w-0 flex-col gap-px">
-            <span className="text-[15px] font-semibold">
+            <span className="text-body font-semibold">
               <Bidi noTranslate>{dayLabel(asking.from)}</Bidi>
             </span>
-            <span dir="auto" className="text-[13px] font-light text-ink-quiet">
+            <span dir="auto" className="text-meta font-light text-ink-quiet">
               <span>{marks.holiday}</span>
               <span> · </span>
               <span>{he.calendar.holiday.question(gender)}</span>
@@ -724,7 +724,7 @@ export function MonthCalendar({
             type="button"
             aria-label={he.calendar.picker.cancelLabel}
             onClick={reset}
-            className="flex-none text-[14px] text-ink-quiet transition-colors hover:text-ink"
+            className="flex-none text-body text-ink-quiet transition-colors hover:text-ink"
           >
             <span dir="auto">{he.calendar.picker.cancel}</span>
           </button>
@@ -737,10 +737,10 @@ export function MonthCalendar({
         <div className="flex flex-none flex-col gap-2.75 rounded-card-sm border border-line-strong bg-ground px-3.5 py-3">
           <div className="flex flex-wrap items-center gap-3.5">
           <div className="flex min-w-0 flex-col gap-px">
-            <span className="text-[15px] font-semibold">
+            <span className="text-body font-semibold">
               <Bidi noTranslate>{rangeLabel(selection.from, selection.to)}</Bidi>
             </span>
-            <span dir="auto" className="text-[13px] font-light text-ink-quiet">
+            <span dir="auto" className="text-meta font-light text-ink-quiet">
               <Bidi noTranslate>
                 {selectionDays > 1
                   ? `${selectionDays} ${he.calendar.selection.dayCount}`
@@ -775,7 +775,7 @@ export function MonthCalendar({
             <button
               type="button"
               onClick={clearSelection}
-              className="px-1 py-1.75 text-[14px] text-ink-mute transition-colors hover:text-clay-deep"
+              className="px-1 py-1.75 text-body text-ink-mute transition-colors hover:text-clay-deep"
             >
               <span dir="auto">{he.calendar.picker.clear}</span>
             </button>
@@ -784,7 +784,7 @@ export function MonthCalendar({
             type="button"
             aria-label={he.calendar.picker.cancelLabel}
             onClick={reset}
-            className="flex-none text-[14px] text-ink-quiet transition-colors hover:text-ink"
+            className="flex-none text-body text-ink-quiet transition-colors hover:text-ink"
           >
             <span dir="auto">{he.calendar.picker.cancel}</span>
           </button>
@@ -794,7 +794,7 @@ export function MonthCalendar({
               withheld, and not behind the "more" button, because the user is
               looking for the control it explains the absence of. */}
           {withheldReason ? (
-            <span dir="auto" className="text-[13px] font-light text-ink-quiet text-pretty">
+            <span dir="auto" className="text-meta font-light text-ink-quiet text-pretty">
               {he.calendar.skipped(restDay)[withheldReason]}
             </span>
           ) : null}
@@ -807,7 +807,7 @@ export function MonthCalendar({
           <div className="flex flex-wrap items-center gap-4 border-t border-line pt-2.75">
             {partOffered ? (
               <span className="flex flex-wrap items-center gap-2">
-                <span dir="auto" className="text-[14px] font-light text-ink-mute">
+                <span dir="auto" className="text-body font-light text-ink-mute">
                   {he.calendar.picker.part.label}
                 </span>
                 {dayParts.map((value) => (
@@ -830,7 +830,7 @@ export function MonthCalendar({
             <label className="flex min-w-60 flex-auto items-center gap-2">
               <span
                 dir="auto"
-                className="flex-none text-[14px] font-light text-ink-mute"
+                className="flex-none text-body font-light text-ink-mute"
               >
                 {he.calendar.picker.note.label}
               </span>
@@ -840,7 +840,7 @@ export function MonthCalendar({
                 value={note}
                 onChange={(event) => setNote(event.target.value)}
                 placeholder={he.calendar.picker.note.placeholder}
-                className="min-w-0 flex-auto rounded-tab border border-line-strong bg-surface px-3 py-1.75 text-[14px] text-ink transition-colors placeholder:text-ink-quiet hover:border-line-hover focus-visible:border-line-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-forest"
+                className="min-w-0 flex-auto rounded-tab border border-line-strong bg-surface px-3 py-1.75 text-body text-ink transition-colors placeholder:text-ink-quiet hover:border-line-hover focus-visible:border-line-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-forest"
               />
             </label>
           </div>
@@ -849,7 +849,7 @@ export function MonthCalendar({
               type="button"
               aria-expanded={false}
               onClick={() => setMoreOpen(true)}
-              className="flex items-center gap-1.5 self-start border-t border-line pt-2 text-[14px] text-ink-quiet transition-colors hover:text-ink"
+              className="flex items-center gap-1.5 self-start border-t border-line pt-2 text-body text-ink-quiet transition-colors hover:text-ink"
             >
               <span aria-hidden="true">+</span>
               <span dir="auto">
@@ -860,7 +860,7 @@ export function MonthCalendar({
 
           {/* Why sickness went grey, said only once a half day is what made it. */}
           {moreOpen && partOffered && part < 1 ? (
-            <span dir="auto" className="text-[13px] font-light text-ink-quiet text-pretty">
+            <span dir="auto" className="text-meta font-light text-ink-quiet text-pretty">
               {he.calendar.picker.part.rule(restDay)}
             </span>
           ) : null}
@@ -871,7 +871,7 @@ export function MonthCalendar({
         {legendFor(restDay).map((entry) => (
           <span
             key={entry.label}
-            className="flex items-center gap-1.75 text-[14px] font-light text-ink-mute"
+            className="flex items-center gap-1.75 text-body font-light text-ink-mute"
           >
             <span
               aria-hidden="true"

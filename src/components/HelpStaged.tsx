@@ -62,10 +62,7 @@ export function HelpStaged({
     >
       <span
         dir="auto"
-        className={[
-          "self-start font-semibold tracking-[0.06em] text-help-eyebrow",
-          compact ? "text-[11px]" : "text-[13px]",
-        ].join(" ")}
+        className="self-start text-meta font-semibold tracking-[0.06em] text-help-eyebrow"
       >
         {words.eyebrow}
       </span>
@@ -138,12 +135,12 @@ function Ready({
         dir="auto"
         className={[
           "leading-[1.2] font-bold tracking-[-0.02em]",
-          compact ? "text-[19px]" : "text-[24px] sm:text-[27px]",
+          compact ? "text-section" : "text-title",
         ].join(" ")}
       >
         <Sentence said={words.forWorker(mark, staging.worker.name)} />
       </span>
-      <Bidi className={compact ? "text-[14px] text-ink-warm" : "text-[16px] text-ink-warm"}>
+      <Bidi className={compact ? "text-body text-ink-warm" : "text-lead text-ink-warm"}>
         {rangeLabel(staging.from, staging.to)}
       </Bidi>
 
@@ -155,7 +152,7 @@ function Ready({
         <ul className="flex flex-col gap-1.5">
           {staging.days.map((date) => (
             <li key={date} data-row={`staged-day-${date}`}>
-              <Bidi className={compact ? "text-[14px] font-medium" : "text-[16px] font-medium"}>
+              <Bidi className={compact ? "text-body font-medium" : "text-lead font-medium"}>
                 {weekdayDayLabel(date)}
               </Bidi>
             </li>
@@ -184,7 +181,7 @@ function Ready({
               onClick={() => void press()}
               className={[
                 "flex min-h-11 items-center rounded-tint bg-forest font-semibold text-white transition-colors hover:bg-forest-deep hover:text-white disabled:opacity-60",
-                compact ? "px-4 text-[15px]" : "px-6 text-[17px]",
+                compact ? "px-4 text-body" : "px-6 text-lead",
               ].join(" ")}
             >
               <span dir="auto">{`${words.mark} · ${words.dayCount(staging.days.length)}`}</span>
@@ -198,7 +195,7 @@ function Ready({
               onClick={() => onMark(0)}
               className={[
                 "flex min-h-11 items-center rounded-tint px-4 font-medium text-ink-quiet transition-colors hover:bg-hover hover:text-ink",
-                compact ? "text-[15px]" : "text-[16px]",
+                compact ? "text-body" : "text-lead",
               ].join(" ")}
             >
               <span dir="auto">{words.dismiss}</span>
@@ -237,7 +234,7 @@ function Refused({
 
   return (
     <section data-role="staged-refused" className="flex flex-col gap-1.5 border-t border-help-answer-line pt-2.5">
-      <span dir="auto" className={compact ? "text-[13px] font-semibold" : "text-[15px] font-semibold"}>
+      <span dir="auto" className={compact ? "text-meta font-semibold" : "text-body font-semibold"}>
         {he.help.stage.refused}
       </span>
       <ul className="flex flex-col gap-1">
@@ -285,7 +282,7 @@ function Whose({
             onClick={() => onChoose(worker)}
             className={[
               "flex min-h-11 items-center rounded-tint border border-line-strong bg-surface px-4 font-semibold transition-colors hover:bg-hover",
-              compact ? "text-[15px]" : "text-[16px]",
+              compact ? "text-body" : "text-lead",
             ].join(" ")}
           >
             <Bidi>{worker.name}</Bidi>
@@ -305,7 +302,7 @@ function ToCalendar({ compact }: { compact: boolean }) {
       data-role="staged-to-calendar"
       className={[
         "flex items-center gap-2.5 self-start rounded-tint bg-chip font-semibold text-ink transition-colors hover:bg-hover",
-        compact ? "px-4 py-2.5 text-[15px]" : "px-6 py-3 text-[16px]",
+        compact ? "px-4 py-2.5 text-body" : "px-6 py-3 text-lead",
       ].join(" ")}
     >
       <span dir="auto">{`${he.help.stage.toCalendar} · ${screenName("home")}`}</span>
@@ -327,7 +324,7 @@ function Quiet({ role, text }: { role: string; text: string }) {
     <p
       dir="auto"
       data-role={role}
-      className="rounded-card-sm border border-line bg-day px-4 py-3 text-[14px] font-light text-ink-mute"
+      className="rounded-card-sm border border-line bg-day px-4 py-3 text-body font-light text-ink-mute"
     >
       {text}
     </p>
@@ -335,11 +332,11 @@ function Quiet({ role, text }: { role: string; text: string }) {
 }
 
 function bodyClass(compact: boolean): string {
-  return compact ? "text-[14px] text-ink-warm" : "text-[16px] text-ink-warm";
+  return compact ? "text-body text-ink-warm" : "text-lead text-ink-warm";
 }
 
 function quietClass(compact: boolean): string {
   return compact
-    ? "text-[13px] font-light text-ink-mute"
-    : "text-[15px] font-light text-ink-mute";
+    ? "text-meta font-light text-ink-mute"
+    : "text-body font-light text-ink-mute";
 }

@@ -46,7 +46,7 @@ export function FoldSection({
       <div className="flex items-center justify-between gap-3">
         {/* The heading takes the row, so the whole line opens the section and
             not only its words. */}
-        <h2 id={headingId} className="min-w-0 flex-1 text-[19px] font-semibold">
+        <h2 id={headingId} className="min-w-0 flex-1 text-section font-semibold">
           <button
             type="button"
             aria-expanded={fold.open}

@@ -251,7 +251,7 @@ export function HelpPanel({
            order, and closing a `<dialog>` restores focus to whatever held it
            before, which would then be nothing. */
         className={[
-          "fixed bottom-5 start-5 z-30 flex min-h-11 items-center gap-2 rounded-full bg-help-launcher px-4 py-3 text-[15px] font-semibold text-help-ink shadow-[0_8px_24px_rgba(51,41,31,0.18)] transition-colors hover:bg-help-launcher-hover hover:text-help-ink md:bottom-6 md:start-6",
+          "fixed bottom-5 start-5 z-30 flex min-h-11 items-center gap-2 rounded-full bg-help-launcher px-4 py-3 text-body font-semibold text-help-ink shadow-[0_8px_24px_rgba(51,41,31,0.18)] transition-colors hover:bg-help-launcher-hover hover:text-help-ink md:bottom-6 md:start-6",
           open || showingTutorial ? "opacity-0" : "",
         ].join(" ")}
       >
@@ -292,7 +292,7 @@ export function HelpPanel({
               <span
                 id="help-panel-name"
                 dir="auto"
-                className="text-[16px] font-bold text-help-ink"
+                className="text-lead font-bold text-help-ink"
               >
                 {he.help.title}
               </span>
@@ -318,7 +318,7 @@ export function HelpPanel({
             type="button"
             onClick={() => dialog.current?.close()}
             data-role="help-close"
-            className="flex min-h-11 w-fit items-center gap-2 rounded-full bg-help-launcher px-4 py-3 text-[15px] font-semibold text-help-ink shadow-[0_8px_24px_rgba(51,41,31,0.18)] transition-colors hover:bg-help-launcher-hover hover:text-help-ink"
+            className="flex min-h-11 w-fit items-center gap-2 rounded-full bg-help-launcher px-4 py-3 text-body font-semibold text-help-ink shadow-[0_8px_24px_rgba(51,41,31,0.18)] transition-colors hover:bg-help-launcher-hover hover:text-help-ink"
           >
             <CloseGlyph />
             <span dir="auto">{he.help.ask.close}</span>

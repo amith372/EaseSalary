@@ -111,14 +111,14 @@ export function WorkersList({
           <TwoToneIcon name="people" className="size-7" />
           <h1
             dir="auto"
-            className="text-[28px] leading-[1.15] font-semibold tracking-[-0.02em] sm:text-[34px]"
+            className="text-title leading-[1.15] font-semibold tracking-[-0.02em] sm:text-display"
           >
             {words.title}
           </h1>
         </div>
         <p
           dir="auto"
-          className="max-w-[62ch] text-[16px] leading-[1.55] font-light text-ink-soft text-pretty sm:text-[18px]"
+          className="max-w-[62ch] text-lead leading-[1.55] font-light text-ink-soft text-pretty sm:text-section"
         >
           {words.lead}
         </p>
@@ -144,11 +144,11 @@ export function WorkersList({
                 <WorkerAvatar />
                 <div className="flex min-w-0 flex-col gap-1">
                   <h2
-                    className="text-[22px] leading-[1.2] font-bold tracking-[-0.02em] break-words sm:text-[26px]"
+                    className="text-title leading-[1.2] font-bold tracking-[-0.02em] break-words"
                   >
                     <Bidi>{worker.name}</Bidi>
                   </h2>
-                  <p className="text-[15px] font-light text-ink-mute sm:text-[17px]">
+                  <p className="text-body font-light text-ink-mute sm:text-lead">
                     <span dir="auto">{words.employedSince} </span>
                     <Bidi>{fullDayLabel(employedSince)}</Bidi>
                     <span aria-hidden="true"> · </span>
@@ -166,7 +166,7 @@ export function WorkersList({
                     <p
                       data-row="worker-shared"
                       translate="no"
-                      className="text-[14px] font-light text-ink-mute sm:text-[15px]"
+                      className="text-body font-light text-ink-mute"
                     >
                       <Bidi>{words.sharedWith(sharedWith)}</Bidi>
                     </p>
@@ -186,7 +186,7 @@ export function WorkersList({
                     data-row="worker-status"
                     data-waiting={summary.waitingMonth === null ? "no" : "yes"}
                     className={[
-                      "ms-auto flex-none rounded-full px-3.5 py-2 text-[14px] font-semibold whitespace-nowrap sm:text-[15px]",
+                      "ms-auto flex-none rounded-full px-3.5 py-2 text-body font-semibold whitespace-nowrap",
                       summary.waitingMonth === null
                         ? "bg-chip text-ink-warm"
                         : "bg-band-sun text-clay-ink",
@@ -246,7 +246,7 @@ export function WorkersList({
               <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-2 border-t border-line pt-4.5 sm:pt-5">
                 <Link
                   href={`/workers/${worker.id}`}
-                  className="text-[17px] font-semibold text-forest transition-colors hover:text-forest-deep sm:text-[18px]"
+                  className="text-lead font-semibold text-forest transition-colors hover:text-forest-deep sm:text-section"
                 >
                   <span dir="auto">{words.toProfile(worker.firstName)}</span>
                 </Link>
@@ -271,12 +271,12 @@ export function WorkersList({
               <RailIcon name="plus" className="size-5" />
             </span>
             <span className="flex min-w-0 flex-col gap-0.75">
-              <span dir="auto" className="text-[18px] font-semibold sm:text-[20px]">
+              <span dir="auto" className="text-section font-semibold">
                 {he.emptyHousehold.add}
               </span>
               <span
                 dir="auto"
-                className="text-[15px] font-light text-ink-mute text-pretty sm:text-[16px]"
+                className="text-body font-light text-ink-mute text-pretty sm:text-lead"
               >
                 {words.addLead}
               </span>
@@ -287,7 +287,7 @@ export function WorkersList({
 
       <p
         dir="auto"
-        className="max-w-[70ch] text-[15px] leading-[1.55] font-light text-ink-soft text-pretty sm:text-[16px]"
+        className="max-w-[70ch] text-body leading-[1.55] font-light text-ink-soft text-pretty sm:text-lead"
       >
         {words.limit}
       </p>
@@ -296,12 +296,12 @@ export function WorkersList({
 }
 
 const quietLink =
-  "text-[16px] text-ink-soft transition-colors hover:text-forest sm:text-[17px]";
+  "text-lead text-ink-soft transition-colors hover:text-forest";
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="-ms-px -mt-px flex min-w-0 flex-col gap-1 border-s border-t border-line px-3.5 py-3 sm:px-5 sm:py-4">
-      <span dir="auto" className="text-[14px] font-light text-ink-mute sm:text-[15px]">
+      <span dir="auto" className="text-body font-light text-ink-mute">
         {label}
       </span>
       {children}
@@ -311,7 +311,7 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
 
 function Days({ value }: { value: number }) {
   return (
-    <span className="text-[18px] font-semibold whitespace-nowrap sm:text-[20px]">
+    <span className="text-section font-semibold whitespace-nowrap">
       <Bidi noTranslate>{formatDays(value)}</Bidi>
       <span> </span>
       <span dir="auto" className="font-light text-ink-quiet">

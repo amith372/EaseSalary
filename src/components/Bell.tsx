@@ -9,7 +9,7 @@ import { he } from "@/lib/i18n/he";
 import { returningTo } from "@/lib/pickerReturn";
 
 const pillClass =
-  "flex min-h-11 flex-none items-center gap-1.75 rounded-full border border-line px-3 text-[14px] text-ink-soft transition-colors hover:border-line-hover hover:text-ink";
+  "flex min-h-11 flex-none items-center gap-1.75 rounded-full border border-line px-3 text-body text-ink-soft transition-colors hover:border-line-hover hover:text-ink";
 
 /**
  * The bell in the bar, as `דף הבית v4` draws it: a dot, the word, the count
@@ -89,12 +89,12 @@ export function Bell({ bell }: { bell: BellView }) {
           <h2
             id="bell-panel-title"
             dir="auto"
-            className="border-b border-line px-4 py-3 text-[17px] font-semibold"
+            className="border-b border-line px-4 py-3 text-lead font-semibold"
           >
             {he.header.alerts}
           </h2>
           {cards.length === 0 ? (
-            <p dir="auto" className="px-4 py-4 text-[15px] text-ink-mute">
+            <p dir="auto" className="px-4 py-4 text-body text-ink-mute">
               {he.header.bell.nothing}
             </p>
           ) : (
@@ -112,10 +112,10 @@ export function Bell({ bell }: { bell: BellView }) {
                       className="mt-2 size-2 flex-none rounded-full bg-clay-soft"
                     />
                     <span className="flex min-w-0 flex-col gap-0.5">
-                      <span className="text-[15px] font-semibold">
+                      <span className="text-body font-semibold">
                         <AlertTitle card={card} />
                       </span>
-                      <span className="text-[14px] font-light text-ink-mute">
+                      <span className="text-body font-light text-ink-mute">
                         <Sentence said={card.note} />
                       </span>
                     </span>
@@ -127,7 +127,7 @@ export function Bell({ bell }: { bell: BellView }) {
           <div className="flex flex-wrap items-center gap-x-2 border-t border-line bg-ground px-4 py-1">
             {bell.more > 0 ? (
               <>
-                <span data-role="bell-more" className="text-[14px] text-ink-mute">
+                <span data-role="bell-more" className="text-body text-ink-mute">
                   <Sentence said={he.alerts.more(bell.more)} />
                 </span>
                 <span aria-hidden="true" className="text-ink-faint">
@@ -138,7 +138,7 @@ export function Bell({ bell }: { bell: BellView }) {
             <Link
               href="/alerts"
               prefetch={false}
-              className="flex min-h-11 items-center text-[14px] font-medium text-forest hover:underline hover:underline-offset-4"
+              className="flex min-h-11 items-center text-body font-medium text-forest hover:underline hover:underline-offset-4"
             >
               <span dir="auto">{he.header.bell.showAll}</span>
             </Link>
@@ -147,7 +147,7 @@ export function Bell({ bell }: { bell: BellView }) {
             </span>
             <RemindersDialog
               switchedOff={bell.switchedOff}
-              className="flex min-h-11 items-center text-[14px] font-medium text-forest hover:underline hover:underline-offset-4"
+              className="flex min-h-11 items-center text-body font-medium text-forest hover:underline hover:underline-offset-4"
             />
           </div>
         </div>

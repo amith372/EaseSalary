@@ -50,10 +50,10 @@ export function TutorialCard({ onLeave }: { onLeave: () => Promise<void> }) {
       data-role="tutorial"
       className="flex flex-col gap-3.5 rounded-calendar border border-help-answer-line bg-help-answer px-4 py-4"
     >
-      <h2 dir="auto" className="text-[17px] font-semibold text-ink">
+      <h2 dir="auto" className="text-lead font-semibold text-ink">
         {words.title}
       </h2>
-      <p dir="auto" className="text-[14px] font-light text-ink-warm text-pretty">
+      <p dir="auto" className="text-body font-light text-ink-warm text-pretty">
         {words.lead}
       </p>
 
@@ -65,12 +65,12 @@ export function TutorialCard({ onLeave }: { onLeave: () => Promise<void> }) {
           <li key={step} className="flex items-start gap-2.5">
             {/* The numeral is its own isolate: a digit beside Hebrew resolves
                 by the bidi algorithm and not by the order it was written in. */}
-            <bdi className="flex-none text-[13px] font-semibold text-help-eyebrow">
+            <bdi className="flex-none text-meta font-semibold text-help-eyebrow">
               {index + 1}
             </bdi>
             <span
               dir="auto"
-              className="min-w-0 text-[14px] font-light text-ink-warm text-pretty"
+              className="min-w-0 text-body font-light text-ink-warm text-pretty"
             >
               {step}
             </span>
@@ -78,7 +78,7 @@ export function TutorialCard({ onLeave }: { onLeave: () => Promise<void> }) {
         ))}
       </ol>
 
-      <p dir="auto" className="text-[14px] font-light text-ink-warm text-pretty">
+      <p dir="auto" className="text-body font-light text-ink-warm text-pretty">
         {words.lead2}
       </p>
 
@@ -94,7 +94,7 @@ export function TutorialCard({ onLeave }: { onLeave: () => Promise<void> }) {
              is written out). */
           onClick={() => void onLeave()}
           data-role="tutorial-add"
-          className="flex flex-none items-center gap-2.5 rounded-tint bg-forest px-4 py-2.5 text-[15px] font-semibold whitespace-nowrap text-white transition-colors hover:bg-forest-deep hover:text-white"
+          className="flex flex-none items-center gap-2.5 rounded-tint bg-forest px-4 py-2.5 text-body font-semibold whitespace-nowrap text-white transition-colors hover:bg-forest-deep hover:text-white"
         >
           <span dir="auto">{words.add}</span>
           <Chevron towards="next" className="flex-none" />
@@ -103,7 +103,7 @@ export function TutorialCard({ onLeave }: { onLeave: () => Promise<void> }) {
           type="button"
           onClick={() => void onLeave()}
           data-role="tutorial-skip"
-          className="min-h-11 rounded-tint px-3 text-[15px] font-semibold text-ink-quiet transition-colors hover:text-ink"
+          className="min-h-11 rounded-tint px-3 text-body font-semibold text-ink-quiet transition-colors hover:text-ink"
         >
           <span dir="auto">{words.skip}</span>
         </button>

@@ -49,14 +49,14 @@ export default function ErrorScreen() {
         <h1
           data-role="fault-screen-message"
           dir="auto"
-          className="text-[17px] leading-[1.4] font-semibold text-pretty"
+          className="text-lead leading-[1.4] font-semibold text-pretty"
         >
           {he.fault}
         </h1>
         <Link
           href="/"
           data-role="fault-screen-way-home"
-          className="flex items-center gap-1.5 self-start text-[15px] font-semibold text-forest transition-colors hover:text-forest-deep"
+          className="flex items-center gap-1.5 self-start text-body font-semibold text-forest transition-colors hover:text-forest-deep"
         >
           <Chevron towards="previous" />
           <span dir="auto">{he.wayHome}</span>

@@ -166,18 +166,18 @@ export function MonthsSection({
       className="flex min-w-0 scroll-mt-24 flex-col gap-3.5"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
-        <h2 id="months-title" dir="auto" className="text-[20px] font-semibold sm:text-[22px]">
+        <h2 id="months-title" dir="auto" className="text-section font-semibold sm:text-title">
           {page.title}
         </h2>
         {/* Said once above the column rather than on every row. */}
-        <span dir="auto" className="text-[14px] font-light text-ink-quiet">
+        <span dir="auto" className="text-body font-light text-ink-quiet">
           {page.total}
         </span>
       </div>
       <Card radius="sm" className="flex min-w-0 flex-col overflow-hidden">
         {months.length === 0 ? (
           <div className="px-4.5 py-4 sm:px-6">
-            <p dir="auto" className="text-[15px] font-light text-ink-quiet">
+            <p dir="auto" className="text-body font-light text-ink-quiet">
               {page.empty}
             </p>
           </div>
@@ -223,19 +223,19 @@ export function MonthsSection({
                     >
                       <span
                         id={id}
-                        className="flex-none text-[16px] font-semibold sm:w-[8.5rem] sm:text-[18px]"
+                        className="flex-none text-lead font-semibold sm:w-[8.5rem] sm:text-section"
                       >
                         <Bidi>{monthLabel(one.month)}</Bidi>
                       </span>
                       <span
                         dir="auto"
-                        className="min-w-0 flex-[1_1_9rem] text-[14px] font-light text-ink-mute sm:text-[16px]"
+                        className="min-w-0 flex-[1_1_9rem] text-body font-light text-ink-mute sm:text-lead"
                       >
                         {detailOf(one)}
                       </span>
                       <span className="flex flex-col items-end">
                         <MoneyValue agorot={one.netAgorot} size="fact" />
-                        <span className="text-[13px] font-light text-ink-soft">
+                        <span className="text-meta font-light text-ink-soft">
                           <span dir="auto">{he.month.preview.gross} </span>
                           <Bidi noTranslate>
                             {one.grossAgorot === null
@@ -251,7 +251,7 @@ export function MonthsSection({
                     <p
                       data-cannot-confirm={why}
                       dir="auto"
-                      className="pb-3 ps-[3.25rem] pe-4.5 text-[13px] leading-[1.5] font-light text-ink-quiet sm:ps-[3.75rem] sm:pe-6"
+                      className="pb-3 ps-[3.25rem] pe-4.5 text-meta leading-[1.5] font-light text-ink-quiet sm:ps-[3.75rem] sm:pe-6"
                     >
                       {sentenceFor(why, gender)}
                     </p>
@@ -267,16 +267,16 @@ export function MonthsSection({
             className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-t-2 border-line bg-tint px-4.5 py-3.5 sm:px-6"
           >
             <div className="flex min-w-0 flex-col">
-              <span dir="auto" className="text-[16px] font-semibold sm:text-[17px]">
+              <span dir="auto" className="text-lead font-semibold">
                 {page.soFar}
               </span>
               {paid.length === months.length ? null : (
-                <span dir="auto" className="text-[13px] font-light text-ink-quiet">
+                <span dir="auto" className="text-meta font-light text-ink-quiet">
                   {page.soFarPartial(paid.length, months.length)}
                 </span>
               )}
             </div>
-            <MoneyValue agorot={paidSoFar} size="lg" className="sm:text-[20px]" />
+            <MoneyValue agorot={paidSoFar} size="lg" className="sm:text-section" />
           </div>
         )}
       </Card>
@@ -288,12 +288,12 @@ export function MonthsSection({
       {canTick.length === 0 ? null : (
         <Card data-confirm-block="" className="flex flex-col gap-3 px-4.5 py-4 sm:px-6">
           <div className="flex flex-col gap-1">
-            <h3 dir="auto" className="text-[17px] font-semibold sm:text-[18px]">
+            <h3 dir="auto" className="text-lead font-semibold sm:text-section">
               {words.title}
             </h3>
             <p
               dir="auto"
-              className="max-w-[62ch] text-[14px] leading-[1.5] font-light text-ink-mute text-pretty"
+              className="max-w-[62ch] text-body leading-[1.5] font-light text-ink-mute text-pretty"
             >
               {words.lead(gender)}
             </p>
@@ -301,7 +301,7 @@ export function MonthsSection({
 
           {rateLines.length === 0 ? null : (
             <div className="flex flex-col gap-1 border-t border-line-soft pt-3">
-              <span dir="auto" className="text-[14px] font-semibold">
+              <span dir="auto" className="text-body font-semibold">
                 {words.rates.title}
               </span>
               <ul className="flex flex-col gap-0.5">
@@ -309,7 +309,7 @@ export function MonthsSection({
                   <li
                     key={line.effectiveFrom}
                     data-confirm-rate={line.effectiveFrom}
-                    className="text-[14px] font-light text-ink-mute"
+                    className="text-body font-light text-ink-mute"
                   >
                     <Bidi noTranslate>{formatRate(line.minimumAgorot)}</Bidi>
                     <span> </span>
@@ -329,13 +329,13 @@ export function MonthsSection({
               onClick={press}
               {...busyAttrs(
                 saving,
-                "rounded-tint bg-forest px-5.5 py-2.75 text-[16px] font-semibold text-surface transition-colors hover:bg-forest-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest disabled:cursor-not-allowed disabled:opacity-45",
+                "rounded-tint bg-forest px-5.5 py-2.75 text-lead font-semibold text-surface transition-colors hover:bg-forest-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest disabled:cursor-not-allowed disabled:opacity-45",
               )}
             >
               <span dir="auto">{words.action(picked.length)}</span>
             </button>
             {picked.length === 0 ? (
-              <span dir="auto" className="text-[14px] font-light text-ink-quiet">
+              <span dir="auto" className="text-body font-light text-ink-quiet">
                 {words.none}
               </span>
             ) : null}
@@ -346,7 +346,7 @@ export function MonthsSection({
               aria-live="polite"
               data-confirmed-months=""
               dir="auto"
-              className="text-[15px] font-medium text-forest"
+              className="text-body font-medium text-forest"
             >
               {words.done(confirmed)}
             </p>
@@ -356,7 +356,7 @@ export function MonthsSection({
               aria-live="polite"
               data-role="fault"
               dir="auto"
-              className="text-[14px] leading-[1.5] font-light text-clay-deep text-pretty"
+              className="text-body leading-[1.5] font-light text-clay-deep text-pretty"
             >
               {he.fault}
             </p>
@@ -411,7 +411,7 @@ function StateBadge({ state }: { state: MonthState }) {
       dir="auto"
       data-state={state}
       className={[
-        "flex-none rounded-full px-3 py-1.5 text-[14px] font-semibold whitespace-nowrap",
+        "flex-none rounded-full px-3 py-1.5 text-body font-semibold whitespace-nowrap",
         state === "exported" ? "bg-chip text-ink-warm" : "bg-band-sun text-clay-ink",
       ].join(" ")}
     >

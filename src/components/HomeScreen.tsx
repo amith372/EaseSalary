@@ -405,20 +405,20 @@ export function HomeScreen({
           {refusals.length > 0 ? (
             <Card tone="inset" radius="panel" className="mt-2.5 flex flex-none flex-col gap-1.5 px-3.5 py-3">
               <div className="flex items-baseline justify-between gap-3">
-                <span dir="auto" className="text-[14px] font-semibold text-ink-warm">
+                <span dir="auto" className="text-body font-semibold text-ink-warm">
                   {he.calendar.skipped(shownRestDay).title}
                 </span>
                 <button
                   type="button"
                   onClick={() => setSkipped(null)}
-                  className="text-[13px] font-medium text-ink-quiet transition-colors hover:text-ink"
+                  className="text-meta font-medium text-ink-quiet transition-colors hover:text-ink"
                 >
                   <span dir="auto">{he.calendar.skipped(shownRestDay).dismiss}</span>
                 </button>
               </div>
               <ul aria-live="polite" className="flex flex-col gap-1">
                 {refusals.map(([reason, dates]) => (
-                  <li key={reason} className="text-[14px] leading-[1.5] font-light text-ink-warm text-pretty">
+                  <li key={reason} className="text-body leading-[1.5] font-light text-ink-warm text-pretty">
                     {dates.map((date, index) => (
                       <span key={date}>
                         {index > 0 ? <span>, </span> : null}
@@ -458,10 +458,10 @@ export function HomeScreen({
               {/* Announced as it changes, so stepping through days with the
                   arrows says which day the panel now shows. */}
               <span aria-live="polite" className="flex min-w-0 flex-col items-center gap-px">
-                <Bidi noTranslate className="text-[19px] font-bold tracking-[-0.01em]">
+                <Bidi noTranslate className="text-section font-bold tracking-[-0.01em]">
                   {numericDate(shownDay)}
                 </Bidi>
-                <span dir="auto" className="text-[14px] font-light text-ink-quiet">
+                <span dir="auto" className="text-body font-light text-ink-quiet">
                   {`${he.calendar.selection.weekdayPrefix}${weekday}`}
                 </span>
               </span>
@@ -483,10 +483,10 @@ export function HomeScreen({
                 <TwoToneIcon name={dayFace[faceKey].icon} className="size-4.25" />
               </span>
               <span className="flex min-w-0 flex-col gap-px">
-                <span dir="auto" className={`text-[16px] font-semibold ${dayFace[faceKey].ink}`}>
+                <span dir="auto" className={`text-lead font-semibold ${dayFace[faceKey].ink}`}>
                   {kindLabel}
                 </span>
-                <span dir="auto" className="text-[13px] font-light text-ink-mute">
+                <span dir="auto" className="text-meta font-light text-ink-mute">
                   {he.home.day.notes[faceKey]}
                 </span>
               </span>
@@ -500,10 +500,10 @@ export function HomeScreen({
               <dl className="flex flex-col">
                 {details.map((row) => (
                   <div key={row.label} className="flex items-center justify-between gap-3 border-t border-line py-1.5">
-                    <dt dir="auto" className="text-[15px] font-light text-ink-mute">
+                    <dt dir="auto" className="text-body font-light text-ink-mute">
                       {row.label}
                     </dt>
-                    <dd dir="auto" className="min-w-0 text-[15px] font-medium [unicode-bidi:isolate]">
+                    <dd dir="auto" className="min-w-0 text-body font-medium [unicode-bidi:isolate]">
                       {row.value}
                     </dd>
                   </div>
@@ -516,7 +516,7 @@ export function HomeScreen({
               onClick={() =>
                 setEditRequest((current) => ({ date: shownDay, seq: (current?.seq ?? 0) + 1 }))
               }
-              className="flex items-center justify-center gap-2.25 rounded-day bg-sage-soft px-3.5 py-2.25 text-[15px] font-semibold text-sage-ink transition-colors hover:bg-sage-soft-hover hover:text-sage-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+              className="flex items-center justify-center gap-2.25 rounded-day bg-sage-soft px-3.5 py-2.25 text-body font-semibold text-sage-ink transition-colors hover:bg-sage-soft-hover hover:text-sage-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
             >
               <RailIcon name="pencil" className="size-3.75" />
               <span dir="auto">{he.home.day.edit}</span>
@@ -532,7 +532,7 @@ export function HomeScreen({
             />
           ) : future ? (
             <Card className="flex flex-none flex-col px-3.75 py-3.25">
-              <p dir="auto" className="text-[16px] leading-[1.5] font-semibold">
+              <p dir="auto" className="text-lead leading-[1.5] font-semibold">
                 {he.month.future}
               </p>
             </Card>
@@ -542,10 +542,10 @@ export function HomeScreen({
             null
           ) : (
             <Card className="flex flex-none flex-col gap-1.5 px-3.75 py-3.25">
-              <h2 dir="auto" className="text-[16px] font-semibold">
+              <h2 dir="auto" className="text-lead font-semibold">
                 {he.month.empty.title}
               </h2>
-              <p dir="auto" className="text-[15px] leading-[1.5] font-light text-ink-mute">
+              <p dir="auto" className="text-body leading-[1.5] font-light text-ink-mute">
                 {he.month.empty.body}
               </p>
             </Card>
@@ -568,7 +568,7 @@ export function HomeScreen({
             <span className="flex size-8.5 flex-none items-center justify-center rounded-tab bg-tile-sage text-icon-sage">
               <RailIcon name="payslip" className="size-4" />
             </span>
-            <span dir="auto" className="min-w-0 flex-auto text-[16px] font-semibold">
+            <span dir="auto" className="min-w-0 flex-auto text-lead font-semibold">
               {he.home.paid.fullSheet}
             </span>
             <Chevron towards="next" className="text-chevron-soft" />
@@ -589,7 +589,7 @@ export function HomeScreen({
               first. */}
           {shown && shown.result.warnings.length > 0 ? (
             <Card className="flex min-w-0 flex-none flex-col gap-1.5 px-3.75 py-3.25">
-              <h2 dir="auto" className="text-[16px] font-semibold">
+              <h2 dir="auto" className="text-lead font-semibold">
                 {he.month.preview.warnings}
               </h2>
               {shown.result.warnings.map((warning) => (
@@ -656,8 +656,8 @@ function MoneyRow({
             dir="auto"
             className={
               strong
-                ? "text-[15px] font-semibold text-ink"
-                : "text-[15px] font-light text-ink-soft"
+                ? "text-body font-semibold text-ink"
+                : "text-body font-light text-ink-soft"
             }
           >
             {label}
@@ -728,7 +728,7 @@ function MonthNote({
         className="flex flex-col gap-2"
       >
         <label className="flex flex-col gap-1.5">
-          <span dir="auto" className="text-[16px] font-semibold">
+          <span dir="auto" className="text-lead font-semibold">
             {words.title}
           </span>
           <textarea
@@ -740,7 +740,7 @@ function MonthNote({
             className={`${inputClass} resize-y`}
           />
         </label>
-        <p dir="auto" className="text-[13px] font-light text-ink-mute">
+        <p dir="auto" className="text-meta font-light text-ink-mute">
           {words.hint}
         </p>
         <div>
@@ -817,7 +817,7 @@ function MoneyCard({
 
   return (
     <Card className="flex flex-none flex-col gap-2 px-3.75 py-3.25">
-      <h2 dir="auto" className="text-[16px] font-semibold">
+      <h2 dir="auto" className="text-lead font-semibold">
         {he.home.paid.title}
       </h2>
 
@@ -895,7 +895,7 @@ function MoneyCard({
       >
         <div className="flex items-center justify-between gap-2.5">
           <span className="flex min-w-0 items-center gap-1.75">
-            <span dir="auto" className="text-[16px] font-semibold text-balance">
+            <span dir="auto" className="text-lead font-semibold text-balance">
               {bottomFigure(transfers).label}
             </span>
             <WhyButton

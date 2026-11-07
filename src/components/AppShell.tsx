@@ -139,16 +139,16 @@ const MAIN_ID = "main";
 function EmptyHousehold() {
   return (
     <Card radius="md" className="mt-6 px-6 py-8" data-role="empty-household">
-      <h1 dir="auto" className="text-[19px] font-semibold text-ink">
+      <h1 dir="auto" className="text-section font-semibold text-ink">
         {he.emptyHousehold.title}
       </h1>
-      <p dir="auto" className="mt-2.5 max-w-prose text-[15px] text-ink-mute">
+      <p dir="auto" className="mt-2.5 max-w-prose text-body text-ink-mute">
         {he.emptyHousehold.lead}
       </p>
       <Link
         href={ADD_WORKER}
         prefetch={false}
-        className="mt-5 inline-flex rounded-card-sm bg-forest px-6 py-3 text-[16px] font-semibold text-white transition-colors hover:bg-forest-deep hover:text-white"
+        className="mt-5 inline-flex rounded-card-sm bg-forest px-6 py-3 text-lead font-semibold text-white transition-colors hover:bg-forest-deep hover:text-white"
       >
         <span dir="auto">{he.emptyHousehold.add}</span>
       </Link>
@@ -314,7 +314,7 @@ export function AppShell({
       */}
       <a
         href={`#${MAIN_ID}`}
-        className="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:m-2 focus:rounded-card-sm focus:bg-forest focus:px-4 focus:py-2 focus:text-[15px] focus:font-semibold focus:text-white"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:m-2 focus:rounded-card-sm focus:bg-forest focus:px-4 focus:py-2 focus:text-body focus:font-semibold focus:text-white"
       >
         <span dir="auto">{he.nav.skip}</span>
       </a>
@@ -363,7 +363,7 @@ export function AppShell({
           */}
           <span
             translate="no"
-            className="sr-only text-[19px] font-bold tracking-[-0.02em] sm:not-sr-only"
+            className="sr-only text-section font-bold tracking-[-0.02em] sm:not-sr-only"
           >
             {he.app.name}
           </span>
@@ -388,7 +388,7 @@ export function AppShell({
               rendered: what a screen reader announces then does not depend on
               how wide the window is.
             */}
-            <span className="sr-only text-[15px] font-medium whitespace-nowrap lg:not-sr-only">
+            <span className="sr-only text-body font-medium whitespace-nowrap lg:not-sr-only">
               {part !== null ? (
                 <span dir="auto">
                   {`${he.header.greeting[part]}${userName ? ", " : ""}`}
@@ -448,7 +448,7 @@ export function AppShell({
               className="flex min-h-11 min-w-11 items-center justify-center gap-2 text-ink hover:text-clay-deep"
             >
               <SignOutIcon />
-              <span className="sr-only text-[15px] font-medium whitespace-nowrap lg:not-sr-only">
+              <span className="sr-only text-body font-medium whitespace-nowrap lg:not-sr-only">
                 {he.settings.account.signOut}
               </span>
             </button>
@@ -489,7 +489,7 @@ export function AppShell({
                   aria-current={active ? "page" : undefined}
                   className={[
                     // 44px tall, a finger's height, rather than the 40 the padding gave.
-                    "flex min-h-11 flex-none items-center gap-1.75 rounded-tab px-3 py-2 text-[16px] whitespace-nowrap transition-colors",
+                    "flex min-h-11 flex-none items-center gap-1.75 rounded-tab px-3 py-2 text-lead whitespace-nowrap transition-colors",
                     active
                       ? "bg-chip font-semibold text-ink"
                       : "font-normal text-ink-mute hover:bg-hover hover:text-ink",

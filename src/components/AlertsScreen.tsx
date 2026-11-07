@@ -33,10 +33,10 @@ export function AlertsScreen({ view }: { view: AlertsView }) {
     <div className="mx-auto flex w-full max-w-[780px] min-w-0 flex-col gap-7">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <div className="flex flex-col gap-1.5">
-          <h1 dir="auto" className="text-[24px] leading-[1.2] font-bold tracking-[-0.02em]">
+          <h1 dir="auto" className="text-title leading-[1.2] font-bold tracking-[-0.02em]">
             {words.title}
           </h1>
-          <p dir="auto" className="text-[15px] font-light text-ink-mute text-pretty">
+          <p dir="auto" className="text-body font-light text-ink-mute text-pretty">
             {words.lead}
           </p>
         </div>
@@ -44,11 +44,11 @@ export function AlertsScreen({ view }: { view: AlertsView }) {
       </div>
 
       <section aria-labelledby="alerts-open" className="flex flex-col gap-3">
-        <h2 id="alerts-open" dir="auto" className="text-[14px] font-semibold text-ink-quiet">
+        <h2 id="alerts-open" dir="auto" className="text-body font-semibold text-ink-quiet">
           {words.open}
         </h2>
         {view.open.length === 0 ? (
-          <p dir="auto" data-role="nothing-open" className="text-[15px] text-ink-mute">
+          <p dir="auto" data-role="nothing-open" className="text-body text-ink-mute">
             {words.nothingOpen}
           </p>
         ) : seamed ? (
@@ -76,11 +76,11 @@ export function AlertsScreen({ view }: { view: AlertsView }) {
       </section>
 
       <section aria-labelledby="alerts-done" className="flex flex-col">
-        <h2 id="alerts-done" dir="auto" className="mb-2 text-[14px] font-semibold text-ink-quiet">
+        <h2 id="alerts-done" dir="auto" className="mb-2 text-body font-semibold text-ink-quiet">
           {words.done}
         </h2>
         {view.done.length === 0 ? (
-          <p dir="auto" className="text-[15px] text-ink-mute">
+          <p dir="auto" className="text-body text-ink-mute">
             {words.nothingDone}
           </p>
         ) : (
@@ -105,10 +105,10 @@ export function AlertsScreen({ view }: { view: AlertsView }) {
                     />
                   </svg>
                 </span>
-                <span className="min-w-0 flex-[1_1_14rem] text-[16px] text-ink-warm">
+                <span className="min-w-0 flex-[1_1_14rem] text-lead text-ink-warm">
                   <AlertTitle card={row} />
                 </span>
-                <Bidi className="text-[14px] font-light whitespace-nowrap text-ink-quiet">
+                <Bidi className="text-body font-light whitespace-nowrap text-ink-quiet">
                   {row.when}
                 </Bidi>
               </li>
@@ -157,7 +157,7 @@ function OpenCard({ card }: { card: AlertCard }) {
       />
       <div className="flex min-w-0 flex-[1_1_16rem] flex-col gap-1">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span data-role="alert-title" className="text-[18px] font-semibold tracking-[-0.01em]">
+          <span data-role="alert-title" className="text-section font-semibold tracking-[-0.01em]">
             <AlertTitle card={card} />
           </span>
           {/* **Only where the tag says something the heading does not.** Which
@@ -166,13 +166,13 @@ function OpenCard({ card }: { card: AlertCard }) {
           {card.tag === null ? null : (
             <span
               data-role="alert-tag"
-              className="rounded-full bg-chip px-3 py-1 text-[13px] font-semibold text-ink-warm"
+              className="rounded-full bg-chip px-3 py-1 text-meta font-semibold text-ink-warm"
             >
               <Sentence said={card.tag} />
             </span>
           )}
         </div>
-        <span className="text-[15px] font-light text-ink-mute text-pretty">
+        <span className="text-body font-light text-ink-mute text-pretty">
           <Sentence said={card.note} />
         </span>
         {/* **What it costs if nobody acts, under the note and above the law**
@@ -187,13 +187,13 @@ function OpenCard({ card }: { card: AlertCard }) {
           <span
             dir="auto"
             data-role="alert-consequence"
-            className="text-[15px] font-light text-ink-warm text-pretty"
+            className="text-body font-light text-ink-warm text-pretty"
           >
             {card.consequence}
           </span>
         )}
         {card.law ? (
-          <LawLink law={card.law} className="pt-0.5 text-[14px]" />
+          <LawLink law={card.law} className="pt-0.5 text-body" />
         ) : null}
         {/* **A card standing for several months puts each of them off on its
             own** (item 27's grouping, the user on 2026-09-25): the gesture
@@ -202,7 +202,7 @@ function OpenCard({ card }: { card: AlertCard }) {
             four drawn alike are four a screen reader cannot tell apart. */}
         {dismissal !== null && "each" in dismissal ? (
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 pt-1.5">
-            <span dir="auto" className="text-[14px] text-ink-quiet">
+            <span dir="auto" className="text-body text-ink-quiet">
               {he.alerts.markHandledEach}
             </span>
             {dismissal.each.map((one) => (
@@ -213,7 +213,7 @@ function OpenCard({ card }: { card: AlertCard }) {
                 onClick={() => put(one.fingerprint)}
                 {...busyAttrs(
                   busyAt(one.fingerprint),
-                  "flex min-h-9 items-center gap-1.5 rounded-full bg-chip px-3 py-1.5 text-[14px] text-ink-warm transition-colors hover:bg-hover",
+                  "flex min-h-9 items-center gap-1.5 rounded-full bg-chip px-3 py-1.5 text-body text-ink-warm transition-colors hover:bg-hover",
                 )}
               >
                 <Bidi>{one.month}</Bidi>
@@ -240,7 +240,7 @@ function OpenCard({ card }: { card: AlertCard }) {
       <div className="flex items-center gap-4">
         <Link
           href={returningTo(card.action.href, "/alerts")}
-          className="rounded-card-sm bg-forest px-5 py-2.5 text-[15px] font-semibold whitespace-nowrap text-white transition-colors hover:bg-forest-deep hover:text-white"
+          className="rounded-card-sm bg-forest px-5 py-2.5 text-body font-semibold whitespace-nowrap text-white transition-colors hover:bg-forest-deep hover:text-white"
         >
           <span dir="auto">{card.action.label}</span>
         </Link>
@@ -250,7 +250,7 @@ function OpenCard({ card }: { card: AlertCard }) {
             onClick={() => put(dismissal.one)}
             {...busyAttrs(
               busyAt(dismissal.one),
-              "min-h-11 text-[15px] whitespace-nowrap text-ink-quiet transition-colors hover:text-ink-warm",
+              "min-h-11 text-body whitespace-nowrap text-ink-quiet transition-colors hover:text-ink-warm",
             )}
           >
             <span dir="auto">{dismissal.label}</span>
@@ -269,7 +269,7 @@ function OpenCard({ card }: { card: AlertCard }) {
  */
 export function RemindersDialog({
   switchedOff,
-  className = "flex min-h-11 items-center text-[15px] font-medium text-forest hover:underline hover:underline-offset-4",
+  className = "flex min-h-11 items-center text-body font-medium text-forest hover:underline hover:underline-offset-4",
 }: {
   switchedOff: WarningKind[];
   /** The link's look, which the bell's panel draws smaller. */
@@ -306,13 +306,13 @@ export function RemindersDialog({
         className="m-auto w-[min(24rem,calc(100vw-2rem))] rounded-card border border-line bg-surface p-0 text-ink backdrop:bg-ink/30"
       >
         <div className="flex flex-col gap-3 px-5 py-4.5">
-          <h2 id="reminders-title" dir="auto" className="text-[18px] font-semibold">
+          <h2 id="reminders-title" dir="auto" className="text-section font-semibold">
             {words.title}
           </h2>
           <ul className="flex flex-col">
             {warningKinds.map((kind) => (
               <li key={kind}>
-                <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[16px]">
+                <label className="flex min-h-11 cursor-pointer items-center gap-3 text-lead">
                   <input
                     type="checkbox"
                     checked={!off.includes(kind)}
@@ -327,14 +327,14 @@ export function RemindersDialog({
           <p
             dir="auto"
             data-role="always-shown"
-            className="border-t border-line pt-3 text-[14px] leading-[1.5] font-light text-ink-mute text-pretty"
+            className="border-t border-line pt-3 text-body leading-[1.5] font-light text-ink-mute text-pretty"
           >
             {words.alwaysShown}
           </p>
           <button
             type="button"
             onClick={() => dialog.current?.close()}
-            className="self-end rounded-card-sm bg-forest px-5 py-2.5 text-[15px] font-semibold text-white transition-colors hover:bg-forest-deep"
+            className="self-end rounded-card-sm bg-forest px-5 py-2.5 text-body font-semibold text-white transition-colors hover:bg-forest-deep"
           >
             <span dir="auto">{words.close}</span>
           </button>
@@ -368,7 +368,7 @@ function OpenGroup({
           data-seam={seam}
           dir="auto"
           className={[
-            "text-[13px] font-bold whitespace-nowrap",
+            "text-meta font-bold whitespace-nowrap",
             seam === "blockage" ? "text-clay-deep" : "text-ink-soft",
           ].join(" ")}
         >

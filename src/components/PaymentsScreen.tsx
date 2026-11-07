@@ -211,24 +211,24 @@ export function PaymentsScreen({ household, today, record }: PaymentsScreenProps
             <TwoToneIcon name="coin" className="size-5.5" />
             <h1
               dir="auto"
-              className="text-[24px] leading-[1.2] font-bold tracking-[-0.02em]"
+              className="text-title leading-[1.2] font-bold tracking-[-0.02em]"
             >
               {he.payments.title}
             </h1>
           </div>
           <p
             dir="auto"
-            className="max-w-[62ch] text-[15px] leading-[1.55] font-light text-ink-mute text-pretty"
+            className="max-w-[62ch] text-body leading-[1.55] font-light text-ink-mute text-pretty"
           >
             {he.payments.lead}
           </p>
         </div>
         <div className="flex items-center gap-3">
           <span className="flex items-baseline gap-2">
-            <span dir="auto" className="text-[14px] font-light text-ink-quiet">
+            <span dir="auto" className="text-body font-light text-ink-quiet">
               {he.payments.forMonth}
             </span>
-            <span className="text-[17px] font-semibold">
+            <span className="text-lead font-semibold">
               <Bidi>{monthLabel(month)}</Bidi>
             </span>
           </span>
@@ -281,18 +281,18 @@ export function PaymentsScreen({ household, today, record }: PaymentsScreenProps
           />
         ) : future ? (
           <Card className="flex flex-none flex-col px-4.5 py-3">
-            <p dir="auto" className="text-[17px] leading-[1.5] font-semibold">
+            <p dir="auto" className="text-lead leading-[1.5] font-semibold">
               {he.month.future}
             </p>
           </Card>
         ) : (
           <Card className="flex flex-none flex-col gap-1.5 px-4.5 py-3">
-            <span dir="auto" className="text-[17px] font-semibold">
+            <span dir="auto" className="text-lead font-semibold">
               {he.month.empty.title}
             </span>
             <p
               dir="auto"
-              className="text-[15px] leading-[1.5] font-light text-ink-mute"
+              className="text-body leading-[1.5] font-light text-ink-mute"
             >
               {he.month.empty.body}
             </p>
@@ -315,15 +315,15 @@ function UpcomingSection({ entries }: { entries: UpcomingEntry[] }) {
   return (
     <section aria-labelledby="payments-upcoming" className="mt-4 flex flex-col">
       <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 id="payments-upcoming" dir="auto" className="text-[20px] font-semibold">
+        <h2 id="payments-upcoming" dir="auto" className="text-section font-semibold">
           {words.title}
         </h2>
-        <span dir="auto" className="text-[15px] font-light text-ink-quiet">
+        <span dir="auto" className="text-body font-light text-ink-quiet">
           {words.lead}
         </span>
       </div>
       {entries.length === 0 ? (
-        <p dir="auto" className="border-t border-line px-1.5 py-4 text-[15px] text-ink-mute">
+        <p dir="auto" className="border-t border-line px-1.5 py-4 text-body text-ink-mute">
           {words.empty}
         </p>
       ) : (
@@ -338,19 +338,19 @@ function UpcomingSection({ entries }: { entries: UpcomingEntry[] }) {
                 data-role="upcoming"
                 className="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-line px-1.5 py-4"
               >
-                <span className="w-23 flex-none text-[15px] font-medium text-ink-soft">
+                <span className="w-23 flex-none text-body font-medium text-ink-soft">
                   <Bidi>{monthLabel(entry.month)}</Bidi>
                 </span>
                 <span className="flex min-w-0 flex-[1_1_14rem] flex-col gap-0.5">
-                  <span dir="auto" className="text-[17px] font-semibold">
+                  <span dir="auto" className="text-lead font-semibold">
                     {title}
                   </span>
-                  <span dir="auto" className="text-[15px] font-light text-ink-mute text-pretty">
+                  <span dir="auto" className="text-body font-light text-ink-mute text-pretty">
                     {note}
                   </span>
                 </span>
                 {entry.key === "recuperation" ? (
-                  <span className="text-[17px] font-semibold text-ink-soft">
+                  <span className="text-lead font-semibold text-ink-soft">
                     <Bidi noTranslate>{formatDays(entry.days)}</Bidi>
                     <span> </span>
                     <span dir="auto" className="font-light">
@@ -359,10 +359,10 @@ function UpcomingSection({ entries }: { entries: UpcomingEntry[] }) {
                   </span>
                 ) : entry.lastPaidAgorot !== null ? (
                   <span className="flex flex-col items-end gap-px">
-                    <Bidi noTranslate className="text-[17px] font-semibold text-ink-soft">
+                    <Bidi noTranslate className="text-lead font-semibold text-ink-soft">
                       {formatAgorot(entry.lastPaidAgorot)}
                     </Bidi>
-                    <span dir="auto" className="text-[13px] font-light text-ink-quiet">
+                    <span dir="auto" className="text-meta font-light text-ink-quiet">
                       {words.lastPaid}
                     </span>
                   </span>

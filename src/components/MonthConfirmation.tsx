@@ -176,10 +176,10 @@ export function MonthConfirmation({
       >
         <div className="flex flex-wrap items-start justify-between gap-4">
           <span className="flex min-w-0 flex-col gap-1">
-            <span dir="auto" className="text-[17px] font-semibold">
+            <span dir="auto" className="text-lead font-semibold">
               {words.wage.title}
             </span>
-            <span className="text-[15px] font-light text-ink-warm">
+            <span className="text-body font-light text-ink-warm">
               <span dir="auto">{words.wage.inForceFrom}</span>
               <Bidi noTranslate>{fullDayLabel(effectiveFrom)}</Bidi>
               <span> · </span>
@@ -197,7 +197,7 @@ export function MonthConfirmation({
           {/* The figure stays in view while the field is open, so "לתקן" is a
               toggle and not a door that closes behind the user. */}
           <span className="flex flex-none items-center gap-3">
-            <Bidi noTranslate className="text-[26px] font-bold tracking-[-0.02em]">
+            <Bidi noTranslate className="text-title font-bold tracking-[-0.02em]">
               {typedWage === null
                 ? he.placeholder.amount
                 : formatRate(typedWage)}
@@ -206,7 +206,7 @@ export function MonthConfirmation({
               type="button"
               aria-pressed={editingWage}
               onClick={() => setEditingWage((open) => !open)}
-              className="-my-2 rounded-card-sm px-1 py-2 text-[15px] font-medium whitespace-nowrap text-forest transition-colors hover:underline hover:underline-offset-3 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-forest"
+              className="-my-2 rounded-card-sm px-1 py-2 text-body font-medium whitespace-nowrap text-forest transition-colors hover:underline hover:underline-offset-3 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-forest"
             >
               <span dir="auto">
                 {editingWage ? words.wage.cancel : words.wage.correct}
@@ -219,7 +219,7 @@ export function MonthConfirmation({
           <p
             dir="auto"
             data-wage-failure={failure}
-            className="text-[14px] leading-[1.55] font-light text-clay-deep text-pretty"
+            className="text-body leading-[1.55] font-light text-clay-deep text-pretty"
           >
             <span>{words.wage.failed[failure]} </span>
             <Link
@@ -236,7 +236,7 @@ export function MonthConfirmation({
         {shown.offeredWage === null ? (
           <p
             dir="auto"
-            className="text-[14px] leading-[1.55] font-light text-clay-deep text-pretty"
+            className="text-body leading-[1.55] font-light text-clay-deep text-pretty"
           >
             {words.wage.unknown}
           </p>
@@ -250,7 +250,7 @@ export function MonthConfirmation({
           <p
             data-raised=""
             dir="auto"
-            className="text-[14px] leading-[1.55] font-light text-clay-deep text-pretty"
+            className="text-body leading-[1.55] font-light text-clay-deep text-pretty"
           >
             {words.wage.raised(baseMonthlySalaryAgorot, typedWage, gender)}
           </p>
@@ -268,7 +268,7 @@ export function MonthConfirmation({
 
         <p
           dir="auto"
-          className="text-[14px] leading-[1.55] font-light text-ink-mute text-pretty"
+          className="text-body leading-[1.55] font-light text-ink-mute text-pretty"
         >
           {words.wage.note}
         </p>
@@ -291,7 +291,7 @@ export function MonthConfirmation({
           className={blockClass}
         >
           <BlockTitle>{words.notEnded.title}</BlockTitle>
-          <p dir="auto" className="text-[15px] leading-[1.55] font-light text-ink-mute">
+          <p dir="auto" className="text-body leading-[1.55] font-light text-ink-mute">
             {words.notEnded.note}
           </p>
         </Card>
@@ -303,7 +303,7 @@ export function MonthConfirmation({
           className={blockClass}
         >
           <BlockTitle>{words.unansweredHoliday.title}</BlockTitle>
-          <p dir="auto" className="text-[15px] leading-[1.55] font-light text-ink-mute">
+          <p dir="auto" className="text-body leading-[1.55] font-light text-ink-mute">
             {words.unansweredHoliday.note}
           </p>
         </Card>
@@ -322,12 +322,12 @@ export function MonthConfirmation({
         >
           <div className="flex flex-wrap items-start justify-between gap-4">
             <span className="flex min-w-0 flex-col gap-1">
-              <span dir="auto" className="text-[17px] font-semibold">
+              <span dir="auto" className="text-lead font-semibold">
                 {words.incomeTax.title}
               </span>
               {/* The same words the payments card says it with, so the two
                   screens cannot come to name the figure's source differently. */}
-              <span dir="auto" className="text-[15px] font-light text-ink-warm">
+              <span dir="auto" className="text-body font-light text-ink-warm">
                 {shown.incomeTax.manualAgorot === null
                   ? taxSourceWords(shown.incomeTax.setting)
                   : he.month.actions.incomeTax.from.manual}
@@ -347,7 +347,7 @@ export function MonthConfirmation({
             <p
               data-income-tax-missing=""
               dir="auto"
-              className="text-[14px] leading-[1.55] font-light text-clay-deep text-pretty"
+              className="text-body leading-[1.55] font-light text-clay-deep text-pretty"
             >
               {he.sheet.warnings.taxBracketsMissing(
                 shown.incomeTax.missingTableYear,
@@ -356,7 +356,7 @@ export function MonthConfirmation({
           )}
           <p
             dir="auto"
-            className="text-[14px] leading-[1.55] font-light text-ink-mute text-pretty"
+            className="text-body leading-[1.55] font-light text-ink-mute text-pretty"
           >
             {shown.incomeTax.manualAgorot === null
               ? words.incomeTax.note
@@ -364,7 +364,7 @@ export function MonthConfirmation({
           </p>
           <Link
             href="/payments"
-            className="self-start text-[14px] font-medium hover:underline hover:underline-offset-4"
+            className="self-start text-body font-medium hover:underline hover:underline-offset-4"
           >
             <span dir="auto">{words.incomeTax.correct}</span>
           </Link>
@@ -381,10 +381,10 @@ export function MonthConfirmation({
         >
           <div className="flex flex-wrap items-start justify-between gap-4">
             <span className="flex min-w-0 flex-col gap-1">
-              <span dir="auto" className="text-[17px] font-semibold">
+              <span dir="auto" className="text-lead font-semibold">
                 {words.recuperation.title}
               </span>
-              <span className="text-[15px] font-light text-ink-warm">
+              <span className="text-body font-light text-ink-warm">
                 <span dir="auto">{words.recuperation.days}</span>
                 <span> </span>
                 <Bidi noTranslate>{formatDays(shown.recuperation.days)}</Bidi>
@@ -403,14 +403,14 @@ export function MonthConfirmation({
           {shown.recuperation.offeredAgorot === null ? (
             <p
               dir="auto"
-              className="text-[14px] leading-[1.55] font-light text-clay-deep text-pretty"
+              className="text-body leading-[1.55] font-light text-clay-deep text-pretty"
             >
               {words.recuperation.unknown}
             </p>
           ) : null}
           <p
             dir="auto"
-            className="text-[14px] leading-[1.55] font-light text-ink-mute text-pretty"
+            className="text-body leading-[1.55] font-light text-ink-mute text-pretty"
           >
             {words.recuperation.note}
           </p>
@@ -445,7 +445,7 @@ export function MonthConfirmation({
               <li
                 key={question.key}
                 dir="auto"
-                className="text-[15px] leading-[1.55] font-light text-ink-mute text-pretty"
+                className="text-body leading-[1.55] font-light text-ink-mute text-pretty"
               >
                 {words.questions[question.key].mismatch}
               </li>
@@ -464,14 +464,14 @@ export function MonthConfirmation({
             one — a count reading seven of seven next to a button that still
             refuses teaches the user that the count lies. */}
         {blocked ? (
-          <p dir="auto" className="text-[14px] font-light text-ink-quiet">
+          <p dir="auto" className="text-body font-light text-ink-quiet">
             {words.finish.blocked}
           </p>
         ) : !answered ? (
           <div
             data-answered-count=""
             aria-live="polite"
-            className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[15px] text-ink-warm"
+            className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-body text-ink-warm"
           >
             <Sentence
               said={words.finish.counted(answeredCount, exportQuestionKeys.length)}
@@ -484,7 +484,7 @@ export function MonthConfirmation({
               type="button"
               data-to-unanswered=""
               onClick={jumpToFirstUnanswered}
-              className="border-b-[1.5px] border-forest pb-px text-[15px] font-semibold text-forest-deep transition-colors hover:border-forest-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+              className="border-b-[1.5px] border-forest pb-px text-body font-semibold text-forest-deep transition-colors hover:border-forest-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
             >
               <span dir="auto">
                 {words.finish.toFirstUnanswered(
@@ -527,7 +527,7 @@ export function MonthConfirmation({
               }}
               {...busyAttrs(
                 busyAt(which),
-                "flex items-center gap-2.75 rounded-tint bg-forest px-6 py-3.5 text-[17px] font-semibold text-surface transition-colors hover:bg-forest-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest disabled:cursor-not-allowed disabled:opacity-45 sm:px-7.5 sm:text-[18px]",
+                "flex items-center gap-2.75 rounded-tint bg-forest px-6 py-3.5 text-lead font-semibold text-surface transition-colors hover:bg-forest-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest disabled:cursor-not-allowed disabled:opacity-45 sm:px-7.5 sm:text-section",
               )}
             >
               <SheetBadge className="size-5 text-forest" />
@@ -539,7 +539,7 @@ export function MonthConfirmation({
           })}
           <Link
             href="/"
-            className="py-2 text-[16px] text-ink-mute transition-colors hover:text-forest"
+            className="py-2 text-lead text-ink-mute transition-colors hover:text-forest"
           >
             <span dir="auto">{words.finish.back}</span>
           </Link>
@@ -548,7 +548,7 @@ export function MonthConfirmation({
         {/* After the reason the buttons cannot be pressed, never before it: a
             user who is blocked wants to know why, and an explanation of a
             choice they cannot yet make is in the way of the answer. */}
-        <p dir="auto" className="text-[14px] font-light text-ink-quiet text-pretty">
+        <p dir="auto" className="text-body font-light text-ink-quiet text-pretty">
           {words.finish.versions}
         </p>
 
@@ -556,7 +556,7 @@ export function MonthConfirmation({
           <p
             aria-live="polite"
             dir="auto"
-            className="text-[14px] leading-[1.5] font-light text-clay-deep text-pretty"
+            className="text-body leading-[1.5] font-light text-clay-deep text-pretty"
           >
             {refusalText(refusal)}
           </p>
@@ -565,7 +565,7 @@ export function MonthConfirmation({
             aria-live="polite"
             dir="auto"
             data-role="fault"
-            className="text-[14px] leading-[1.5] font-light text-clay-deep text-pretty"
+            className="text-body leading-[1.5] font-light text-clay-deep text-pretty"
           >
             {he.fault}
           </p>
@@ -576,7 +576,7 @@ export function MonthConfirmation({
             aria-live="polite"
             data-confirmed=""
             dir="auto"
-            className="text-[15px] font-medium text-forest"
+            className="text-body font-medium text-forest"
           >
             {words.finish.done}
           </p>
@@ -662,7 +662,7 @@ function OpenSpellBlock({
       className={blockClass}
     >
       <BlockTitle>{words.title}</BlockTitle>
-      <p className="text-[16px] leading-[1.55] font-light text-ink-mute text-pretty">
+      <p className="text-lead leading-[1.55] font-light text-ink-mute text-pretty">
         <span dir="auto">{words.since}</span>
         <Bidi noTranslate>{fullDayLabel(spell.from)}</Bidi>
         <span>. </span>
@@ -670,7 +670,7 @@ function OpenSpellBlock({
       </p>
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1">
-          <span dir="auto" className="text-[13px] font-medium text-ink-warm">
+          <span dir="auto" className="text-meta font-medium text-ink-warm">
             {words.returnLabel}
           </span>
           <input
@@ -687,7 +687,7 @@ function OpenSpellBlock({
           data-close-spell=""
           disabled={returnedOn === ""}
           onClick={() => onRun(() => closeSickSpell(workerId, spell.spanId, returnedOn))}
-          className="rounded-card-sm border border-line-hover bg-surface px-4 py-2 text-[15px] font-semibold text-ink transition-colors hover:border-ask-line-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-forest disabled:cursor-not-allowed disabled:opacity-45"
+          className="rounded-card-sm border border-line-hover bg-surface px-4 py-2 text-body font-semibold text-ink transition-colors hover:border-ask-line-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-forest disabled:cursor-not-allowed disabled:opacity-45"
         >
           <span dir="auto">{words.save}</span>
         </button>
@@ -697,7 +697,7 @@ function OpenSpellBlock({
           aria-live="polite"
           dir="auto"
           data-role="fault"
-          className="text-[14px] font-light text-clay-deep"
+          className="text-body font-light text-clay-deep"
         >
           {he.fault}
         </p>
@@ -706,14 +706,14 @@ function OpenSpellBlock({
         <p
           aria-live="polite"
           dir="auto"
-          className="text-[14px] font-light text-clay-deep"
+          className="text-body font-light text-clay-deep"
         >
           {words.refused.beforeTheSpell}
         </p>
       ) : null}
       <p
         dir="auto"
-        className="text-[14px] leading-[1.55] font-light text-ink-mute text-pretty"
+        className="text-body leading-[1.55] font-light text-ink-mute text-pretty"
       >
         {words.note(gender)}
       </p>
@@ -764,10 +764,10 @@ function QuestionRow({
         .join(" ")}
     >
       <span className="flex min-w-0 flex-1 basis-[260px] flex-col gap-0.75">
-        <span dir="auto" className="text-[17px] font-medium">
+        <span dir="auto" className="text-lead font-medium">
           {askOf(question.key, restDay, gender)}
         </span>
-        <span dir="auto" className="text-[14px] font-light text-ink-quiet text-pretty">
+        <span dir="auto" className="text-body font-light text-ink-quiet text-pretty">
           {knownOf(question, restDay)}
         </span>
         {shown.length > 0 ? (
@@ -779,7 +779,7 @@ function QuestionRow({
                 // identical rows — so the position is the only honest key.
                 key={index}
                 data-detail=""
-                className="text-[14px] font-normal text-ink-warm"
+                className="text-body font-normal text-ink-warm"
               >
                 <Bidi noTranslate>{detailOf(detail)}</Bidi>
               </span>
@@ -928,7 +928,7 @@ function BlockTitle({ children }: { children: string }) {
   return (
     <span className="flex items-center gap-2.5">
       <span aria-hidden="true" className="size-2 flex-none rounded-full bg-clay" />
-      <span dir="auto" className="text-[18px] font-semibold text-clay-deep">
+      <span dir="auto" className="text-section font-semibold text-clay-deep">
         {children}
       </span>
     </span>

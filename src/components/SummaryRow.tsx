@@ -52,14 +52,14 @@ export function SummaryRow({
             dir="auto"
             className={
               strong
-                ? `${sheet ? "text-[18px]" : "text-[17px]"} font-semibold`
-                : `${sheet ? "text-[17px]" : "text-[16px]"} font-light text-ink-warm`
+                ? `${sheet ? "text-section" : "text-lead"} font-semibold`
+                : "text-lead font-light text-ink-warm"
             }
           >
             {label}
           </span>
           {hint ? (
-            <span className={`${sheet ? "text-[15px]" : "text-[13px]"} font-light text-ink-quiet`}>
+            <span className={`${sheet ? "text-body" : "text-meta"} font-light text-ink-quiet`}>
               {hint}
             </span>
           ) : null}

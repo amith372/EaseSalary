@@ -47,7 +47,7 @@ export function Chip({
       {...busyAttrs(
         busy,
         [
-          "rounded-full border px-3.25 py-1.75 text-[14px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest",
+          "rounded-full border px-3.25 py-1.75 text-body transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest",
           selected
             ? "border-sage-hover bg-sage font-semibold text-sage-ink hover:bg-sage-hover hover:text-sage-ink-hover"
             : "border-line bg-surface font-medium text-day-ink hover:border-line-hover hover:bg-hover hover:text-ink",

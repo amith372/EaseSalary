@@ -31,11 +31,11 @@ export function HelpScreen({
       <section className="flex flex-none flex-col gap-1.5">
         <h1
           dir="auto"
-          className="text-[28px] leading-[1.15] font-semibold tracking-[-0.02em] sm:text-[34px]"
+          className="text-title leading-[1.15] font-semibold tracking-[-0.02em] sm:text-display"
         >
           {words.title}
         </h1>
-        <p dir="auto" className="max-w-[60ch] text-[17px] font-light text-ink-mute text-pretty">
+        <p dir="auto" className="max-w-[60ch] text-lead font-light text-ink-mute text-pretty">
           {words.lead}
         </p>
       </section>

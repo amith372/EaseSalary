@@ -134,11 +134,11 @@ export function HolidayPickerScreen({
     <div className="mx-auto flex w-full max-w-[860px] min-w-0 flex-col gap-4">
       <div className="flex min-w-0 flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <div className="flex min-w-0 flex-col gap-1.5">
-          <h1 className="text-[24px] leading-[1.2] font-bold tracking-[-0.02em]">
+          <h1 className="text-title leading-[1.2] font-bold tracking-[-0.02em]">
             <span dir="auto">{words.title} </span>
             <Bidi noTranslate>{String(year)}</Bidi>
           </h1>
-          <p className="max-w-[62ch] text-[15px] font-light text-ink-mute text-pretty">
+          <p className="max-w-[62ch] text-body font-light text-ink-mute text-pretty">
             <span dir="auto">{words.forWorker} </span>
             <Bidi>{entry.worker.name}</Bidi>
             <span aria-hidden="true"> · </span>
@@ -147,7 +147,7 @@ export function HolidayPickerScreen({
         </div>
         <div className="flex flex-none items-center gap-2">
           <YearStep to={year - 1} from={from} label={words.previousYear} towards="previous" />
-          <Bidi noTranslate className="px-1.5 text-[17px] font-semibold">
+          <Bidi noTranslate className="px-1.5 text-lead font-semibold">
             {String(year)}
           </Bidi>
           <YearStep to={year + 1} from={from} label={words.nextYear} towards="next" />
@@ -168,22 +168,22 @@ export function HolidayPickerScreen({
               data-quota
               className="flex flex-wrap items-baseline gap-x-2 gap-y-1"
             >
-              <span dir="auto" className="text-[15px] font-light text-ink-warm">
+              <span dir="auto" className="text-body font-light text-ink-warm">
                 {words.quota.chosen}
               </span>
               <Bidi
                 noTranslate
-                className="text-[24px] font-bold tracking-[-0.02em]"
+                className="text-title font-bold tracking-[-0.02em]"
               >
                 {formatDays(state.chosenDays)}
               </Bidi>
-              <span dir="auto" className="text-[15px] font-light text-ink-warm">
+              <span dir="auto" className="text-body font-light text-ink-warm">
                 {words.quota.of}
               </span>
-              <Bidi noTranslate className="text-[18px] font-semibold">
+              <Bidi noTranslate className="text-section font-semibold">
                 {formatDays(state.allowance)}
               </Bidi>
-              <span dir="auto" className="text-[15px] font-light text-ink-warm">
+              <span dir="auto" className="text-body font-light text-ink-warm">
                 {words.quota.days}
               </span>
             </span>
@@ -208,7 +208,7 @@ export function HolidayPickerScreen({
             data-quota-state={state.incomplete ? "incomplete" : "complete"}
             dir="auto"
             className={[
-              "text-[15px] leading-[1.5] text-pretty",
+              "text-body leading-[1.5] text-pretty",
               state.incomplete
                 ? "font-medium text-clay-deep"
                 : "font-light text-ink-warm",
@@ -223,7 +223,7 @@ export function HolidayPickerScreen({
             within="tint"
             explanation={{ text: words.quota.rule, link: "holidayWork" }}
           >
-            <span className="text-[13px] leading-[1.6] font-light text-ink-quiet text-pretty">
+            <span className="text-meta leading-[1.6] font-light text-ink-quiet text-pretty">
               <span dir="auto">{words.quota.exampleBefore} </span>
               <Bidi noTranslate>{words.quota.exampleFigure}</Bidi>
               <span dir="auto"> {words.quota.exampleAfter}</span>
@@ -234,7 +234,7 @@ export function HolidayPickerScreen({
         <Card className="flex min-w-0 flex-col gap-2.5 px-4.5 py-3.5">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-2">
-              <span dir="auto" className="text-[15px] font-light text-ink-mute">
+              <span dir="auto" className="text-body font-light text-ink-mute">
                 {words.sources.label}
               </span>
               {entry.countries.map((choice) => (
@@ -264,7 +264,7 @@ export function HolidayPickerScreen({
           </div>
 
           <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-2">
-            <span dir="auto" className="text-[15px] font-light text-ink-mute">
+            <span dir="auto" className="text-body font-light text-ink-mute">
               {words.sources.religions}
             </span>
             {entry.religions.map((choice) => (
@@ -310,13 +310,13 @@ export function HolidayPickerScreen({
             <span
               data-fetch-failed={entry.failure}
               dir="auto"
-              className="text-[16px] font-semibold text-clay-deep"
+              className="text-lead font-semibold text-clay-deep"
             >
               {words.failure.title}
             </span>
             <span
               dir="auto"
-              className="text-[15px] leading-[1.55] font-light text-ink-warm text-pretty"
+              className="text-body leading-[1.55] font-light text-ink-warm text-pretty"
             >
               {words.failure[entry.failure]}
             </span>
@@ -327,7 +327,7 @@ export function HolidayPickerScreen({
           {state.rows.length === 0 ? (
             <p
               dir="auto"
-              className="px-4 py-3.5 text-[14px] font-light text-ink-quiet sm:px-5.5"
+              className="px-4 py-3.5 text-body font-light text-ink-quiet sm:px-5.5"
             >
               {words.row.empty}
             </p>
@@ -373,7 +373,7 @@ export function HolidayPickerScreen({
           )}
           <p
             dir="auto"
-            className="max-w-[62ch] px-4 py-2.5 text-[13px] leading-[1.5] font-light text-ink-quiet text-pretty sm:px-5.5"
+            className="max-w-[62ch] px-4 py-2.5 text-meta leading-[1.5] font-light text-ink-quiet text-pretty sm:px-5.5"
           >
             {words.row.part.rule}
           </p>
@@ -383,13 +383,13 @@ export function HolidayPickerScreen({
           <Link
             href={from}
             data-role="picker-back"
-            className="rounded-card-sm bg-forest px-5 py-2.5 text-[16px] font-semibold text-surface transition-colors hover:bg-forest-deep hover:text-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+            className="rounded-card-sm bg-forest px-5 py-2.5 text-lead font-semibold text-surface transition-colors hover:bg-forest-deep hover:text-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
           >
             <span dir="auto">{pickerReturnLabel(from)}</span>
           </Link>
           <span
             dir="auto"
-            className="text-[15px] font-light text-ink-quiet text-pretty"
+            className="text-body font-light text-ink-quiet text-pretty"
           >
             {words.note}
           </span>
@@ -402,7 +402,7 @@ export function HolidayPickerScreen({
 /** A bare text action. The padding widens what a finger can hit to about 44px
  * and the negative margin gives the space back, so the line keeps its layout. */
 const textButtonClass =
-  "-my-3 py-3 text-[15px] font-medium text-forest transition-colors hover:underline hover:underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest";
+  "-my-3 py-3 text-body font-medium text-forest transition-colors hover:underline hover:underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest";
 
 /** A year forward or back. A link and not a button: the year is in the address,
  * so stepping it is navigation and the browser's own back works on it. */
@@ -608,7 +608,7 @@ function HolidayRowView({
           <span
             data-role="holiday-name"
             className={[
-              "text-[16px]",
+              "text-lead",
               chosen !== null ? "font-semibold" : "font-normal",
             ].join(" ")}
           >
@@ -618,7 +618,7 @@ function HolidayRowView({
               <Bidi>{row.name}</Bidi>
             )}
           </span>
-          <span data-role="holiday-date" className="text-[14px] font-light text-ink-quiet">
+          <span data-role="holiday-date" className="text-body font-light text-ink-quiet">
             <Bidi>{label}</Bidi>
           </span>
           {/*
@@ -631,11 +631,11 @@ function HolidayRowView({
             <span className="flex flex-col gap-0.5" data-role="holiday-on-rest-day">
               <span
                 dir="auto"
-                className="text-[13px] leading-[1.5] font-light text-pretty text-ink-soft"
+                className="text-meta leading-[1.5] font-light text-pretty text-ink-soft"
               >
                 {words.onRestDay(restDay)}
               </span>
-              <RuleLink rule="holidayWork" className="text-[13px] text-forest" />
+              <RuleLink rule="holidayWork" className="text-meta text-forest" />
             </span>
           ) : null}
         </span>
@@ -656,7 +656,7 @@ function HolidayRowView({
                 {...busyAttrs(
                   busy(gesture.part(part)),
                   [
-                    "rounded-full border bg-surface px-3.25 py-1.5 text-[14px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest",
+                    "rounded-full border bg-surface px-3.25 py-1.5 text-body transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest",
                     chosen.fraction === part
                       ? "border-line-hover font-semibold text-ink"
                       : "border-line font-medium text-day-ink hover:border-line-hover hover:text-ink",
@@ -672,7 +672,7 @@ function HolidayRowView({
               type="button"
               aria-label={words.moveLabel(label)}
               onClick={onMove}
-              className="-my-3 ps-1.5 pe-1 py-3 text-[14px] font-medium text-forest whitespace-nowrap transition-colors hover:underline hover:underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+              className="-my-3 ps-1.5 pe-1 py-3 text-body font-medium text-forest whitespace-nowrap transition-colors hover:underline hover:underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
             >
               <span dir="auto">{words.move}</span>
             </button>
@@ -682,7 +682,7 @@ function HolidayRowView({
         {row.blocked ? (
           <span
             dir="auto"
-            className="flex-none rounded-full bg-chip px-3.25 py-1.5 text-[14px] font-medium text-clay-deep"
+            className="flex-none rounded-full bg-chip px-3.25 py-1.5 text-body font-medium text-clay-deep"
           >
             {words.blocked}
           </span>
@@ -770,7 +770,7 @@ function DateForm({
   return (
     <div className="flex min-w-0 flex-col gap-2 rounded-card-sm border border-line bg-ground px-3.5 py-3">
       <div className="flex flex-col gap-0.5">
-        <span dir="auto" className="text-[14px] font-semibold">
+        <span dir="auto" className="text-body font-semibold">
           {legend}
         </span>
         {hint ? (
@@ -781,7 +781,7 @@ function DateForm({
             // has to be read in both genders (item 31), and the masculine form
             // is a prefix of the feminine one.
             data-role="amendment-hint"
-            className="max-w-[62ch] text-[13px] leading-[1.5] font-light text-ink-quiet text-pretty"
+            className="max-w-[62ch] text-meta leading-[1.5] font-light text-ink-quiet text-pretty"
           >
             {hint}
           </span>
@@ -789,7 +789,7 @@ function DateForm({
       </div>
       <div className="flex flex-wrap items-end gap-2.5">
         <label className="flex min-w-0 flex-col gap-1">
-          <span dir="auto" className="text-[13px] font-medium text-ink-warm">
+          <span dir="auto" className="text-meta font-medium text-ink-warm">
             {he.holidays.add.date}
           </span>
           <input
@@ -805,7 +805,7 @@ function DateForm({
         {amending ? (
           <>
             <label className="flex min-w-0 flex-col gap-1">
-              <span dir="auto" className="text-[13px] font-medium text-ink-warm">
+              <span dir="auto" className="text-meta font-medium text-ink-warm">
                 {he.holidays.add.amendment.agreedOn}
               </span>
               <input
@@ -818,7 +818,7 @@ function DateForm({
               />
             </label>
             <label className="flex min-w-0 flex-[1_1_16rem] flex-col gap-1">
-              <span dir="auto" className="text-[13px] font-medium text-ink-warm">
+              <span dir="auto" className="text-meta font-medium text-ink-warm">
                 {he.holidays.add.amendment.note}
               </span>
               <input
@@ -845,7 +845,7 @@ function DateForm({
         <button
           type="button"
           onClick={onCancel}
-          className="-mx-1 px-1 py-3 text-[14px] font-medium text-ink-mute transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+          className="-mx-1 px-1 py-3 text-body font-medium text-ink-mute transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
         >
           <span dir="auto">{he.holidays.add.cancel}</span>
         </button>

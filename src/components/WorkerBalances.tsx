@@ -48,7 +48,7 @@ export function WorkerBalances({ balances }: { balances: ProfileBalance[] }) {
           className="flex min-w-0 flex-col gap-2.5 px-4.5 py-3.5 sm:px-6 sm:py-5"
         >
           <span className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-2.5 sm:flex-col sm:flex-nowrap sm:items-stretch">
-            <span className="flex min-w-0 items-center gap-2.25 text-[15px] font-light text-ink-soft sm:text-[16px]">
+            <span className="flex min-w-0 items-center gap-2.25 text-body font-light text-ink-soft sm:text-lead">
               <span
                 aria-hidden="true"
                 className={`size-2.25 flex-none rounded-full ${balance.dot}`}
@@ -56,7 +56,7 @@ export function WorkerBalances({ balances }: { balances: ProfileBalance[] }) {
               <span dir="auto">{balance.label}</span>
             </span>
             <span className="flex items-center gap-2">
-              <span className="text-[22px] font-bold tracking-[-0.02em] whitespace-nowrap sm:text-[26px]">
+              <span className="text-title font-bold tracking-[-0.02em] whitespace-nowrap">
                 <Bidi noTranslate>{balance.value}</Bidi>
               </span>
               <WhyButton

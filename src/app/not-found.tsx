@@ -39,13 +39,13 @@ export default function NotFound() {
         <h1
           data-role="not-found-title"
           dir="auto"
-          className="text-[17px] font-semibold"
+          className="text-lead font-semibold"
         >
           {he.notFound.title}
         </h1>
         <p
           dir="auto"
-          className="text-[15px] leading-[1.5] font-light text-ink-mute text-pretty"
+          className="text-body leading-[1.5] font-light text-ink-mute text-pretty"
         >
           {he.notFound.body}
         </p>
@@ -54,7 +54,7 @@ export default function NotFound() {
         <Link
           href="/"
           data-role="not-found-way-home"
-          className="flex items-center gap-1.5 self-start text-[15px] font-semibold text-forest transition-colors hover:text-forest-deep"
+          className="flex items-center gap-1.5 self-start text-body font-semibold text-forest transition-colors hover:text-forest-deep"
         >
           <Chevron towards="previous" />
           <span dir="auto">{he.wayHome}</span>

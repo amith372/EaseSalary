@@ -23,7 +23,7 @@ export const chipClass: Record<ChipTone, string> = {
  */
 export function ValueChip({ children }: { children: ReactNode }) {
   return (
-    <span className={`${chipClass.warm} text-[16px] font-semibold`}>
+    <span className={`${chipClass.warm} text-lead font-semibold`}>
       {children}
     </span>
   );

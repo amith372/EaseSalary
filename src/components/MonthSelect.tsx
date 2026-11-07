@@ -51,7 +51,7 @@ export function MonthSelect({
 
   return (
     <label className="flex min-w-0 flex-1 flex-col gap-1">
-      <span dir="auto" className="text-[12px] font-light text-ink-quiet">
+      <span dir="auto" className="text-meta font-light text-ink-quiet">
         {label}
       </span>
       <select

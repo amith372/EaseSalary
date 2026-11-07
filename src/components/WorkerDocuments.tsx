@@ -45,7 +45,7 @@ export function WorkerDocuments({
       <h2
         id="documents-title"
         dir="auto"
-        className="text-[20px] font-semibold sm:text-[22px]"
+        className="text-section font-semibold sm:text-title"
       >
         {words.title}
       </h2>
@@ -56,7 +56,7 @@ export function WorkerDocuments({
             drawn once above, for the width where they do line up. */}
         <div
           aria-hidden="true"
-          className="hidden flex-wrap items-center gap-x-5 border-b border-line-soft px-5 py-2.5 text-[13px] font-semibold text-ink-quiet sm:flex sm:px-6"
+          className="hidden flex-wrap items-center gap-x-5 border-b border-line-soft px-5 py-2.5 text-meta font-semibold text-ink-quiet sm:flex sm:px-6"
         >
           <span dir="auto" className="min-w-0 flex-[1_1_11rem]">
             {words.columns.document}
@@ -75,12 +75,12 @@ export function WorkerDocuments({
             data-state={row.state}
             className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line-soft px-5 py-4 first:border-t-0 sm:px-6"
           >
-            <span dir="auto" className="min-w-0 flex-[1_1_11rem] text-[17px] font-medium">
+            <span dir="auto" className="min-w-0 flex-[1_1_11rem] text-lead font-medium">
               {words.names[row.document]}
             </span>
             <span
               data-cell="until"
-              className="w-[9.5rem] flex-none text-[16px] font-light text-ink-mute"
+              className="w-[9.5rem] flex-none text-lead font-light text-ink-mute"
             >
               {row.expiresOn === null ? (
                 <span dir="auto">{words.none}</span>
@@ -91,7 +91,7 @@ export function WorkerDocuments({
             <span
               data-cell="near"
               className={[
-                "w-[9.5rem] flex-none text-[16px]",
+                "w-[9.5rem] flex-none text-lead",
                 row.state === "expired"
                   ? "font-semibold text-clay-deep"
                   : row.state === "due"
@@ -104,7 +104,7 @@ export function WorkerDocuments({
           </div>
         ))}
       </Card>
-      <p dir="auto" className="text-[14px] font-light text-ink-mute text-pretty">
+      <p dir="auto" className="text-body font-light text-ink-mute text-pretty">
         {words.note}
       </p>
     </section>

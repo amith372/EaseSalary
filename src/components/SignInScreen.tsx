@@ -204,18 +204,18 @@ export function SignInScreen({
           <LogoMark className="size-8" />
           <span
             translate="no"
-            className="text-[22px] font-bold tracking-[-0.02em]"
+            className="text-title font-bold tracking-[-0.02em]"
           >
             {he.app.name}
           </span>
         </div>
 
-        <p dir="auto" className="mt-2.5 text-center text-[15px] text-ink-mute">
+        <p dir="auto" className="mt-2.5 text-center text-body text-ink-mute">
           {he.signIn.lead}
         </p>
 
         <Card radius="md" className="mt-6 px-6 py-6">
-          <h1 dir="auto" className="text-[19px] font-semibold text-ink">
+          <h1 dir="auto" className="text-section font-semibold text-ink">
             {title}
           </h1>
 
@@ -224,7 +224,7 @@ export function SignInScreen({
             onSubmit={submit}
           >
             <label className="flex flex-col gap-1.5">
-              <span dir="auto" className="text-[14px] text-ink-warm">
+              <span dir="auto" className="text-body text-ink-warm">
                 {he.signIn.email}
               </span>
               <input
@@ -239,7 +239,7 @@ export function SignInScreen({
             </label>
 
             <label className="flex flex-col gap-1.5">
-              <span dir="auto" className="text-[14px] text-ink-warm">
+              <span dir="auto" className="text-body text-ink-warm">
                 {he.signIn.password}
               </span>
               <input
@@ -254,7 +254,7 @@ export function SignInScreen({
                 data-field="password"
               />
               {mode === "signUp" ? (
-                <span dir="auto" className="text-[13px] text-ink-quiet">
+                <span dir="auto" className="text-meta text-ink-quiet">
                   {he.signIn.passwordHint}
                 </span>
               ) : null}
@@ -265,7 +265,7 @@ export function SignInScreen({
                 dir="auto"
                 role="alert"
                 data-role="sign-in-error"
-                className="rounded-card-sm bg-chip px-3 py-2 text-[14px] text-clay-deep"
+                className="rounded-card-sm bg-chip px-3 py-2 text-body text-clay-deep"
               >
                 {error}
               </p>
@@ -276,7 +276,7 @@ export function SignInScreen({
                 dir="auto"
                 role="status"
                 data-role="sign-in-notice"
-                className="rounded-card-sm bg-sage-soft px-3 py-2 text-[14px] text-sage-ink"
+                className="rounded-card-sm bg-sage-soft px-3 py-2 text-body text-sage-ink"
               >
                 {notice}
               </p>
@@ -294,7 +294,7 @@ export function SignInScreen({
               type="submit"
               {...busyAttrs(
                 working,
-                "mt-1 rounded-card-sm bg-forest px-6 py-2.75 text-[16px] font-semibold text-surface transition-colors hover:bg-forest-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest",
+                "mt-1 rounded-card-sm bg-forest px-6 py-2.75 text-lead font-semibold text-surface transition-colors hover:bg-forest-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest",
               )}
             >
               <span dir="auto">
@@ -315,7 +315,7 @@ export function SignInScreen({
             setError(null);
             setNotice(null);
           }}
-          className="mt-4 w-full rounded-card-sm py-2 text-center text-[14px] text-forest transition-colors hover:text-forest-deep hover:underline hover:underline-offset-3 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-forest"
+          className="mt-4 w-full rounded-card-sm py-2 text-center text-body text-forest transition-colors hover:text-forest-deep hover:underline hover:underline-offset-3 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-forest"
         >
           <span dir="auto">
             {mode === "signIn" ? he.signIn.toSignUp : he.signIn.toSignIn}

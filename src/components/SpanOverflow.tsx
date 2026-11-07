@@ -53,7 +53,7 @@ export function SpanOverflowNotes({
   return (
     <ul className={["flex flex-none flex-col gap-1", className ?? ""].filter(Boolean).join(" ")}>
       {overflowing.map(({ span, before }) => (
-        <li key={span.id} className="text-[14px] font-light text-ink-mute">
+        <li key={span.id} className="text-body font-light text-ink-mute">
           <span>{marks[span.kind]}</span>
           <span> · </span>
           <Bidi>{dayLabel(span.from)}</Bidi>

@@ -247,7 +247,7 @@ function MonthFold(props: Omit<Parameters<typeof FoldSection>[0], "className"> &
  * left-to-right and hangs the line off the wrong edge (`CLAUDE.md`).
  */
 function FoldedNames({ names, empty }: { names: string[]; empty: string }) {
-  const className = "min-w-0 truncate text-[13px] font-light text-ink-quiet";
+  const className = "min-w-0 truncate text-meta font-light text-ink-quiet";
   if (names.length === 0) {
     return (
       <span dir="auto" className={className}>
@@ -286,12 +286,12 @@ const busyKey = {
  * about 44px and the negative margin gives the space back, so the row is laid
  * out as if the button were its text alone. */
 const rowActionClass =
-  "-mx-1 -my-3 px-1 py-3 text-[13px] text-ink-mute transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest";
+  "-mx-1 -my-3 px-1 py-3 text-meta text-ink-mute transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest";
 
 /** Closes a panel without saving; padded to a finger's height like the row
  * actions, without growing the button row. */
 const cancelClass =
-  "-my-1 px-2 py-3 text-[14px] text-ink-quiet transition-colors hover:text-ink";
+  "-my-1 px-2 py-3 text-body text-ink-quiet transition-colors hover:text-ink";
 
 /** The pair a panel ends with: the button that writes what was typed, and the
  * one that shuts the panel without writing it. Four panels draw it, and what
@@ -489,7 +489,7 @@ function HospitalOvertimeControl({
         hospitalOvertime ? (
           <MoneyValue agorot={hospitalOvertime.agorot} />
         ) : (
-          <span dir="auto" className="text-[13px] font-light text-ink-quiet">
+          <span dir="auto" className="text-meta font-light text-ink-quiet">
             {words.none}
           </span>
         )
@@ -539,7 +539,7 @@ function HospitalOvertimeControl({
       >
         <span
           dir="auto"
-          className="text-[13px] leading-[1.55] font-light text-ink-warm text-pretty"
+          className="text-meta leading-[1.55] font-light text-ink-warm text-pretty"
         >
           {words.rule}
         </span>
@@ -670,7 +670,7 @@ function IncomeTaxControl({
       fold={fold}
       aside={
         incomeTaxAgorot === 0 ? (
-          <span dir="auto" className="text-[13px] font-light text-ink-quiet">
+          <span dir="auto" className="text-meta font-light text-ink-quiet">
             {words.none}
           </span>
         ) : (
@@ -687,11 +687,11 @@ function IncomeTaxControl({
           month in front of it. A month that withholds nothing has no share to
           state. */}
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-        <span dir="auto" className="text-[13px] font-light text-ink-quiet">
+        <span dir="auto" className="text-meta font-light text-ink-quiet">
           {sourceWords}
         </span>
         {incomeTax.sharePercent !== null && incomeTaxAgorot > 0 ? (
-          <span className="text-[13px] font-light text-ink-quiet">
+          <span className="text-meta font-light text-ink-quiet">
             <bdi>{words.share(incomeTax.sharePercent)}</bdi>
           </span>
         ) : null}
@@ -762,7 +762,7 @@ function IncomeTaxControl({
           take on trust — and so the sum that is actually stored is the one they
           agreed to. */}
       {unit === "percentage" && percentage !== null ? (
-        <span className="text-[13px] font-light text-ink-warm">
+        <span className="text-meta font-light text-ink-warm">
           {converted === null || gross === null ? (
             <span dir="auto">{words.noGross}</span>
           ) : (
@@ -786,7 +786,7 @@ function IncomeTaxControl({
       >
         <span
           dir="auto"
-          className="text-[13px] leading-[1.55] font-light text-ink-warm text-pretty"
+          className="text-meta leading-[1.55] font-light text-ink-warm text-pretty"
         >
           {ruleWords}
         </span>
@@ -795,7 +795,7 @@ function IncomeTaxControl({
             opens the payments screen still meets the rule. */}
         <span
           dir="auto"
-          className="text-[13px] leading-[1.55] font-medium text-ink text-pretty"
+          className="text-meta leading-[1.55] font-medium text-ink text-pretty"
         >
           {words.reminder}
         </span>
@@ -927,7 +927,7 @@ function UserLinesControl({
         </div>
         <span
           dir="auto"
-          className="text-[12px] leading-[1.5] font-light text-ink-quiet text-pretty"
+          className="text-meta leading-[1.5] font-light text-ink-quiet text-pretty"
         >
           {placement === "beforeGross"
             ? words.placement.beforeGrossWhy
@@ -968,7 +968,7 @@ function UserLinesControl({
             this screen does. Saying it here is
             what keeps a family from recording the same deduction twelve times,
             or from concluding the application cannot do it at all. */}
-        <p dir="auto" className="text-[13px] leading-[1.5] font-light text-ink-quiet text-pretty">
+        <p dir="auto" className="text-meta leading-[1.5] font-light text-ink-quiet text-pretty">
           <span>{`${words.oneOffOnly} `}</span>
           <Link href="/settings" prefetch={false} className="font-medium">
             <span dir="auto">{words.standing(gender)}</span>
@@ -977,7 +977,7 @@ function UserLinesControl({
       </div>
 
       {userLines.length === 0 ? (
-        <p dir="auto" className="text-[14px] font-light text-ink-quiet">
+        <p dir="auto" className="text-body font-light text-ink-quiet">
           {words.empty}
         </p>
       ) : (
@@ -988,7 +988,7 @@ function UserLinesControl({
               className="flex flex-col gap-1 rounded-card-sm border border-line px-3 py-2"
             >
               <div className="flex items-start justify-between gap-3">
-                <span className="min-w-0 text-[15px] font-medium">
+                <span className="min-w-0 text-body font-medium">
                   {/* The user's own sentence, isolated: it may be Hebrew,
                       Latin, or both, and it is never translated by us. */}
                   <Bidi>{line.label}</Bidi>
@@ -999,7 +999,7 @@ function UserLinesControl({
                   }
                 />
               </div>
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-light text-ink-quiet">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-meta font-light text-ink-quiet">
                 <span dir="auto">{words.direction[line.direction]}</span>
                 <span aria-hidden="true">·</span>
                 <span dir="auto">{words.placement[placementOf(line)]}</span>
@@ -1025,7 +1025,7 @@ function UserLinesControl({
               </div>
               {line.note ? (
                 <span
-                  className="text-[13px] leading-[1.5] font-light text-ink-warm text-pretty"
+                  className="text-meta leading-[1.5] font-light text-ink-warm text-pretty"
                 >
                   <Bidi>{line.note}</Bidi>
                 </span>
@@ -1316,7 +1316,7 @@ function AdvancesControl({
    */
   const splitFields = (
     <div className="flex flex-col gap-2.5 border-t border-line-soft pt-2.5">
-      <span dir="auto" className="text-[13px] font-medium text-ink-warm">
+      <span dir="auto" className="text-meta font-medium text-ink-warm">
         {splitWords.title}
       </span>
       <Field
@@ -1353,7 +1353,7 @@ function AdvancesControl({
                     is a mixed run and needs its own isolate, which a label
                     passed as a string could not carry (`CLAUDE.md`). The
                     sentence a screen reader hears is the input's own. */}
-                <span className="w-26 flex-none text-[13px] font-medium text-ink-warm">
+                <span className="w-26 flex-none text-meta font-medium text-ink-warm">
                   <Bidi>{monthLabel(spanMonth)}</Bidi>
                 </span>
                 <input
@@ -1376,7 +1376,7 @@ function AdvancesControl({
               </li>
             ))}
           </ul>
-          <span className="text-[12px] font-light text-ink-quiet">
+          <span className="text-meta font-light text-ink-quiet">
             <span dir="auto">{splitWords.sum} </span>
             <Bidi noTranslate>{formatAgorot(plannedAgorot)}</Bidi>
             <span dir="auto"> {splitWords.of} </span>
@@ -1389,7 +1389,7 @@ function AdvancesControl({
           )}
           <span
             dir="auto"
-            className="text-[12px] leading-[1.5] font-light text-ink-quiet text-pretty"
+            className="text-meta leading-[1.5] font-light text-ink-quiet text-pretty"
           >
             {splitWords.note}
           </span>
@@ -1477,7 +1477,7 @@ function AdvancesControl({
       // only be drawn open, and five advances behind a bare heading are five
       // things nobody can see.
       summary={
-        <span dir="auto" className="text-[13px] font-light text-ink-quiet">
+        <span dir="auto" className="text-meta font-light text-ink-quiet">
           {ledger.length === 0 ? (
             words.empty
           ) : (
@@ -1496,7 +1496,7 @@ function AdvancesControl({
               setAsking(null);
               setOpen({ gesture: "grant" });
             }}
-            className="rounded-full border border-line-strong bg-surface px-3 py-1.5 text-[13px] font-medium text-ink transition-colors hover:border-line-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+            className="rounded-full border border-line-strong bg-surface px-3 py-1.5 text-meta font-medium text-ink transition-colors hover:border-line-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
           >
             <span dir="auto">{words.grant}</span>
           </button>
@@ -1507,7 +1507,7 @@ function AdvancesControl({
       {open?.gesture === "grant" ? panel : null}
 
       {ledger.length === 0 ? (
-        <p dir="auto" className="text-[14px] font-light text-ink-quiet">
+        <p dir="auto" className="text-body font-light text-ink-quiet">
           {words.empty}
         </p>
       ) : (
@@ -1540,13 +1540,13 @@ function AdvancesControl({
                 className="flex flex-col gap-1 rounded-card-sm border border-line px-3 py-2"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <span className="min-w-0 text-[15px] font-medium">
+                  <span className="min-w-0 text-body font-medium">
                     <Bidi>{words.name(standing.number)}</Bidi>
                   </span>
                   {standing.outstandingAgorot === 0 ? (
                     <span
                       dir="auto"
-                      className="text-[13px] font-light text-ink-quiet"
+                      className="text-meta font-light text-ink-quiet"
                     >
                       {words.settled}
                     </span>
@@ -1555,7 +1555,7 @@ function AdvancesControl({
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-light text-ink-quiet">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-meta font-light text-ink-quiet">
                   <span>
                     <span dir="auto">{words.given}</span>
                     <span> </span>
@@ -1628,7 +1628,7 @@ function AdvancesControl({
                     {here.map((advance) => (
                       <li key={advance.kind} className="flex flex-col gap-0.5">
                         <div className="flex items-baseline justify-between gap-3">
-                          <span dir="auto" className="text-[13px] text-ink-warm">
+                          <span dir="auto" className="text-meta text-ink-warm">
                             {words.movement[advance.kind]}
                           </span>
                           <MoneyValue
@@ -1639,7 +1639,7 @@ function AdvancesControl({
                             }
                           />
                         </div>
-                        <div className="flex flex-wrap items-baseline gap-x-2 text-[12px] font-light text-ink-quiet">
+                        <div className="flex flex-wrap items-baseline gap-x-2 text-meta font-light text-ink-quiet">
                           <span dir="auto">{words.thisMonth}</span>
                           <button
                             type="button"
@@ -1687,7 +1687,7 @@ function AdvancesControl({
                         ) : null}
                         {advance.note ? (
                           <span
-                            className="text-[13px] leading-[1.5] font-light text-ink-warm text-pretty"
+                            className="text-meta leading-[1.5] font-light text-ink-warm text-pretty"
                           >
                             <Bidi>{advance.note}</Bidi>
                           </span>
@@ -1950,7 +1950,7 @@ function ThirdPartyControl({
       className="mt-1 flex flex-col gap-2.5 px-3.5 py-3"
     >
       <div className="flex flex-col gap-1">
-        <span dir="auto" className="text-[13px] font-medium text-ink-warm">
+        <span dir="auto" className="text-meta font-medium text-ink-warm">
           {words.kind}
         </span>
         <div className="flex flex-wrap gap-2">
@@ -1979,7 +1979,7 @@ function ThirdPartyControl({
       />
 
       <div className="flex flex-col gap-1">
-        <span dir="auto" className="text-[13px] font-medium text-ink-warm">
+        <span dir="auto" className="text-meta font-medium text-ink-warm">
           {words.period}
         </span>
         <div className="flex flex-wrap gap-2">
@@ -2008,7 +2008,7 @@ function ThirdPartyControl({
         </div>
         <span
           dir="auto"
-          className="text-[12px] leading-[1.5] font-light text-ink-quiet text-pretty"
+          className="text-meta leading-[1.5] font-light text-ink-quiet text-pretty"
         >
           {words.periodHint}
         </span>
@@ -2071,13 +2071,13 @@ function ThirdPartyControl({
     >
       <p
         dir="auto"
-        className="text-[13px] leading-[1.5] font-light text-ink-mute text-pretty"
+        className="text-meta leading-[1.5] font-light text-ink-mute text-pretty"
       >
         {words.lead}
       </p>
 
       {thirdPartyPayments.length === 0 ? (
-        <p dir="auto" className="text-[14px] font-light text-ink-quiet">
+        <p dir="auto" className="text-body font-light text-ink-quiet">
           {words.empty}
         </p>
       ) : (
@@ -2088,7 +2088,7 @@ function ThirdPartyControl({
               className="flex flex-col gap-1 rounded-card-sm border border-line px-3 py-2"
             >
               <div className="flex items-start justify-between gap-3">
-                <span dir="auto" className="min-w-0 text-[15px] font-medium">
+                <span dir="auto" className="min-w-0 text-body font-medium">
                   {he.sheet.thirdParty[payment.kind]}
                 </span>
                 {/* Drawn positive. It is money that left the account, but it
@@ -2097,7 +2097,7 @@ function ThirdPartyControl({
                     item 16 says it is not. */}
                 <MoneyValue agorot={payment.agorot} />
               </div>
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-light text-ink-quiet">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-meta font-light text-ink-quiet">
                 {/* The same component `/month` draws beside the sheet's own row.
                     One period, one spelling — see `CoveredMonths`. */}
                 {payment.coversMonths ? (
@@ -2131,7 +2131,7 @@ function ThirdPartyControl({
               </div>
               {payment.note ? (
                 <span
-                  className="text-[13px] leading-[1.5] font-light text-ink-warm text-pretty"
+                  className="text-meta leading-[1.5] font-light text-ink-warm text-pretty"
                 >
                   <Bidi>{payment.note}</Bidi>
                 </span>
@@ -2150,14 +2150,14 @@ function ThirdPartyControl({
           another payment's row claims (item 27). It stands while nothing is
           open, and goes the moment they start an entry of their own. */}
       {open === null && arrival !== null && arrival.period === null ? (
-        <p dir="auto" className="text-[14px] leading-[1.5] font-light text-ink-warm text-pretty">
+        <p dir="auto" className="text-body leading-[1.5] font-light text-ink-warm text-pretty">
           {words.elsewhere}
         </p>
       ) : null}
       {open === null && available.length === 0 ? (
         /* Not a refusal — nothing was refused, there is simply nothing left to
            record — so it stands where the button was rather than under it. */
-        <p dir="auto" className="text-[14px] font-light text-ink-quiet">
+        <p dir="auto" className="text-body font-light text-ink-quiet">
           {words.allRecorded}
         </p>
       ) : null}
@@ -2265,7 +2265,7 @@ function OverridesControl({
       as="form"
       className="mt-1 flex flex-col gap-2.5 px-3.5 py-3"
     >
-      <span dir="auto" className="text-[13px] font-medium text-ink-warm">
+      <span dir="auto" className="text-meta font-medium text-ink-warm">
         {words.panelTitle}
       </span>
       <AmountField
@@ -2308,13 +2308,13 @@ function OverridesControl({
     >
       <p
         dir="auto"
-        className="text-[13px] leading-[1.5] font-light text-ink-mute text-pretty"
+        className="text-meta leading-[1.5] font-light text-ink-mute text-pretty"
       >
         {words.lead}
       </p>
 
       {overridable.length === 0 ? (
-        <p dir="auto" className="text-[14px] font-light text-ink-quiet">
+        <p dir="auto" className="text-body font-light text-ink-quiet">
           {words.empty}
         </p>
       ) : (
@@ -2325,7 +2325,7 @@ function OverridesControl({
               className="flex flex-col gap-1 rounded-card-sm border border-line px-3 py-2"
             >
               <div className="flex items-start justify-between gap-3">
-                <span className="min-w-0 text-[15px] font-medium">
+                <span className="min-w-0 text-body font-medium">
                   {/* The engine's own label, which names their rest day where the
                       row does (item 5) — never a second copy kept beside this
                       control. */}
@@ -2333,7 +2333,7 @@ function OverridesControl({
                 </span>
                 <MoneyValue agorot={line.amount} manual={line.manual} />
               </div>
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-light text-ink-quiet">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-meta font-light text-ink-quiet">
                 {/* What the row would otherwise have said, beside what it says
                     — the whole of why an override is checkable (item 24). */}
                 {line.manual && line.calculatedAmount !== undefined ? (
@@ -2375,12 +2375,12 @@ function OverridesControl({
 
       {orphanedOverrides.length > 0 ? (
         <div className="flex flex-col gap-1.5 border-t border-line pt-2">
-          <span dir="auto" className="text-[14px] font-medium text-ink-warm">
+          <span dir="auto" className="text-body font-medium text-ink-warm">
             {words.orphaned}
           </span>
           <p
             dir="auto"
-            className="text-[12px] leading-[1.5] font-light text-ink-quiet text-pretty"
+            className="text-meta leading-[1.5] font-light text-ink-quiet text-pretty"
           >
             {words.orphanedHint}
           </p>
@@ -2393,7 +2393,7 @@ function OverridesControl({
                 <div className="flex items-start justify-between gap-3">
                   <span
                     dir="auto"
-                    className="min-w-0 text-[15px] font-medium text-ink-warm"
+                    className="min-w-0 text-body font-medium text-ink-warm"
                   >
                     {/* The name the row carried when the figure was typed. There
                         is no row left to read one off, and a month stored before
@@ -2407,7 +2407,7 @@ function OverridesControl({
                   </span>
                   <MoneyValue agorot={override.agorot} manual />
                 </div>
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-light text-ink-quiet">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-meta font-light text-ink-quiet">
                   {override.note ? <Bidi>{override.note}</Bidi> : null}
                   <button
                     type="button"

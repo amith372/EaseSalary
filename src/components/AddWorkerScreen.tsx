@@ -303,7 +303,7 @@ export function AddWorkerScreen({
         {/* The wordmark as the top bar draws it. */}
         <div className="flex items-center gap-2.25">
           <LogoMark />
-          <span translate="no" className="text-[20px] font-bold tracking-[-0.02em]">
+          <span translate="no" className="text-section font-bold tracking-[-0.02em]">
             {he.app.name}
           </span>
         </div>
@@ -312,7 +312,7 @@ export function AddWorkerScreen({
             and the link says so instead. */}
         <Link
           href="/"
-          className="text-[16px] font-medium text-ink-mute transition-colors hover:text-forest"
+          className="text-lead font-medium text-ink-mute transition-colors hover:text-forest"
         >
           <span dir="auto">{step === LAST_STEP ? he.screens.home.name : words.leave}</span>
         </Link>
@@ -357,7 +357,7 @@ export function AddWorkerScreen({
               dir="auto"
               role="alert"
               data-role="add-worker-error"
-              className="rounded-card-sm bg-chip px-3.5 py-2.5 text-[15px] text-clay-deep"
+              className="rounded-card-sm bg-chip px-3.5 py-2.5 text-body text-clay-deep"
             >
               {saveRefusal === "householdFull"
                 ? words.errors.householdFull
@@ -374,7 +374,7 @@ export function AddWorkerScreen({
               dir="auto"
               role="alert"
               data-role="fault"
-              className="rounded-card-sm bg-chip px-3.5 py-2.5 text-[15px] text-clay-deep"
+              className="rounded-card-sm bg-chip px-3.5 py-2.5 text-body text-clay-deep"
             >
               {he.fault}
             </p>
@@ -385,7 +385,7 @@ export function AddWorkerScreen({
               <button
                 type="button"
                 onClick={backward}
-                className="text-[17px] font-medium text-ink-mute transition-colors hover:text-forest"
+                className="text-lead font-medium text-ink-mute transition-colors hover:text-forest"
               >
                 <span dir="auto">{step === 0 ? words.cancel : words.back}</span>
               </button>
@@ -395,7 +395,7 @@ export function AddWorkerScreen({
                 disabled={saving}
                 aria-busy={saving}
                 data-role="add-worker-next"
-                className="rounded-[15px] bg-forest px-9 py-3.75 text-[19px] font-semibold whitespace-nowrap text-white transition-colors hover:bg-forest-deep disabled:cursor-not-allowed disabled:opacity-45"
+                className="rounded-[15px] bg-forest px-9 py-3.75 text-section font-semibold whitespace-nowrap text-white transition-colors hover:bg-forest-deep disabled:cursor-not-allowed disabled:opacity-45"
               >
                 <span dir="auto">{words.next}</span>
               </button>

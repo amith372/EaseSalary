@@ -61,7 +61,7 @@ export function Confirm({
       <p
         id={questionId}
         dir="auto"
-        className="text-[13px] leading-[1.5] font-light text-ink-warm text-pretty"
+        className="text-meta leading-[1.5] font-light text-ink-warm text-pretty"
       >
         {question}
       </p>
@@ -71,7 +71,7 @@ export function Confirm({
           data-confirm-action="yes"
           aria-describedby={questionId}
           onClick={onConfirm}
-          {...busyAttrs(busy, `${buttonClass} text-[13px]`)}
+          {...busyAttrs(busy, `${buttonClass} text-meta`)}
         >
           <span dir="auto">{confirmLabel}</span>
         </button>
@@ -79,7 +79,7 @@ export function Confirm({
           type="button"
           data-confirm-action="no"
           onClick={onCancel}
-          className="-my-1 px-2 py-3 text-[13px] text-ink-quiet transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+          className="-my-1 px-2 py-3 text-meta text-ink-quiet transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
         >
           <span dir="auto">{he.confirm.cancel}</span>
         </button>

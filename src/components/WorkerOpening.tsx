@@ -234,7 +234,7 @@ export function StandingLinesControl({
       </div>
 
       <div className="flex flex-col gap-1">
-        <span dir="auto" className="text-[13px] font-medium text-ink-warm">
+        <span dir="auto" className="text-meta font-medium text-ink-warm">
           {words.lifetime.title}
         </span>
         <div className="flex flex-wrap gap-2">
@@ -259,7 +259,7 @@ export function StandingLinesControl({
         </div>
         <span
           dir="auto"
-          className="text-[12px] leading-[1.5] font-light text-ink-quiet text-pretty"
+          className="text-meta leading-[1.5] font-light text-ink-quiet text-pretty"
         >
           {words.lifetime.hint}
         </span>
@@ -298,7 +298,7 @@ export function StandingLinesControl({
     <li key={line.id} className="flex flex-col">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-          <span className="text-[15px] font-medium">
+          <span className="text-body font-medium">
             <Bidi>{line.label}</Bidi>
           </span>
           <Lifetime line={line} month={month} />
@@ -350,13 +350,13 @@ export function StandingLinesControl({
           <div data-terms="standing-ended" className="flex flex-col gap-1.5">
             <span
               dir="auto"
-              className="mt-1 text-[13px] font-medium text-ink-quiet"
+              className="mt-1 text-meta font-medium text-ink-quiet"
             >
               {words.ended}
             </span>
             <span
               dir="auto"
-              className="text-[12px] leading-[1.5] font-light text-ink-quiet text-pretty"
+              className="text-meta leading-[1.5] font-light text-ink-quiet text-pretty"
             >
               {words.endedHint}
             </span>
@@ -372,7 +372,7 @@ export function StandingLinesControl({
           <button
             type="button"
             onClick={() => openFor(null)}
-            className={`${touchTargetClass} self-start text-[14px] font-medium text-forest hover:underline hover:underline-offset-4`}
+            className={`${touchTargetClass} self-start text-body font-medium text-forest hover:underline hover:underline-offset-4`}
           >
             <span dir="auto">{words.add}</span>
           </button>
@@ -401,7 +401,7 @@ function Lifetime({ line, month }: { line: UserLine; month: YearMonth }) {
   if (line.from === undefined && line.until === undefined) return null;
   const notYet = line.from !== undefined && compareMonth(line.from, month) > 0;
   return (
-    <span dir="auto" className="text-[13px] font-light text-ink-quiet">
+    <span dir="auto" className="text-meta font-light text-ink-quiet">
       {line.from === undefined ? null : (
         <>
           <span>{words.shownFrom}</span>
@@ -520,7 +520,7 @@ export function OpeningPositionControl({
                 data-opening-advance={advance.number}
                 className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"
               >
-                <span className="text-[15px] font-medium">
+                <span className="text-body font-medium">
                   <Bidi>{he.month.actions.advances.name(advance.number)}</Bidi>
                 </span>
                 <span className="flex items-baseline gap-3">
@@ -601,7 +601,7 @@ export function OpeningPositionControl({
               clear();
               setAdding(true);
             }}
-            className={`${touchTargetClass} self-start text-[14px] font-medium text-forest hover:underline hover:underline-offset-4`}
+            className={`${touchTargetClass} self-start text-body font-medium text-forest hover:underline hover:underline-offset-4`}
           >
             <span dir="auto">{words.addAdvance}</span>
           </button>

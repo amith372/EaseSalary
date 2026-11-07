@@ -42,7 +42,7 @@ export function Blockers({
   if (blockages.shown.length === 0) return null;
   return (
       <section aria-labelledby="home-blockers" className="flex flex-none flex-col gap-1.5">
-        <Heading id="home-blockers" dir="auto" className="text-[15px] font-semibold text-ink-warm">
+        <Heading id="home-blockers" dir="auto" className="text-body font-semibold text-ink-warm">
           {he.status.needsAttention}
         </Heading>
         <ul className="grid items-start gap-2.5 sm:grid-cols-2">
@@ -58,29 +58,29 @@ export function Blockers({
                     it can. */}
                 <div className="flex min-w-0 items-center gap-2.5">
                   <span aria-hidden="true" className="size-2 flex-none rounded-full bg-clay" />
-                  <span data-role="blocker-title" className="min-w-0 flex-auto text-[15px] font-semibold">
+                  <span data-role="blocker-title" className="min-w-0 flex-auto text-body font-semibold">
                     <AlertTitle card={card} />
                   </span>
                   <Link
                     href={returningTo(card.action.href, "/")}
                     prefetch={false}
-                    className={`${touchTargetClass} flex-none text-[14px] font-medium whitespace-nowrap hover:underline hover:underline-offset-4`}
+                    className={`${touchTargetClass} flex-none text-body font-medium whitespace-nowrap hover:underline hover:underline-offset-4`}
                   >
                     <span dir="auto">{card.action.label}</span>
                   </Link>
                 </div>
-                <span className="ps-4.5 text-[14px] leading-[1.45] font-light text-ink-mute text-pretty">
+                <span className="ps-4.5 text-body leading-[1.45] font-light text-ink-mute text-pretty">
                   <Sentence said={card.note} />
                 </span>
                 {card.law ? (
-                  <LawLink law={card.law} className="ps-4.5 text-[13px]" />
+                  <LawLink law={card.law} className="ps-4.5 text-meta" />
                 ) : null}
               </Card>
             </li>
           ))}
         </ul>
         {blockages.more > 0 ? (
-          <p data-role="blockers-more" className="flex items-center gap-2 text-[14px]">
+          <p data-role="blockers-more" className="flex items-center gap-2 text-body">
             <Sentence said={he.alerts.more(blockages.more)} />
             <span aria-hidden="true" className="text-ink-faint">
               ·
@@ -144,10 +144,10 @@ export function BalancesRail({
               <RailIcon name="calendar" />
             </span>
             <span className="flex min-w-0 flex-col gap-px">
-              <h2 dir="auto" className="text-[16px] font-semibold">
+              <h2 dir="auto" className="text-lead font-semibold">
                 {he.home.rail.balances}
               </h2>
-              <span dir="auto" className="text-[13px] font-light text-ink-quiet">
+              <span dir="auto" className="text-meta font-light text-ink-quiet">
                 {he.home.rail.balancesNote}
               </span>
             </span>
@@ -172,7 +172,7 @@ export function BalancesRail({
               <div key={each.id} className="mt-0.5 flex flex-col gap-1.5 border-t border-line px-2.75 pt-2.25">
                 <span className="flex min-w-0 items-center gap-2">
                   <span aria-hidden="true" className={`size-2 flex-none rounded-full ${workerDot}`} />
-                  <span dir="auto" className="truncate text-[14px] font-semibold text-ink-warm">
+                  <span dir="auto" className="truncate text-body font-semibold text-ink-warm">
                     {each.name}
                   </span>
                 </span>
@@ -184,10 +184,10 @@ export function BalancesRail({
                 {herMonth === undefined
                   ? (["vacation", "sick"] as const).map((kind) => (
                       <div key={kind} className="flex items-center justify-between gap-2.5">
-                        <span dir="auto" className="min-w-0 text-[15px] font-light text-ink-soft">
+                        <span dir="auto" className="min-w-0 text-body font-light text-ink-soft">
                           {herMarks[kind]}
                         </span>
-                        <span className="flex-none text-[15px] font-semibold whitespace-nowrap">
+                        <span className="flex-none text-body font-semibold whitespace-nowrap">
                           <Bidi noTranslate>{he.placeholder.count}</Bidi>
                           <span> </span>
                           <span dir="auto" className="font-light text-ink-quiet">
@@ -204,7 +204,7 @@ export function BalancesRail({
                       <div className="flex items-center justify-between gap-2.5">
                         <span className="flex min-w-0 flex-col gap-px">
                           <span className="flex min-w-0 items-center gap-1.75">
-                            <span dir="auto" className="text-[15px] font-light text-ink-soft">
+                            <span dir="auto" className="text-body font-light text-ink-soft">
                               {herMarks[balance.kind]}
                             </span>
                             <WhyButton
@@ -220,7 +220,7 @@ export function BalancesRail({
                               be checked, and this month's are what the user
                               just changed by marking a day. v4 draws only the
                               balance — a departure recorded in `DESIGN.md`. */}
-                          <span className="text-[13px] font-light text-ink-quiet">
+                          <span className="text-meta font-light text-ink-quiet">
                             <span dir="auto">{he.sheet.reporting.daysUsed}</span>
                             <span>: </span>
                             <Bidi noTranslate>{formatDays(balance.used ?? 0)}</Bidi>
@@ -238,7 +238,7 @@ export function BalancesRail({
                           {balance.kind === "vacation" && markedAhead > 0 ? (
                             <span
                               data-row={`${each.id}-vacation-ahead`}
-                              className="text-[13px] font-light text-ink-quiet"
+                              className="text-meta font-light text-ink-quiet"
                             >
                               <span dir="auto">{he.home.rail.markedAhead}</span>
                               <span>: </span>
@@ -246,7 +246,7 @@ export function BalancesRail({
                             </span>
                           ) : null}
                         </span>
-                        <span className="flex-none text-[15px] font-semibold whitespace-nowrap">
+                        <span className="flex-none text-body font-semibold whitespace-nowrap">
                           <Bidi noTranslate>
                             {balance.closing === null ? he.placeholder.count : formatDays(balance.closing)}
                           </Bidi>
@@ -274,10 +274,10 @@ export function BalancesRail({
           <RailIcon name="sheet" className="size-4" />
         </span>
         <span className="flex min-w-0 flex-auto flex-col gap-px">
-          <span dir="auto" className="text-[16px] font-semibold">
+          <span dir="auto" className="text-lead font-semibold">
             {he.home.paid.exportToExcel}
           </span>
-          <span dir="auto" className="text-[13px] font-light text-ink-quiet">
+          <span dir="auto" className="text-meta font-light text-ink-quiet">
             {he.home.rail.exportNote}
           </span>
         </span>

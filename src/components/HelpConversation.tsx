@@ -322,7 +322,7 @@ export function HelpConversation({
             data-tab={one}
             className={[
               "min-h-11 flex-1 rounded-tint px-3 font-semibold transition-colors",
-              compact ? "text-[14px]" : "text-[16px]",
+              compact ? "text-body" : "text-lead",
               side === one
                 ? "bg-surface text-ink shadow-[0_1px_2px_rgba(51,41,31,0.10)]"
                 : "text-ink-quiet hover:text-ink",
@@ -347,7 +347,7 @@ export function HelpConversation({
               data-role="help-opener"
               className={[
                 "m-auto max-w-[46ch] text-center font-light text-ink-quiet text-pretty",
-                compact ? "text-[14px]" : "text-[16px]",
+                compact ? "text-body" : "text-lead",
               ].join(" ")}
             >
               {words.ask.examples}
@@ -386,7 +386,7 @@ export function HelpConversation({
                   data-row="tutorial-again"
                   className={[
                     "flex w-full items-center text-start font-medium transition-colors hover:bg-row-hover",
-                    compact ? "px-3.5 py-3 text-[14px]" : "px-5 py-4 text-[17px] sm:px-6",
+                    compact ? "px-3.5 py-3 text-body" : "px-5 py-4 text-lead sm:px-6",
                   ].join(" ")}
                 >
                   <span dir="auto">{he.tutorial.again}</span>
@@ -399,13 +399,13 @@ export function HelpConversation({
                 id="help-topics"
                 dir="auto"
                 className={
-                  compact ? "text-[16px] font-semibold" : "text-[20px] font-semibold sm:text-[22px]"
+                  compact ? "text-lead font-semibold" : "text-section font-semibold sm:text-title"
                 }
               >
                 {words.topicsTitle}
               </h2>
               {narrowed.length === 0 ? (
-                <p dir="auto" data-role="no-topics" className="text-[15px] font-light text-ink-mute">
+                <p dir="auto" data-role="no-topics" className="text-body font-light text-ink-mute">
                   {words.noMatch.body}
                 </p>
               ) : (
@@ -432,8 +432,8 @@ export function HelpConversation({
                             className={[
                               "min-w-0 font-medium",
                               compact
-                                ? "order-1 flex-[1_1_auto] text-[14px]"
-                                : "flex-[1_1_260px] text-[17px]",
+                                ? "order-1 flex-[1_1_auto] text-body"
+                                : "flex-[1_1_260px] text-lead",
                             ].join(" ")}
                           >
                             {he.help.topics[topic.id].ask}
@@ -448,7 +448,7 @@ export function HelpConversation({
                               dir="auto"
                               className={[
                                 "flex-none font-semibold whitespace-nowrap text-forest",
-                                compact ? "text-[13px]" : "text-[15px]",
+                                compact ? "text-meta" : "text-body",
                               ].join(" ")}
                             >
                               {screenName(topic.screen)}
@@ -460,7 +460,7 @@ export function HelpConversation({
                               dir="auto"
                               className={[
                                 "min-w-0 truncate font-light text-ink-warm",
-                                compact ? "text-[13px]" : "text-[15px]",
+                                compact ? "text-meta" : "text-body",
                               ].join(" ")}
                             >
                               {he.help.topics[topic.id].where}
@@ -487,7 +487,7 @@ export function HelpConversation({
                   id="help-screens"
                   dir="auto"
                   className={
-                    compact ? "text-[16px] font-semibold" : "text-[20px] font-semibold sm:text-[22px]"
+                    compact ? "text-lead font-semibold" : "text-section font-semibold sm:text-title"
                   }
                 >
                   {words.screensTitle}
@@ -496,7 +496,7 @@ export function HelpConversation({
                   dir="auto"
                   className={[
                     "font-light text-ink-quiet",
-                    compact ? "text-[13px]" : "text-[15px]",
+                    compact ? "text-meta" : "text-body",
                   ].join(" ")}
                 >
                   {words.screensNote}
@@ -515,7 +515,7 @@ export function HelpConversation({
                     >
                       <span
                         dir="auto"
-                        className={compact ? "text-[14px] font-semibold" : "text-[17px] font-semibold"}
+                        className={compact ? "text-body font-semibold" : "text-lead font-semibold"}
                       >
                         {screenName(screen.id)}
                       </span>
@@ -523,7 +523,7 @@ export function HelpConversation({
                         dir="auto"
                         className={[
                           "font-light text-ink-mute text-pretty",
-                          compact ? "text-[13px]" : "text-[15px]",
+                          compact ? "text-meta" : "text-body",
                         ].join(" ")}
                       >
                         {he.screens[screen.id].settles}
@@ -557,7 +557,7 @@ export function HelpConversation({
           dir="auto"
           className={[
             "min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:font-light placeholder:text-ink-quiet",
-            compact ? "py-2 text-[15px]" : "py-2.5 text-[17px] sm:text-[19px]",
+            compact ? "py-2 text-body" : "py-2.5 text-lead sm:text-section",
           ].join(" ")}
         />
         {typed === "" ? null : (
@@ -569,7 +569,7 @@ export function HelpConversation({
                was never asked. */
             onClick={() => setTyped("")}
             data-role="help-clear"
-            className="flex min-h-11 flex-none items-center rounded-card-sm px-3 text-[15px] font-medium text-ink-quiet hover:bg-hover hover:text-ink"
+            className="flex min-h-11 flex-none items-center rounded-card-sm px-3 text-body font-medium text-ink-quiet hover:bg-hover hover:text-ink"
           >
             <span dir="auto">{words.ask.clear}</span>
           </button>
@@ -579,7 +579,7 @@ export function HelpConversation({
           data-role="help-submit"
           className={[
             "flex min-h-11 flex-none items-center rounded-[13px] bg-forest font-semibold text-white transition-colors hover:bg-forest-deep hover:text-white",
-            compact ? "px-4 text-[15px]" : "px-6 text-[16px]",
+            compact ? "px-4 text-body" : "px-6 text-lead",
           ].join(" ")}
         >
           <span dir="auto">{words.ask.submit}</span>
@@ -632,7 +632,7 @@ function Exchange({
         data-role="help-asked"
         className={[
           "max-w-[85%] self-end rounded-tint bg-chip px-4 py-2.5 font-medium text-ink-warm text-pretty",
-          compact ? "text-[14px]" : "text-[16px]",
+          compact ? "text-body" : "text-lead",
         ].join(" ")}
       >
         {turn.question}
@@ -680,10 +680,7 @@ function Answer({ topic, compact }: { topic: HelpTopic; compact: boolean }) {
         >
           <span
             dir="auto"
-            className={[
-              "self-start font-semibold tracking-[0.06em] text-help-eyebrow",
-              compact ? "text-[11px]" : "text-[13px]",
-            ].join(" ")}
+            className="self-start text-meta font-semibold tracking-[0.06em] text-help-eyebrow"
           >
             {words.eyebrow}
           </span>
@@ -691,7 +688,7 @@ function Answer({ topic, compact }: { topic: HelpTopic; compact: boolean }) {
             dir="auto"
             className={[
               "leading-[1.2] font-bold tracking-[-0.02em]",
-              compact ? "text-[19px]" : "text-[24px] sm:text-[27px]",
+              compact ? "text-section" : "text-title",
             ].join(" ")}
           >
             {screenName(topic.screen)}
@@ -700,7 +697,7 @@ function Answer({ topic, compact }: { topic: HelpTopic; compact: boolean }) {
             dir="auto"
             className={[
               "max-w-[52ch] font-light text-ink-warm text-pretty",
-              compact ? "text-[14px]" : "text-[17px]",
+              compact ? "text-body" : "text-lead",
             ].join(" ")}
           >
             {said.where}
@@ -712,7 +709,7 @@ function Answer({ topic, compact }: { topic: HelpTopic; compact: boolean }) {
           data-role="help-go"
           className={[
             "flex flex-none items-center gap-2.5 rounded-tint bg-forest font-semibold whitespace-nowrap text-white transition-colors hover:bg-forest-deep hover:text-white",
-            compact ? "px-4 py-2.5 text-[15px]" : "px-6 py-3.5 text-[17px]",
+            compact ? "px-4 py-2.5 text-body" : "px-6 py-3.5 text-lead",
           ].join(" ")}
         >
           <span dir="auto">{words.goTo(screenName(topic.screen))}</span>
@@ -731,12 +728,12 @@ function Answer({ topic, compact }: { topic: HelpTopic; compact: boolean }) {
             dir="auto"
             className={[
               "font-light text-ink-mute",
-              compact ? "text-[13px]" : "text-[15px]",
+              compact ? "text-meta" : "text-body",
             ].join(" ")}
           >
             {words.rule}
           </span>
-          <RuleLink rule={topic.rule} className={compact ? "text-[14px]" : "text-[16px]"} />
+          <RuleLink rule={topic.rule} className={compact ? "text-body" : "text-lead"} />
         </div>
       )}
     </div>
@@ -768,7 +765,7 @@ function Steps({ steps, compact }: { steps: readonly Said[]; compact: boolean })
             aria-hidden="true"
             className={[
               "mt-0.5 flex flex-none items-center justify-center rounded-full bg-sage font-bold text-sage-ink",
-              compact ? "size-[21px] text-[11px]" : "size-[24px] text-[12px]",
+              compact ? "size-[21px] text-meta" : "size-[24px] text-meta",
             ].join(" ")}
           >
             {index + 1}
@@ -777,7 +774,7 @@ function Steps({ steps, compact }: { steps: readonly Said[]; compact: boolean })
             dir="auto"
             className={[
               "font-light text-ink-warm text-pretty",
-              compact ? "text-[13.5px]" : "text-[15px]",
+              compact ? "text-[13.5px]" : "text-body",
             ].join(" ")}
           >
             {step.map((part, at) =>
@@ -818,17 +815,17 @@ function NoMatch({ onScreens }: { onScreens: () => void }) {
       data-role="help-no-match"
       className="flex flex-col items-start gap-1.5 px-6 py-5"
     >
-      <span dir="auto" className="text-[17px] font-semibold">
+      <span dir="auto" className="text-lead font-semibold">
         {words.title}
       </span>
-      <span dir="auto" className="text-[15px] font-light text-ink-mute text-pretty">
+      <span dir="auto" className="text-body font-light text-ink-mute text-pretty">
         {words.body}
       </span>
       <button
         type="button"
         onClick={onScreens}
         data-role="help-to-screens"
-        className="mt-1 flex min-h-11 items-center rounded-card-sm bg-sage-soft px-4 text-[15px] font-semibold text-sage-ink transition-colors hover:bg-sage-soft-hover"
+        className="mt-1 flex min-h-11 items-center rounded-card-sm bg-sage-soft px-4 text-body font-semibold text-sage-ink transition-colors hover:bg-sage-soft-hover"
       >
         <span dir="auto">{words.toScreens}</span>
       </button>

@@ -142,14 +142,14 @@ export function SettingsScreen({
           <TwoToneIcon name="gear" className="size-5.5" />
           <h1
             dir="auto"
-            className="text-[24px] leading-[1.2] font-bold tracking-[-0.02em]"
+            className="text-title leading-[1.2] font-bold tracking-[-0.02em]"
           >
             {words.title}
           </h1>
         </div>
         <p
           dir="auto"
-          className="max-w-[60ch] text-[15px] font-light text-ink-mute text-pretty"
+          className="max-w-[60ch] text-body font-light text-ink-mute text-pretty"
         >
           {words.lead}
         </p>
@@ -327,21 +327,21 @@ export function SettingsScreen({
       </div>
 
       <section className="flex flex-col gap-2 border-t border-line pt-5">
-        <h2 dir="auto" className="text-[17px] font-semibold">
+        <h2 dir="auto" className="text-lead font-semibold">
           {words.account.title}
         </h2>
         <ShareSection invitations={invitations} />
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <Link
             href="/reports"
-            className={`${touchTargetClass} text-[15px] font-medium text-forest hover:underline hover:underline-offset-4`}
+            className={`${touchTargetClass} text-body font-medium text-forest hover:underline hover:underline-offset-4`}
           >
             <span dir="auto">{words.account.yearlySummary}</span>
           </Link>
           <form action={signOut}>
             <button
               type="submit"
-              className={`${touchTargetClass} text-[15px] font-medium text-clay-deep hover:underline hover:underline-offset-4`}
+              className={`${touchTargetClass} text-body font-medium text-clay-deep hover:underline hover:underline-offset-4`}
             >
               <span dir="auto">{words.account.signOut}</span>
             </button>
@@ -441,16 +441,16 @@ function ShareSection({ invitations }: { invitations: Invitation[] }) {
   return (
     <div data-share className="flex flex-col gap-2.5" aria-busy={sending}>
       <div className="flex flex-col gap-0.5">
-        <h3 dir="auto" className="text-[15px] font-semibold">
+        <h3 dir="auto" className="text-body font-semibold">
           {words.title}
         </h3>
-        <p dir="auto" className="max-w-[62ch] text-[13px] leading-[1.5] font-light text-ink-quiet text-pretty">
+        <p dir="auto" className="max-w-[62ch] text-meta leading-[1.5] font-light text-ink-quiet text-pretty">
           {words.lead}
         </p>
       </div>
       <div className="flex flex-wrap items-end gap-2.5">
         <label className="flex min-w-0 flex-col gap-1">
-          <span dir="auto" className="text-[13px] font-medium text-ink-warm">
+          <span dir="auto" className="text-meta font-medium text-ink-warm">
             {words.email}
           </span>
           <input
@@ -460,7 +460,7 @@ function ShareSection({ invitations }: { invitations: Invitation[] }) {
             dir="ltr"
             translate="no"
             autoComplete="off"
-            className="w-72 max-w-full rounded-card-sm border border-line-field bg-surface px-3 py-2 text-start text-[15px] text-ink transition-colors hover:border-ink-quiet focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-forest"
+            className="w-72 max-w-full rounded-card-sm border border-line-field bg-surface px-3 py-2 text-start text-body text-ink transition-colors hover:border-ink-quiet focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-forest"
           />
         </label>
         <button
@@ -476,19 +476,19 @@ function ShareSection({ invitations }: { invitations: Invitation[] }) {
               }
             })
           }
-          className="rounded-card-sm bg-forest px-3.5 py-2 text-[14px] font-semibold text-surface transition-colors hover:bg-forest-deep disabled:opacity-50"
+          className="rounded-card-sm bg-forest px-3.5 py-2 text-body font-semibold text-surface transition-colors hover:bg-forest-deep disabled:opacity-50"
         >
           <span dir="auto">{words.send}</span>
         </button>
       </div>
       {message === null ? null : (
-        <p aria-live="polite" dir="auto" className="text-[13px] leading-[1.5] font-light text-ink-mute text-pretty">
+        <p aria-live="polite" dir="auto" className="text-meta leading-[1.5] font-light text-ink-mute text-pretty">
           {message}
         </p>
       )}
       {invitations.length === 0 ? null : (
         <div className="flex flex-col gap-1">
-          <span dir="auto" className="text-[13px] font-medium text-ink-warm">
+          <span dir="auto" className="text-meta font-medium text-ink-warm">
             {words.invitations}
           </span>
           <ul className="flex flex-col gap-1">
@@ -496,12 +496,12 @@ function ShareSection({ invitations }: { invitations: Invitation[] }) {
               <li
                 key={invitation.id}
                 data-invitation={invitation.accepted ? "accepted" : "pending"}
-                className="flex flex-wrap items-center gap-3 text-[14px]"
+                className="flex flex-wrap items-center gap-3 text-body"
               >
                 <Bidi noTranslate>{invitation.email}</Bidi>
                 <span
                   dir="auto"
-                  className={`rounded-full px-2 py-0.5 text-[12px] font-medium ${
+                  className={`rounded-full px-2 py-0.5 text-meta font-medium ${
                     invitation.accepted
                       ? "bg-sage-soft text-sage-ink"
                       : "bg-chip text-ink-mute"
@@ -514,7 +514,7 @@ function ShareSection({ invitations }: { invitations: Invitation[] }) {
                     <button
                       type="button"
                       onClick={() => sendListed(() => removeShare(invitation.id))}
-                      className="text-[13px] font-medium text-ink-mute transition-colors hover:text-ink"
+                      className="text-meta font-medium text-ink-mute transition-colors hover:text-ink"
                     >
                       <span dir="auto">{words.remove}</span>
                     </button>
@@ -524,7 +524,7 @@ function ShareSection({ invitations }: { invitations: Invitation[] }) {
                     <button
                       type="button"
                       onClick={() => void copyInvitation(invitation.email, invitation.token)}
-                      className="text-[13px] font-medium text-forest transition-colors hover:text-forest-deep"
+                      className="text-meta font-medium text-forest transition-colors hover:text-forest-deep"
                     >
                       <span dir="auto">
                         {copied === invitation.email ? words.copiedShort : words.copy}
@@ -533,7 +533,7 @@ function ShareSection({ invitations }: { invitations: Invitation[] }) {
                     <button
                       type="button"
                       onClick={() => sendListed(() => withdrawInvitation(invitation.id))}
-                      className="text-[13px] font-medium text-ink-mute transition-colors hover:text-ink"
+                      className="text-meta font-medium text-ink-mute transition-colors hover:text-ink"
                     >
                       <span dir="auto">{words.withdraw}</span>
                     </button>
@@ -584,7 +584,7 @@ function Group({
       fold={{ open, onToggle: () => setOpen((current) => !current) }}
       className="flex min-w-0 flex-col gap-2.5 border-t border-line-soft py-4 first:border-t-0"
     >
-      <p className="text-[14px] font-light text-ink-quiet text-pretty">
+      <p className="text-body font-light text-ink-quiet text-pretty">
         {typeof note === "string" ? <span dir="auto">{note}</span> : note}
       </p>
       <div className="flex min-w-0 flex-col">{children}</div>
@@ -687,7 +687,7 @@ function ValueRow({
     <TermRow label={label} hint={hint}>
       <div
         data-setting={rowKey}
-        className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[15px]"
+        className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-body"
       >
         {value === null ? (
           <span dir="auto" className="font-light text-ink-mute">
@@ -707,7 +707,7 @@ function ValueRow({
         {derived ? (
           <span
             dir="auto"
-            className="rounded-full bg-hover px-2.75 py-1 text-[13px] text-ink-quiet"
+            className="rounded-full bg-hover px-2.75 py-1 text-meta text-ink-quiet"
           >
             {words.derived}
           </span>

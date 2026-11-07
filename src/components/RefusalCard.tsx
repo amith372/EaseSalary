@@ -70,12 +70,12 @@ export function RefusalCard({
       data-tone={tone}
       className={`flex min-w-0 flex-none flex-col gap-2 px-4.5 py-3.5 ${className}`}
     >
-      <Heading data-role="refusal-month" dir="auto" className="text-[17px] font-semibold">
+      <Heading data-role="refusal-month" dir="auto" className="text-lead font-semibold">
         <span>{he.month.refused.title} </span>
         <bdi translate="no">{refused.monthLabel}</bdi>
       </Heading>
       {full ? (
-        <p dir="auto" className="text-[15px] leading-[1.5] font-light text-ink-mute text-pretty">
+        <p dir="auto" className="text-body leading-[1.5] font-light text-ink-mute text-pretty">
           {he.month.refused.body}
         </p>
       ) : null}
@@ -86,11 +86,11 @@ export function RefusalCard({
             data-role="refusal-reason"
             className="flex min-w-0 flex-col gap-1"
           >
-            <p dir="auto" className="text-[15px] leading-[1.5] text-pretty">
+            <p dir="auto" className="text-body leading-[1.5] text-pretty">
               {reason.message}
             </p>
             {reason.dates.length > 0 ? (
-              <p dir="auto" className="text-[14px] leading-[1.45] text-ink-mute">
+              <p dir="auto" className="text-body leading-[1.45] text-ink-mute">
                 <span>{he.month.refused.dates} </span>
                 {reason.dates.map((date, at) => (
                   <span key={date} data-role="refusal-date">
@@ -100,12 +100,12 @@ export function RefusalCard({
                 ))}
               </p>
             ) : null}
-            <LawLink law={reason.law} className="text-[13px]" />
+            <LawLink law={reason.law} className="text-meta" />
           </li>
         ))}
       </ul>
       {full ? (
-        <p dir="auto" className="text-[14px] leading-[1.45] font-light text-ink-quiet text-pretty">
+        <p dir="auto" className="text-body leading-[1.45] font-light text-ink-quiet text-pretty">
           {he.month.refused.stopsLater}
         </p>
       ) : null}
@@ -117,7 +117,7 @@ export function RefusalCard({
         <Link
           href="/"
           data-role="refusal-way-home"
-          className="flex items-center gap-1.5 self-start text-[15px] font-semibold text-forest transition-colors hover:text-forest-deep"
+          className="flex items-center gap-1.5 self-start text-body font-semibold text-forest transition-colors hover:text-forest-deep"
         >
           <Chevron towards="previous" />
           <span dir="auto">{he.month.refused.wayHome}</span>

@@ -72,7 +72,7 @@ export function CalendarBand({
             <span
               translate="no"
               dir="auto"
-              className="font-hand text-[25px] leading-[1.05] whitespace-nowrap text-band-ink"
+              className="font-hand text-title leading-[1.05] whitespace-nowrap text-band-ink"
             >
               {he.home.band.slogan}
             </span>

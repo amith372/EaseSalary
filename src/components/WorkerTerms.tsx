@@ -100,7 +100,7 @@ export function HolidaysRow({
   return (
     <TermRow label={words.label} hint={words.hint}>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <span data-holidays className="flex items-baseline gap-1.5 text-[15px]">
+        <span data-holidays className="flex items-baseline gap-1.5 text-body">
           <span dir="auto" className="font-light text-ink-mute">
             {words.chosen}
           </span>
@@ -116,7 +116,7 @@ export function HolidaysRow({
         </span>
         <Link
           href={`/settings/holidays?year=${year}`}
-          className="rounded-full border border-line bg-surface px-3.25 py-1.75 text-[14px] font-medium text-forest transition-colors hover:border-line-hover"
+          className="rounded-full border border-line bg-surface px-3.25 py-1.75 text-body font-medium text-forest transition-colors hover:border-line-hover"
         >
           <span dir="auto">{words.open}</span>
         </Link>
@@ -152,13 +152,13 @@ export function TermRow({
   return (
     <section className="flex min-w-0 flex-col gap-1.5 border-t border-line-soft py-4 first:border-t-0 sm:py-4.5">
       <div className="flex flex-col gap-0.5">
-        <h3 id={labelId} dir="auto" className="text-[15px] font-semibold">
+        <h3 id={labelId} dir="auto" className="text-body font-semibold">
           {label}
         </h3>
         {hint ? (
           <p
             dir="auto"
-            className="max-w-[62ch] text-[13px] leading-[1.5] font-light text-ink-quiet text-pretty"
+            className="max-w-[62ch] text-meta leading-[1.5] font-light text-ink-quiet text-pretty"
           >
             {hint}
           </p>
@@ -172,7 +172,7 @@ export function TermRow({
 /** A bare text action. The padding widens what a finger can hit to about 44px
  * and the negative margin gives the space back, so the row keeps its layout. */
 export const quietButtonClass =
-  "-mx-1 -my-3 px-1 py-3 text-[14px] font-medium text-ink-mute transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest";
+  "-mx-1 -my-3 px-1 py-3 text-body font-medium text-ink-mute transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest";
 
 /** What the refusal was, as a sentence. Never a code: a refusal carries the
  * reason it was refused (specs.md item 25). */
@@ -189,7 +189,7 @@ export function Refusal({ reason }: { reason: ProfileActionRefusal }) {
 
 export function Empty({ children }: { children: ReactNode }) {
   return (
-    <p dir="auto" className="text-[14px] font-light text-ink-quiet">
+    <p dir="auto" className="text-body font-light text-ink-quiet">
       {children}
     </p>
   );
@@ -259,7 +259,7 @@ export function RestDayControl({
           </Chip>
         ))}
       </div>
-      <p dir="auto" className="text-[13px] font-light text-ink-quiet">
+      <p dir="auto" className="text-meta font-light text-ink-quiet">
         {words.eveNote(restDay)}
       </p>
       {asking ? (
@@ -317,16 +317,16 @@ function StrandedPanel({
       data-terms="strandedFreeRestDays"
       className="mt-3 rounded-card-sm border border-line bg-ground p-4"
     >
-      <p dir="auto" className="text-[14px] font-medium text-ink">
+      <p dir="auto" className="text-body font-medium text-ink">
         {words.title}
       </p>
-      <p dir="auto" className="mt-1 text-[13px] font-light text-ink-quiet">
+      <p dir="auto" className="mt-1 text-meta font-light text-ink-quiet">
         {words.intro(from, to)}
       </p>
       <ul className="mt-3 space-y-3">
         {stranded.map((mark) => (
           <li key={mark.id} data-stranded={mark.date}>
-            <p className="text-[14px] font-medium text-ink">
+            <p className="text-body font-medium text-ink">
               <Bidi>{fullDayLabel(mark.date)}</Bidi>
             </p>
             <div className="mt-2 flex flex-col gap-1">
@@ -421,7 +421,7 @@ function StrandedChoiceRow({
     <label
       data-choice={answer}
       data-offered={offered ? "yes" : "no"}
-      className={`flex flex-wrap items-baseline gap-2 text-[13px] ${
+      className={`flex flex-wrap items-baseline gap-2 text-meta ${
         offered ? "text-ink" : "text-ink-quiet"
       }`}
     >
@@ -643,7 +643,7 @@ export function IncomeTaxControl({
             type="submit"
             {...busyAttrs(
               busyAt("percentage:save"),
-              "flex-none rounded-full border border-line bg-surface px-3.5 py-2 text-[14px] font-medium text-ink transition-colors hover:border-line-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest",
+              "flex-none rounded-full border border-line bg-surface px-3.5 py-2 text-body font-medium text-ink transition-colors hover:border-line-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest",
             )}
           >
             <span dir="auto">{words.save}</span>
@@ -651,10 +651,10 @@ export function IncomeTaxControl({
         </form>
       ) : null}
 
-      <p dir="auto" className="text-[13px] font-light text-ink-quiet">
+      <p dir="auto" className="text-meta font-light text-ink-quiet">
         {notes[mode]}
       </p>
-      <p dir="auto" className="text-[13px] font-medium text-ink">
+      <p dir="auto" className="text-meta font-medium text-ink">
         {words.reminder}
       </p>
       {refusal ? <Refusal reason={refusal} /> : fault ? <FaultLine /> : null}
@@ -715,7 +715,7 @@ export function RecuperationControl({
       {days > 0 ? (
         <p
           data-recuperation
-          className="flex items-baseline gap-1.5 text-[13px] font-light text-ink-quiet"
+          className="flex items-baseline gap-1.5 text-meta font-light text-ink-quiet"
         >
           <span dir="auto">{words.thisYear}</span>
           <Bidi noTranslate className="font-semibold">
@@ -727,7 +727,7 @@ export function RecuperationControl({
         <p
           data-recuperation
           dir="auto"
-          className="text-[13px] font-light text-ink-quiet"
+          className="text-meta font-light text-ink-quiet"
         >
           {words.notYet}
         </p>
@@ -785,7 +785,7 @@ export function SalaryControl({
   return (
     <TermRow label={words.label} hint={words.hint}>
       <div data-terms="salary" className="flex flex-col gap-2.5">
-        <span className="flex flex-wrap items-baseline gap-1.5 text-[15px]">
+        <span className="flex flex-wrap items-baseline gap-1.5 text-body">
           <span dir="auto" className="font-light text-ink-mute">
             {words.now}
           </span>
@@ -803,7 +803,7 @@ export function SalaryControl({
           >
             <p
               dir="auto"
-              className="text-[13px] leading-[1.5] font-light text-clay-deep text-pretty"
+              className="text-meta leading-[1.5] font-light text-clay-deep text-pretty"
             >
               <span>{words.below.before}</span>
               <Bidi noTranslate>{formatRate(minimumWageAgorot)}</Bidi>
@@ -824,7 +824,7 @@ export function SalaryControl({
         ) : null}
 
         {changes.length === 0 ? null : (
-          <ul className="flex flex-col gap-1 text-[13px] font-light text-ink-quiet">
+          <ul className="flex flex-col gap-1 text-meta font-light text-ink-quiet">
             {changes.map((change) => (
               <li
                 key={`${change.from.year}-${change.from.month}`}
@@ -974,11 +974,11 @@ export function InsurerControl({
           <p
             dir="auto"
             data-role="insurer-deduction"
-            className="max-w-prose text-[14px] font-light text-ink-mute text-pretty"
+            className="max-w-prose text-body font-light text-ink-mute text-pretty"
           >
             {words.deduction}
           </p>
-          <RuleLink rule="medicalInsurance" className="self-start text-[14px]" />
+          <RuleLink rule="medicalInsurance" className="self-start text-body" />
           {refusal ? <Refusal reason={refusal} /> : fault ? <FaultLine /> : null}
           <button
             type="button"
@@ -1118,7 +1118,7 @@ export function IdentifyingNumberControl({
             data-field={`${name}Number`}
             className={`${inputClass} max-w-48 text-start`}
           />
-          <span className="text-[13px] font-light text-ink-quiet">
+          <span className="text-meta font-light text-ink-quiet">
             {number === null ? (
               <span dir="auto">{words.none}</span>
             ) : (
@@ -1167,7 +1167,7 @@ export function EmployedSinceControl({
       {(labelId) => (
         <div data-terms="employedSince" className="flex flex-wrap items-center gap-2.5">
           <DateInput value={typed} onChange={setTyped} labelledBy={labelId} />
-          <Bidi className="text-[13px] font-light text-ink-quiet">
+          <Bidi className="text-meta font-light text-ink-quiet">
             {fullDayLabel(employedSince)}
           </Bidi>
           <button
@@ -1240,7 +1240,7 @@ export function RestEveSupplementControl({
             translate="no"
             className={`${inputClass} max-w-40 text-start`}
           />
-          <Bidi noTranslate className="text-[13px] font-light text-ink-quiet">
+          <Bidi noTranslate className="text-meta font-light text-ink-quiet">
             {formatRate(agorot)}
           </Bidi>
           <button
@@ -1311,7 +1311,7 @@ function DateField({
     <Field label={label} hint={hint}>
       <span className="flex flex-wrap items-center gap-2.5">
         <DateInput value={value} onChange={onChange} />
-        <span className="text-[13px] font-light text-ink-quiet">
+        <span className="text-meta font-light text-ink-quiet">
           {stored === null ? (
             <span dir="auto">{words.none}</span>
           ) : (

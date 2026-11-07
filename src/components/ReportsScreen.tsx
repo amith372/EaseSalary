@@ -229,11 +229,11 @@ export function ReportsScreen({ household }: ReportsScreenProps) {
               `PaymentsScreen` for why that matters under `dir="auto"`. */}
           <div className="flex items-center gap-2.5">
             <TwoToneIcon name="doc" className="size-7" />
-            <h1 className="text-[28px] font-semibold tracking-tight sm:text-[34px]">
+            <h1 className="text-title font-semibold tracking-tight sm:text-display">
               <Bidi>{words.title}</Bidi>
             </h1>
           </div>
-          <p className="max-w-[60ch] text-[17px] font-light text-pretty text-ink-soft sm:text-[18px]">
+          <p className="max-w-[60ch] text-lead font-light text-pretty text-ink-soft sm:text-section">
             <Bidi>{words.lead}</Bidi>
           </p>
         </section>
@@ -248,7 +248,7 @@ export function ReportsScreen({ household }: ReportsScreenProps) {
             {/* Every dynamic string gets its own wrapping element, or Chrome's
                 translation swaps a bare text node in place and React throws
                 `NotFoundError` on `removeChild` (`CLAUDE.md`). */}
-            <h2 className="text-[26px] leading-tight font-bold tracking-tight text-balance sm:text-[30px]">
+            <h2 className="text-title leading-tight font-bold tracking-tight text-balance sm:text-display">
               {mine.latest === null ? (
                 <Bidi>{words.thisMonth.none}</Bidi>
               ) : (
@@ -268,7 +268,7 @@ export function ReportsScreen({ household }: ReportsScreenProps) {
           {mine.latest !== null && latestHasFile ? (
             <a
               href={monthHref(mine.workerId, mine.latest)}
-              className="flex flex-none items-center justify-center gap-3 rounded-tint bg-forest px-8 py-4 text-[19px] font-semibold whitespace-nowrap text-white transition-colors hover:bg-forest-deep hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest max-sm:w-full"
+              className="flex flex-none items-center justify-center gap-3 rounded-tint bg-forest px-8 py-4 text-section font-semibold whitespace-nowrap text-white transition-colors hover:bg-forest-deep hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest max-sm:w-full"
             >
               <SheetBadge className="size-5.5 text-forest" />
               <Bidi>{words.thisMonth.action}</Bidi>
@@ -278,7 +278,7 @@ export function ReportsScreen({ household }: ReportsScreenProps) {
             <Link
               href={confirmHref(mine.latest)}
               data-confirm-month
-              className="flex flex-none items-center justify-center gap-3 rounded-tint bg-forest px-8 py-4 text-[19px] font-semibold whitespace-nowrap text-white transition-colors hover:bg-forest-deep hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest max-sm:w-full"
+              className="flex flex-none items-center justify-center gap-3 rounded-tint bg-forest px-8 py-4 text-section font-semibold whitespace-nowrap text-white transition-colors hover:bg-forest-deep hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest max-sm:w-full"
             >
               <SheetBadge className="size-5.5 text-forest" />
               <Bidi>{he.beforeExport.confirmAndExport}</Bidi>
@@ -287,12 +287,12 @@ export function ReportsScreen({ household }: ReportsScreenProps) {
         </Card>
 
         <section className="flex flex-col gap-4">
-          <h2 className="text-[22px] font-semibold">
+          <h2 className="text-title font-semibold">
             <Bidi>{words.previousMonths.title}</Bidi>
           </h2>
           <Card radius="md" className="overflow-hidden">
             {months.length === 0 ? (
-              <p className="px-6 py-5 text-[16px] font-light text-ink-soft">
+              <p className="px-6 py-5 text-lead font-light text-ink-soft">
                 <Bidi>{words.previousMonths.none}</Bidi>
               </p>
             ) : (
@@ -300,7 +300,7 @@ export function ReportsScreen({ household }: ReportsScreenProps) {
                 <Fragment key={group.year}>
                   <h3
                     data-report-year={group.year}
-                    className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 border-t border-line-soft bg-ground px-5 py-2 text-[14px] font-semibold text-ink-quiet first:border-t-0 sm:px-6"
+                    className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 border-t border-line-soft bg-ground px-5 py-2 text-body font-semibold text-ink-quiet first:border-t-0 sm:px-6"
                   >
                     <Bidi>{String(group.year)}</Bidi>
                     {/* The count is drawn from the same `confirmed` flag that
@@ -313,7 +313,7 @@ export function ReportsScreen({ household }: ReportsScreenProps) {
                     {group.of > 0 ? (
                       <span
                         data-year-count=""
-                        className="text-[14px] font-light text-ink-soft"
+                        className="text-body font-light text-ink-soft"
                       >
                         <Sentence
                           said={words.previousMonths.madeOf(group.made, group.of)}
@@ -328,14 +328,14 @@ export function ReportsScreen({ household }: ReportsScreenProps) {
                       data-report-month={`${entry.month.year}-${entry.month.month}`}
                       className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line-soft px-5 py-4.5 sm:px-6"
                     >
-                      <span className="w-[130px] flex-none text-[18px] font-semibold">
+                      <span className="w-[130px] flex-none text-section font-semibold">
                         <Bidi>{monthLabel(entry.month)}</Bidi>
                       </span>
                       {/* One figure, two or three, by what the month actually did.
                       Each label is its own element beside its own amount, which
                       is the Chrome-translate rule and also what lets a figure
                       drop out without disturbing its neighbours. */}
-                      <span className="flex min-w-0 flex-[1_1_200px] flex-wrap items-baseline gap-x-1.5 text-[16px] font-light text-ink-mute">
+                      <span className="flex min-w-0 flex-[1_1_200px] flex-wrap items-baseline gap-x-1.5 text-lead font-light text-ink-mute">
                         {figuresOf(entry).map((figure, index) => (
                           <span
                             key={figure.key}
@@ -360,7 +360,7 @@ export function ReportsScreen({ household }: ReportsScreenProps) {
                             {entry.confirmed ? (
                               <a
                                 href={monthHref(mine.workerId, entry.month)}
-                                className="flex items-center gap-2 py-1 text-[16px] font-semibold whitespace-nowrap hover:underline hover:underline-offset-4"
+                                className="flex items-center gap-2 py-1 text-lead font-semibold whitespace-nowrap hover:underline hover:underline-offset-4"
                               >
                                 <SheetBadge
                                   tile="fill-sage-soft"
@@ -372,7 +372,7 @@ export function ReportsScreen({ household }: ReportsScreenProps) {
                               <Link
                                 href={confirmHref(entry.month)}
                                 data-confirm-month
-                                className="flex items-center gap-2 py-1 text-[16px] font-semibold whitespace-nowrap hover:underline hover:underline-offset-4"
+                                className="flex items-center gap-2 py-1 text-lead font-semibold whitespace-nowrap hover:underline hover:underline-offset-4"
                               >
                                 <SheetBadge
                                   tile="fill-sage-soft"
@@ -385,14 +385,14 @@ export function ReportsScreen({ household }: ReportsScreenProps) {
                               <span
                                 data-warning="monthNotEnded"
                                 dir="auto"
-                                className="text-[13px] font-light text-clay-deep"
+                                className="text-meta font-light text-clay-deep"
                               >
                                 {he.beforeExport.notEnded.title}
                               </span>
                             ) : null}
                           </span>
                         ) : (
-                          <span className="text-[16px] whitespace-nowrap text-ink-quiet">
+                          <span className="text-lead whitespace-nowrap text-ink-quiet">
                             <Bidi>
                               {words.previousMonths.blocked[entry.blocks[0]]}
                             </Bidi>
@@ -400,7 +400,7 @@ export function ReportsScreen({ household }: ReportsScreenProps) {
                         )}
                         <Link
                           href={`/month/payslip?month=${entry.month.year}-${String(entry.month.month).padStart(2, "0")}`}
-                          className="py-1 text-[16px] whitespace-nowrap text-ink-soft hover:text-forest"
+                          className="py-1 text-lead whitespace-nowrap text-ink-soft hover:text-forest"
                         >
                           <Bidi>{words.previousMonths.payslip}</Bidi>
                         </Link>
@@ -414,7 +414,7 @@ export function ReportsScreen({ household }: ReportsScreenProps) {
         </section>
 
         <section className="flex flex-col gap-4">
-          <h2 className="text-[22px] font-semibold">
+          <h2 className="text-title font-semibold">
             <Bidi>{words.more.title}</Bidi>
           </h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -457,7 +457,7 @@ export function ReportsScreen({ household }: ReportsScreenProps) {
           </div>
         </section>
 
-        <p className="max-w-[66ch] text-[16px] font-light text-pretty text-ink-soft">
+        <p className="max-w-[66ch] text-lead font-light text-pretty text-ink-soft">
           <Bidi>{words.closing}</Bidi>
         </p>
       </div>
@@ -478,13 +478,13 @@ function ReportCard({
 }) {
   const body = (
     <>
-      <span className="text-[19px] font-semibold">
+      <span className="text-section font-semibold">
         <Bidi>{title}</Bidi>
       </span>
-      <span className="text-[16px] font-light text-pretty text-ink-soft">
+      <span className="text-lead font-light text-pretty text-ink-soft">
         <Bidi>{note}</Bidi>
       </span>
-      <span className="pt-1 text-[15px] font-medium text-forest">
+      <span className="pt-1 text-body font-medium text-forest">
         <Bidi>{he.reports.more.action}</Bidi>
       </span>
     </>

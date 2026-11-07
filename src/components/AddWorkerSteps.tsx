@@ -95,7 +95,7 @@ export function Progress({ step }: { step: number }) {
           />
         ))}
       </div>
-      <p className="text-[15px] font-light text-ink-quiet" data-role="add-worker-step">
+      <p className="text-body font-light text-ink-quiet" data-role="add-worker-step">
         <span dir="auto">{words.stepOf.before}</span>
         <Bidi noTranslate>{String(step + 1)}</Bidi>
         <span dir="auto">{words.stepOf.between}</span>
@@ -125,11 +125,11 @@ function Heading({
         ref={headingRef}
         tabIndex={-1}
         dir="auto"
-        className="text-[32px] leading-[1.25] font-semibold tracking-[-0.02em] text-balance outline-none"
+        className="text-display leading-[1.25] font-semibold tracking-[-0.02em] text-balance outline-none"
       >
         {title}
       </h1>
-      <p dir="auto" className="max-w-[50ch] text-[18px] font-light text-pretty text-ink-mute">
+      <p dir="auto" className="max-w-[50ch] text-section font-light text-pretty text-ink-mute">
         {lead}
       </p>
     </section>
@@ -137,7 +137,7 @@ function Heading({
 }
 
 const INPUT =
-  "w-full rounded-tint border border-line-field bg-ground px-4.5 py-3.75 text-[18px] text-ink transition-colors focus:border-forest focus:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest";
+  "w-full rounded-tint border border-line-field bg-ground px-4.5 py-3.75 text-section text-ink transition-colors focus:border-forest focus:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest";
 
 /**
  * One labelled field: the label, an optional marker, the hint under it, the
@@ -159,7 +159,7 @@ const INPUT =
  * announced reliably when its content changes after it exists. */
 function WizardRefusal({ children }: { children: ReactNode }) {
   return (
-    <span dir="auto" role="alert" className="text-[14px] text-clay-deep">
+    <span dir="auto" role="alert" className="text-body text-clay-deep">
       {children}
     </span>
   );
@@ -180,16 +180,16 @@ function Field({
 }) {
   return (
     <label className="flex flex-col gap-2">
-      <span className="flex items-center gap-2 text-[17px] font-semibold">
+      <span className="flex items-center gap-2 text-lead font-semibold">
         <span dir="auto">{label}</span>
         {optional ? (
-          <span dir="auto" className="text-[14px] font-light text-ink-quiet">
+          <span dir="auto" className="text-body font-light text-ink-quiet">
             {he.addWorker.optional}
           </span>
         ) : null}
       </span>
       {hint ? (
-        <span dir="auto" className="text-[15px] font-light text-pretty text-ink-soft">
+        <span dir="auto" className="text-body font-light text-pretty text-ink-soft">
           {hint}
         </span>
       ) : null}
@@ -216,11 +216,11 @@ function ChoiceGroup({
 }) {
   return (
     <fieldset className="flex flex-col gap-2" {...rest}>
-      <legend dir="auto" className="text-[17px] font-semibold">
+      <legend dir="auto" className="text-lead font-semibold">
         {label}
       </legend>
       {hint ? (
-        <p dir="auto" className="text-[15px] font-light text-pretty text-ink-soft">
+        <p dir="auto" className="text-body font-light text-pretty text-ink-soft">
           {hint}
         </p>
       ) : null}
@@ -401,7 +401,7 @@ export function wizardPlan(draft: NewWorkerDraft, today: IsoDate): WizardPlan | 
 
 /** The rule a question asks about (item 26), a size up to match the wizard. */
 function RuleLink({ rule }: { rule: LegalLinkKey }) {
-  return <SharedRuleLink rule={rule} className="text-[14px] text-forest" />;
+  return <SharedRuleLink rule={rule} className="text-body text-forest" />;
 }
 
 export function WhenStep({
@@ -494,7 +494,7 @@ export function WhenStep({
         <p
           dir="auto"
           data-role="recuperation-advice"
-          className="-mt-3 text-[15px] font-light text-pretty text-ink-soft"
+          className="-mt-3 text-body font-light text-pretty text-ink-soft"
         >
           {words.recuperationMonthAdvice}
         </p>
@@ -531,7 +531,7 @@ export function WhenStep({
         {plan && plan.creates.length > 0 ? (
           <p
             data-role="first-month-creates"
-            className="-mt-3 text-[15px] font-light text-pretty text-ink-soft"
+            className="-mt-3 text-body font-light text-pretty text-ink-soft"
           >
             <Sentence said={words.firstMonthCreates(plan.creates.length)} />
           </p>
@@ -602,10 +602,10 @@ function OpeningQuestions({
       data-role="opening-position"
     >
       <div className="flex flex-col gap-1.5">
-        <h2 dir="auto" className="text-[22px] font-semibold">
+        <h2 dir="auto" className="text-title font-semibold">
           {words.title}
         </h2>
-        <p dir="auto" className="text-[16px] font-light text-pretty text-ink-mute">
+        <p dir="auto" className="text-lead font-light text-pretty text-ink-mute">
           {words.lead(gender)}
         </p>
       </div>
@@ -673,10 +673,10 @@ function OpeningQuestions({
       ) : null}
 
       <fieldset className="flex flex-col gap-2" data-choice="openingAdvances">
-        <legend dir="auto" className="text-[17px] font-semibold">
+        <legend dir="auto" className="text-lead font-semibold">
           {words.advances}
         </legend>
-        <p dir="auto" className="text-[15px] font-light text-pretty text-ink-soft">
+        <p dir="auto" className="text-body font-light text-pretty text-ink-soft">
           {words.advancesHint(gender)}
         </p>
         {opening.advances.map((advance, index) => (
@@ -686,7 +686,7 @@ function OpeningQuestions({
             className="mt-1 flex flex-col gap-3 rounded-card-sm border border-line px-4 py-3.5"
           >
             <div className="flex items-center justify-between gap-3">
-              <span dir="auto" className="text-[16px] font-medium">
+              <span dir="auto" className="text-lead font-medium">
                 {words.advanceName(index + 1)}
               </span>
               <button
@@ -694,7 +694,7 @@ function OpeningQuestions({
                 onClick={() =>
                   change({ advances: opening.advances.filter((_, at) => at !== index) })
                 }
-                className="text-[14px] font-medium text-ink-mute transition-colors hover:text-clay-deep"
+                className="text-body font-medium text-ink-mute transition-colors hover:text-clay-deep"
               >
                 <span dir="auto">{advanceWords.remove}</span>
               </button>
@@ -734,7 +734,7 @@ function OpeningQuestions({
           onClick={() =>
             change({ advances: [...opening.advances, { principal: "", repaid: "", note: "" }] })
           }
-          className="mt-1 self-start text-[15px] font-medium text-forest hover:underline hover:underline-offset-4"
+          className="mt-1 self-start text-body font-medium text-forest hover:underline hover:underline-offset-4"
         >
           <span dir="auto">{advanceWords.addAdvance}</span>
         </button>
@@ -842,7 +842,7 @@ export function PayStep({
           ))}
         </ChoiceGroup>
 
-        <p dir="auto" className="-mt-2.5 text-[15px] font-light text-pretty text-ink-soft">
+        <p dir="auto" className="-mt-2.5 text-body font-light text-pretty text-ink-soft">
           {noteFor(draft.incomeTaxMode, draftGender(draft.gender))}
         </p>
 
@@ -866,7 +866,7 @@ export function PayStep({
 
         {/* The law requires the tax, so the choice is made with the rule in
             sight rather than around it (item 17). */}
-        <p dir="auto" className="text-[14px] text-ink-quiet">
+        <p dir="auto" className="text-body text-ink-quiet">
           {profile.incomeTax.reminder}
         </p>
       </section>
@@ -938,7 +938,7 @@ export function DoneStep({
         className="flex flex-col gap-3.5 rounded-card border border-chip-line bg-chip px-7 py-6.5"
         data-role="add-worker-done"
       >
-        <span dir="auto" className="text-[17px] font-semibold">
+        <span dir="auto" className="text-lead font-semibold">
           {words.whatNow}
         </span>
         {words.steps(gender).map((sentence) => (
@@ -949,7 +949,7 @@ export function DoneStep({
             />
             <span
               dir="auto"
-              className="text-[16px] leading-[1.5] font-light text-pretty text-ink-soft"
+              className="text-lead leading-[1.5] font-light text-pretty text-ink-soft"
             >
               {sentence}
             </span>
@@ -961,7 +961,7 @@ export function DoneStep({
         <Link
           href={workerId === null ? "/workers" : `/workers/${workerId}`}
           data-role="add-worker-finish"
-          className="rounded-[15px] bg-forest px-9 py-3.75 text-[19px] font-semibold whitespace-nowrap text-white transition-colors hover:bg-forest-deep hover:text-white"
+          className="rounded-[15px] bg-forest px-9 py-3.75 text-section font-semibold whitespace-nowrap text-white transition-colors hover:bg-forest-deep hover:text-white"
         >
           <span dir="auto">{words.toWorker(gender)}</span>
         </Link>

@@ -173,12 +173,12 @@ export function BeforeExportScreen({
       <header className="flex flex-col gap-1.5">
         <span
           dir="auto"
-          className="text-[14px] font-semibold tracking-[0.06em] text-clay-deep"
+          className="text-body font-semibold tracking-[0.06em] text-clay-deep"
         >
           {he.beforeExport.eyebrow}
         </span>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="min-w-0 text-[26px] leading-[1.2] font-semibold tracking-[-0.02em] text-balance break-words sm:text-[32px]">
+          <h1 className="min-w-0 text-title leading-[1.2] font-semibold tracking-[-0.02em] text-balance break-words sm:text-display">
             <Bidi>{monthLabel(month)}</Bidi>
             <span> </span>
             <span dir="auto">{he.beforeExport.of}</span>
@@ -196,14 +196,14 @@ export function BeforeExportScreen({
             already approved this month, and then why the questions are being
             asked again (item 18). */}
         {shown?.approvedOn === undefined ? null : (
-          <p data-approved-on dir="auto" className="text-[15px] font-medium text-forest">
+          <p data-approved-on dir="auto" className="text-body font-medium text-forest">
             <span dir="auto">{he.beforeExport.alreadyApproved}</span>
             <Bidi>{fullDayLabel(shown.approvedOn)}</Bidi>
           </p>
         )}
         <p
           dir="auto"
-          className="max-w-[62ch] text-[17px] leading-[1.5] font-light text-ink-mute text-pretty sm:text-[18px]"
+          className="max-w-[62ch] text-lead leading-[1.5] font-light text-ink-mute text-pretty sm:text-section"
         >
           {he.beforeExport.lead}
         </p>
@@ -221,16 +221,16 @@ export function BeforeExportScreen({
         />
       ) : future ? (
         <Card className="flex flex-col px-4.5 py-3">
-          <p dir="auto" className="text-[17px] leading-[1.5] font-semibold">
+          <p dir="auto" className="text-lead leading-[1.5] font-semibold">
             {he.month.future}
           </p>
         </Card>
       ) : (
         <Card className="flex flex-col gap-1.5 px-4.5 py-3">
-          <span dir="auto" className="text-[17px] font-semibold">
+          <span dir="auto" className="text-lead font-semibold">
             {he.month.empty.title}
           </span>
-          <p dir="auto" className="text-[15px] leading-[1.5] font-light text-ink-mute">
+          <p dir="auto" className="text-body leading-[1.5] font-light text-ink-mute">
             {he.month.empty.body}
           </p>
         </Card>

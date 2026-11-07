@@ -65,10 +65,7 @@ export function HelpAnswer({
     >
       <span
         dir="auto"
-        className={[
-          "self-start font-semibold tracking-[0.06em] text-help-eyebrow",
-          compact ? "text-[11px]" : "text-[13px]",
-        ].join(" ")}
+        className="self-start text-meta font-semibold tracking-[0.06em] text-help-eyebrow"
       >
         {said.title}
       </span>
@@ -116,7 +113,7 @@ function WorkerAnswer({
       className="flex flex-col gap-2"
     >
       {named ? (
-        <Bidi className={compact ? "text-[14px] font-bold" : "text-[16px] font-bold"}>
+        <Bidi className={compact ? "text-body font-bold" : "text-lead font-bold"}>
           {worker.name}
         </Bidi>
       ) : null}
@@ -179,13 +176,13 @@ function OwedThisMonth({
             className="flex flex-col gap-0.5"
           >
             <span className="flex flex-wrap items-baseline justify-between gap-x-3">
-              <span dir="auto" className={compact ? "text-[14px] font-medium" : "text-[16px] font-medium"}>
+              <span dir="auto" className={compact ? "text-body font-medium" : "text-lead font-medium"}>
                 {line.label}
               </span>
               {line.agorot === null ? null : (
                 <Bidi
                   noTranslate
-                  className={compact ? "text-[14px] font-semibold" : "text-[16px] font-semibold"}
+                  className={compact ? "text-body font-semibold" : "text-lead font-semibold"}
                 >
                   {formatAgorot(line.agorot)}
                 </Bidi>
@@ -195,7 +192,7 @@ function OwedThisMonth({
               {line.explanation}
             </span>
             {line.link === null ? null : (
-              <RuleLink rule={line.link} className={compact ? "text-[13px]" : "text-[14px]"} />
+              <RuleLink rule={line.link} className={compact ? "text-meta" : "text-body"} />
             )}
           </li>
         ))}
@@ -205,12 +202,12 @@ function OwedThisMonth({
           data-row="answer-total"
           className="flex flex-wrap items-baseline justify-between gap-x-3 border-t border-help-answer-line pt-2.5"
         >
-          <span dir="auto" className={compact ? "text-[14px] font-semibold" : "text-[16px] font-semibold"}>
+          <span dir="auto" className={compact ? "text-body font-semibold" : "text-lead font-semibold"}>
             {he.payslip.total}
           </span>
           <Bidi
             noTranslate
-            className={compact ? "text-[15px] font-bold" : "text-[18px] font-bold"}
+            className={compact ? "text-body font-bold" : "text-section font-bold"}
           >
             {formatAgorot(answer.totalAgorot)}
           </Bidi>
@@ -280,12 +277,12 @@ function NationalInsuranceDue({
                         data-row={`answer-accrued-${month.month.year}-${month.month.month}`}
                         className="flex flex-wrap items-baseline justify-between gap-x-3"
                       >
-                        <Bidi className={compact ? "text-[14px]" : "text-[16px]"}>
+                        <Bidi className={compact ? "text-body" : "text-lead"}>
                           {monthLabel(month.month)}
                         </Bidi>
                         <Bidi
                           noTranslate
-                          className={compact ? "text-[14px] font-semibold" : "text-[16px] font-semibold"}
+                          className={compact ? "text-body font-semibold" : "text-lead font-semibold"}
                         >
                           {formatAgorot(month.estimateAgorot)}
                         </Bidi>
@@ -300,13 +297,13 @@ function NationalInsuranceDue({
                   >
                     <span
                       dir="auto"
-                      className={compact ? "text-[14px] font-semibold" : "text-[16px] font-semibold"}
+                      className={compact ? "text-body font-semibold" : "text-lead font-semibold"}
                     >
                       {words.accruedTotal}
                     </span>
                     <Bidi
                       noTranslate
-                      className={compact ? "text-[15px] font-bold" : "text-[18px] font-bold"}
+                      className={compact ? "text-body font-bold" : "text-section font-bold"}
                     >
                       {formatAgorot(quarter.totalAgorot)}
                     </Bidi>
@@ -410,14 +407,14 @@ function ThirdPartyDue({
                 <span className="flex flex-wrap items-baseline justify-between gap-x-3">
                   <span
                     dir="auto"
-                    className={compact ? "text-[14px] font-medium" : "text-[16px] font-medium"}
+                    className={compact ? "text-body font-medium" : "text-lead font-medium"}
                   >
                     {he.sheet.thirdParty[owed.kind]}
                   </span>
                   {amountOf(owed.reason) === null ? null : (
                     <Bidi
                       noTranslate
-                      className={compact ? "text-[14px] font-semibold" : "text-[16px] font-semibold"}
+                      className={compact ? "text-body font-semibold" : "text-lead font-semibold"}
                     >
                       {formatAgorot(amountOf(owed.reason) ?? 0)}
                     </Bidi>
@@ -436,7 +433,7 @@ function ThirdPartyDue({
                 </span>
                 <RuleLink
                   rule={owed.link}
-                  className={compact ? "text-[13px]" : "text-[14px]"}
+                  className={compact ? "text-meta" : "text-body"}
                 />
               </li>
             ))}
@@ -576,7 +573,7 @@ function Onward({
         </span>
         <RuleLink
           rule={ANSWER_RULES[rule]}
-          className={compact ? "text-[14px]" : "text-[16px]"}
+          className={compact ? "text-body" : "text-lead"}
         />
       </span>
       <Link
@@ -584,7 +581,7 @@ function Onward({
         data-role="help-go"
         className={[
           "flex flex-none items-center gap-2.5 rounded-tint bg-forest font-semibold whitespace-nowrap text-white transition-colors hover:bg-forest-deep hover:text-white",
-          compact ? "px-4 py-2.5 text-[15px]" : "px-6 py-3.5 text-[17px]",
+          compact ? "px-4 py-2.5 text-body" : "px-6 py-3.5 text-lead",
         ].join(" ")}
       >
         <span dir="auto">{words.goTo(screenName(screen))}</span>
@@ -601,7 +598,7 @@ function Quiet({ role, text }: { role: string; text: string }) {
     <p
       dir="auto"
       data-role={role}
-      className="rounded-card-sm border border-line bg-day px-4 py-3 text-[14px] font-light text-ink-mute"
+      className="rounded-card-sm border border-line bg-day px-4 py-3 text-body font-light text-ink-mute"
     >
       {text}
     </p>
@@ -609,11 +606,11 @@ function Quiet({ role, text }: { role: string; text: string }) {
 }
 
 function bodyClass(compact: boolean): string {
-  return compact ? "text-[14px] text-ink-warm" : "text-[16px] text-ink-warm";
+  return compact ? "text-body text-ink-warm" : "text-lead text-ink-warm";
 }
 
 function quietClass(compact: boolean): string {
   return compact
-    ? "text-[13px] font-light text-ink-mute"
-    : "text-[15px] font-light text-ink-mute";
+    ? "text-meta font-light text-ink-mute"
+    : "text-body font-light text-ink-mute";
 }

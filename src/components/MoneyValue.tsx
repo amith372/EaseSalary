@@ -11,12 +11,12 @@ import { formatAgorot } from "@/lib/money";
 type MoneySize = "md" | "lg" | "fact" | "sheet" | "sheetTotal" | "xl";
 
 const sizeClass: Record<MoneySize, string> = {
-  md: "text-[16px] font-semibold",
-  lg: "text-[18px] font-bold",
-  fact: "text-[18px] font-semibold sm:text-[20px]",
-  sheet: "text-[19px] font-semibold",
-  sheetTotal: "text-[26px] font-bold tracking-tight",
-  xl: "text-[42px] leading-tight font-bold tracking-tighter",
+  md: "text-lead font-semibold",
+  lg: "text-section font-bold",
+  fact: "text-section font-semibold",
+  sheet: "text-section font-semibold",
+  sheetTotal: "text-title font-bold tracking-tight",
+  xl: "text-figure leading-tight font-bold tracking-tighter",
 };
 
 interface MoneyValueProps {
@@ -67,7 +67,7 @@ export function MoneyValue({ agorot, size = "md", chip, manual, className }: Mon
         {text}
       </Bidi>
       {manual ? (
-        <span className="rounded-full bg-hover px-2 py-0.5 text-[12px] font-medium text-ink-mute">
+        <span className="rounded-full bg-hover px-2 py-0.5 text-meta font-medium text-ink-mute">
           {he.money.manual}
         </span>
       ) : null}

@@ -149,7 +149,7 @@ export function PayslipScreen({ household }: PayslipScreenProps) {
   if (shown === undefined) {
     return (
       <div className="flex flex-1 justify-center pt-3 pb-7">
-        <p className="text-[17px] font-light text-ink-soft">
+        <p className="text-lead font-light text-ink-soft">
           <Bidi>{he.payslip.none}</Bidi>
         </p>
       </div>
@@ -199,19 +199,19 @@ export function PayslipScreen({ household }: PayslipScreenProps) {
         <section className="flex flex-wrap items-end justify-between gap-6.5">
           <div className="flex flex-col gap-1">
             <span
-              className="text-[14px] font-semibold tracking-[0.06em] text-clay-deep"
+              className="text-body font-semibold tracking-[0.06em] text-clay-deep"
             >
               <Bidi>{he.payslip.eyebrow}</Bidi>
             </span>
-            <h1 className="text-[32px] font-semibold tracking-tight">
+            <h1 className="text-display font-semibold tracking-tight">
               <Bidi>{monthLabel(shown.month)}</Bidi>
             </h1>
-            <p className="text-[18px] font-light text-ink-soft">
+            <p className="text-section font-light text-ink-soft">
               <span dir="auto">{he.payslip.forWorker}</span>{" "}
               <Bidi>{mine.workerName}</Bidi>
             </p>
             {shown.confirmedOn === null ? null : (
-              <p data-confirmed-on className="text-[15px] font-light text-ink-quiet">
+              <p data-confirmed-on className="text-body font-light text-ink-quiet">
                 <span dir="auto">{he.payslip.confirmedOn}</span>
                 <Bidi>{fullDayLabel(shown.confirmedOn)}</Bidi>
                 {shown.confirmedWageAgorot === null ? null : (
@@ -231,7 +231,7 @@ export function PayslipScreen({ household }: PayslipScreenProps) {
             {shown.canExport && shown.stillRunning ? (
               <p
                 data-warning="monthNotEnded"
-                className="max-w-[52ch] text-[15px] leading-[1.5] font-light text-clay-deep text-pretty"
+                className="max-w-[52ch] text-body leading-[1.5] font-light text-clay-deep text-pretty"
               >
                 <span dir="auto" className="font-semibold">
                   {he.beforeExport.notEnded.title}
@@ -251,7 +251,7 @@ export function PayslipScreen({ household }: PayslipScreenProps) {
             <Link
               href={`/month/export?${monthQuery}`}
               data-payslip-confirm
-              className="flex items-center gap-2.5 rounded-tint bg-forest px-6 py-3.5 text-[17px] font-semibold whitespace-nowrap text-white hover:bg-forest-deep hover:text-white"
+              className="flex items-center gap-2.5 rounded-tint bg-forest px-6 py-3.5 text-lead font-semibold whitespace-nowrap text-white hover:bg-forest-deep hover:text-white"
             >
               <SheetBadge className="size-5 flex-none text-forest" />
               <Bidi>{he.beforeExport.confirmAndExport}</Bidi>
@@ -261,7 +261,7 @@ export function PayslipScreen({ household }: PayslipScreenProps) {
             <a
               href={`/month/export/file?${monthQuery}`}
               data-payslip-export
-              className="flex items-center gap-2.5 rounded-tint bg-forest px-6 py-3.5 text-[17px] font-semibold whitespace-nowrap text-white hover:bg-forest-deep hover:text-white"
+              className="flex items-center gap-2.5 rounded-tint bg-forest px-6 py-3.5 text-lead font-semibold whitespace-nowrap text-white hover:bg-forest-deep hover:text-white"
             >
               <SheetBadge className="size-5 flex-none text-forest" />
               <Bidi>{he.home.paid.exportToExcel}</Bidi>
@@ -276,7 +276,7 @@ export function PayslipScreen({ household }: PayslipScreenProps) {
           data-role="payslip-tint"
         >
           <div data-role="payslip-headline" className="flex flex-col gap-1">
-            <span className="text-[17px] font-light text-ink-warm">
+            <span className="text-lead font-light text-ink-warm">
               <Bidi>{bottomFigure(transfers).label}</Bidi>
             </span>
             <span data-payslip-total>
@@ -293,7 +293,7 @@ export function PayslipScreen({ household }: PayslipScreenProps) {
           <div className="flex flex-col gap-1.5 pb-1.5">
             {withholds || transfers ? (
               <span className="flex items-baseline gap-2.5">
-                <span className="text-[16px] font-light text-ink-mute">
+                <span className="text-lead font-light text-ink-mute">
                   <Bidi>{he.month.preview.gross}</Bidi>
                 </span>
                 <MoneyValue agorot={result.gross} />
@@ -301,7 +301,7 @@ export function PayslipScreen({ household }: PayslipScreenProps) {
             ) : null}
             {withholds && transfers ? (
               <span className="flex items-baseline gap-2.5">
-                <span className="text-[16px] font-light text-ink-mute">
+                <span className="text-lead font-light text-ink-mute">
                   <Bidi>{he.month.preview.afterWithholding}</Bidi>
                 </span>
                 <MoneyValue agorot={result.afterWithholding} />
@@ -311,7 +311,7 @@ export function PayslipScreen({ household }: PayslipScreenProps) {
         </Card>
 
         <section className="flex flex-col gap-3.5">
-          <h2 className="text-[22px] font-semibold">
+          <h2 className="text-title font-semibold">
             <Bidi>{he.payslip.composition}</Bidi>
           </h2>
           <Card radius="md" className="flex flex-col gap-0 px-6.5 pt-1.5 pb-5.5">
@@ -411,12 +411,12 @@ export function PayslipScreen({ household }: PayslipScreenProps) {
             third party and never reaches the worker's own total (item 16). */}
         {thirdPartyLines.length > 0 ? (
           <section className="flex flex-col gap-3.5">
-            <h2 className="text-[22px] font-semibold">
+            <h2 className="text-title font-semibold">
               <Bidi>{he.payslip.thirdParty}</Bidi>
             </h2>
             <Card radius="md" className="flex flex-col px-6.5 pt-3.5 pb-5">
               <p
-                className="text-[15px] font-light text-pretty text-ink-mute"
+                className="text-body font-light text-pretty text-ink-mute"
               >
                 <Bidi>{he.payslip.thirdPartyNote}</Bidi>
               </p>
@@ -453,7 +453,7 @@ export function PayslipScreen({ household }: PayslipScreenProps) {
         ) : null}
 
         <section className="flex flex-col gap-3.5">
-          <h2 className="text-[22px] font-semibold">
+          <h2 className="text-title font-semibold">
             <Bidi>{he.payslip.days.title}</Bidi>
           </h2>
           <div className="grid overflow-hidden sm:grid-cols-2 rounded-card border border-line bg-surface">
@@ -497,7 +497,7 @@ export function PayslipScreen({ household }: PayslipScreenProps) {
         </section>
 
         <section className="flex flex-col gap-3.5">
-          <h2 className="text-[22px] font-semibold">
+          <h2 className="text-title font-semibold">
             <Bidi>{he.payslip.after.title}</Bidi>
           </h2>
           <div className="flex flex-col">
@@ -552,7 +552,7 @@ export function PayslipScreen({ household }: PayslipScreenProps) {
                 data-after="advance"
                 className="flex items-center justify-between gap-4 border-t border-line py-3.5"
               >
-                <span className="text-[17px] font-light text-ink-warm">
+                <span className="text-lead font-light text-ink-warm">
                   <Bidi>{he.workers.facts.advance}</Bidi>
                 </span>
                 <MoneyValue agorot={shown.advanceOwedAgorot} size="sheet" />
@@ -563,10 +563,10 @@ export function PayslipScreen({ household }: PayslipScreenProps) {
 
         {shown.note !== null ? (
           <section data-role="month-note" className="flex flex-col gap-2">
-            <h2 dir="auto" className="text-[22px] font-semibold">
+            <h2 dir="auto" className="text-title font-semibold">
               {he.payslip.note}
             </h2>
-            <p dir="auto" className="text-[17px] font-light whitespace-pre-line text-ink-warm">
+            <p dir="auto" className="text-lead font-light whitespace-pre-line text-ink-warm">
               {shown.note}
             </p>
           </section>
@@ -577,19 +577,19 @@ export function PayslipScreen({ household }: PayslipScreenProps) {
               screen's — this sheet is one link further in. */}
           <Link
             href="/"
-            className="text-[17px] font-medium underline-offset-4 hover:underline"
+            className="text-lead font-medium underline-offset-4 hover:underline"
           >
             <Bidi>{he.payslip.correct}</Bidi>
           </Link>
           <Link
             href={`/?month=${shown.month.year}-${String(shown.month.month).padStart(2, "0")}#month-note`}
-            className="text-[17px] text-ink-soft hover:text-forest"
+            className="text-lead text-ink-soft hover:text-forest"
           >
             <Bidi>{shown.note === null ? he.payslip.addNote : he.payslip.editNote}</Bidi>
           </Link>
           <Link
             href="/reports"
-            className="text-[17px] text-ink-soft hover:text-forest"
+            className="text-lead text-ink-soft hover:text-forest"
           >
             <Bidi>{he.payslip.allReports}</Bidi>
           </Link>
@@ -619,10 +619,10 @@ function DayStat({
       className="-mt-px -ms-px flex items-center gap-3 border-t border-s border-line px-5.5 py-4"
     >
       <span className={`size-2.75 flex-none rounded-full ${dot}`} />
-      <span className="flex-1 text-[17px] font-light text-ink-warm">
+      <span className="flex-1 text-lead font-light text-ink-warm">
         <Bidi>{label}</Bidi>
       </span>
-      <span className="text-[18px] font-semibold whitespace-nowrap">
+      <span className="text-section font-semibold whitespace-nowrap">
         <Bidi noTranslate>{value}</Bidi>
       </span>
     </div>

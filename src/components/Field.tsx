@@ -9,7 +9,7 @@ import {
 import { he } from "@/lib/i18n/he";
 
 export const inputClass =
-  "w-full rounded-card-sm border border-line-field bg-surface px-3 py-2 text-[15px] text-ink transition-colors placeholder:text-ink-quiet hover:border-ink-quiet focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-forest";
+  "w-full rounded-card-sm border border-line-field bg-surface px-3 py-2 text-body text-ink transition-colors placeholder:text-ink-quiet hover:border-ink-quiet focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-forest";
 
 /** The filled button a form is sent with.
  *
@@ -19,12 +19,12 @@ export const inputClass =
  * than as three dead controls — the same three things `outlineButtonClass`
  * below already says. */
 export const buttonClass =
-  "rounded-card-sm bg-forest px-3.5 py-2 text-[14px] font-semibold text-surface transition-colors hover:bg-forest-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest disabled:cursor-not-allowed disabled:bg-chip disabled:text-ink-quiet disabled:hover:bg-chip";
+  "rounded-card-sm bg-forest px-3.5 py-2 text-body font-semibold text-surface transition-colors hover:bg-forest-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest disabled:cursor-not-allowed disabled:bg-chip disabled:text-ink-quiet disabled:hover:bg-chip";
 
 /** The outlined button, in a form and outside one alike. Disabled, it goes
  * quiet and stops answering the hover. */
 export const outlineButtonClass =
-  "rounded-full border border-line-strong bg-surface px-3.5 py-2 text-[14px] font-medium text-ink transition-colors hover:border-line-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest disabled:cursor-not-allowed disabled:border-line disabled:text-ink-quiet disabled:hover:border-line";
+  "rounded-full border border-line-strong bg-surface px-3.5 py-2 text-body font-medium text-ink transition-colors hover:border-line-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest disabled:cursor-not-allowed disabled:border-line disabled:text-ink-quiet disabled:hover:border-line";
 
 /**
  * What a bare text action adds so a finger can hit it.
@@ -84,7 +84,7 @@ export function RefusalLine({
       role="alert"
       dir="auto"
       {...(role ? { "data-role": role } : {})}
-      className="text-[13px] leading-[1.5] font-light text-clay-deep text-pretty"
+      className="text-meta leading-[1.5] font-light text-clay-deep text-pretty"
     >
       {children}
     </p>
@@ -139,7 +139,7 @@ export function Field({
       className={`flex min-w-0 flex-col gap-1${hintFloats ? " relative" : ""}${className ? ` ${className}` : ""}`}
     >
       <label className="flex min-w-0 flex-col gap-1">
-        <span dir="auto" className="text-[13px] font-medium text-ink-warm">
+        <span dir="auto" className="text-meta font-medium text-ink-warm">
           {label}
         </span>
         {hint
@@ -150,7 +150,7 @@ export function Field({
         <span
           id={hintId}
           dir="auto"
-          className={`text-[12px] font-light text-ink-quiet${hintFloats ? " absolute inset-x-0 top-full pt-1" : ""}`}
+          className={`text-meta font-light text-ink-quiet${hintFloats ? " absolute inset-x-0 top-full pt-1" : ""}`}
         >
           {hint}
         </span>

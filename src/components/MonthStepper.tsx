@@ -59,7 +59,7 @@ export function MonthStepper({
     <button
       type="button"
       onClick={() => onMonthChange(monthOf(today))}
-      className="rounded-tab border border-ink-quiet bg-surface px-3.5 py-1.5 text-[15px] font-medium text-ink-warm shadow-stepper transition-colors hover:bg-hover hover:text-ink"
+      className="rounded-tab border border-ink-quiet bg-surface px-3.5 py-1.5 text-body font-medium text-ink-warm shadow-stepper transition-colors hover:bg-hover hover:text-ink"
     >
       <span dir="auto">{he.calendar.thisMonth}</span>
     </button>

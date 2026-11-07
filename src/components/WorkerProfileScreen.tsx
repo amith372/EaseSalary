@@ -89,11 +89,11 @@ export function WorkerProfileScreen({
         <WorkerAvatar size="lg" />
         <div className="flex min-w-[min(15rem,100%)] flex-[1_1_15rem] flex-col gap-1.25">
           <h1
-            className="text-[26px] leading-[1.15] font-bold tracking-[-0.02em] break-words sm:text-[32px]"
+            className="text-title leading-[1.15] font-bold tracking-[-0.02em] break-words sm:text-display"
           >
             <Bidi>{profile.name}</Bidi>
           </h1>
-          <p className="text-[15px] font-light text-ink-mute sm:text-[17px]">
+          <p className="text-body font-light text-ink-mute sm:text-lead">
             <span dir="auto">{words.employedSince} </span>
             <Bidi>{fullDayLabel(profile.employedSince)}</Bidi>
             <span aria-hidden="true"> · </span>
@@ -105,7 +105,7 @@ export function WorkerProfileScreen({
         </div>
         <WorkerSettingsLink
           workerId={profile.id}
-          className="rounded-[13px] border border-line bg-surface px-5 py-3 text-[16px] font-medium whitespace-nowrap text-forest transition-colors hover:border-line-hover hover:text-forest-deep"
+          className="rounded-[13px] border border-line bg-surface px-5 py-3 text-lead font-medium whitespace-nowrap text-forest transition-colors hover:border-line-hover hover:text-forest-deep"
         >
           <span dir="auto">{words.toSettings}</span>
         </WorkerSettingsLink>
@@ -120,20 +120,20 @@ export function WorkerProfileScreen({
           <div className="flex min-w-[min(16rem,100%)] flex-[1_1_16rem] flex-col items-start gap-1.5">
             <span
               dir="auto"
-              className="rounded-full bg-band-sun px-3 py-1.5 text-[13px] font-semibold text-clay-ink"
+              className="rounded-full bg-band-sun px-3 py-1.5 text-meta font-semibold text-clay-ink"
             >
               {page.needsYou}
             </span>
-            <span className="pt-0.5 text-[20px] font-bold tracking-[-0.02em] sm:text-[24px]">
+            <span className="pt-0.5 text-section font-bold tracking-[-0.02em] sm:text-title">
               <Sentence said={needsYou.title} />
             </span>
-            <span className="text-[15px] font-light text-ink-mute text-pretty">
+            <span className="text-body font-light text-ink-mute text-pretty">
               <Sentence said={needsYou.note} />
             </span>
           </div>
           <Link
             href={needsYou.action.href}
-            className="rounded-card-sm bg-forest px-6 py-3.5 text-[17px] font-semibold whitespace-nowrap text-white transition-colors hover:bg-forest-deep hover:text-white sm:text-[18px]"
+            className="rounded-card-sm bg-forest px-6 py-3.5 text-lead font-semibold whitespace-nowrap text-white transition-colors hover:bg-forest-deep hover:text-white sm:text-section"
           >
             <span dir="auto">{needsYou.action.label}</span>
           </Link>
@@ -159,13 +159,13 @@ export function WorkerProfileScreen({
           <h2
             id="advances-title"
             dir="auto"
-            className="text-[20px] font-semibold sm:text-[22px]"
+            className="text-section font-semibold sm:text-title"
           >
             {page.advances.title}
           </h2>
           <Link
             href="/payments"
-            className="text-[15px] font-medium text-forest transition-colors hover:text-forest-deep sm:text-[16px]"
+            className="text-body font-medium text-forest transition-colors hover:text-forest-deep sm:text-lead"
           >
             <span dir="auto">{page.advances.record}</span>
           </Link>
@@ -193,7 +193,7 @@ export function WorkerProfileScreen({
           <div className="flex flex-col gap-2">
             <h3
               dir="auto"
-              className="mt-1 text-[15px] font-semibold text-ink-mute sm:text-[16px]"
+              className="mt-1 text-body font-semibold text-ink-mute sm:text-lead"
             >
               {page.advances.settledTitle}
             </h3>
@@ -215,7 +215,7 @@ export function WorkerProfileScreen({
           <h2
             id="amendments-title"
             dir="auto"
-            className="text-[20px] font-semibold sm:text-[22px]"
+            className="text-section font-semibold sm:text-title"
           >
             {page.amendments.title}
           </h2>
@@ -227,17 +227,17 @@ export function WorkerProfileScreen({
                   radius="sm"
                   className="flex min-w-0 flex-col gap-1 px-4.5 py-4 sm:px-6.5"
                 >
-                  <span className="text-[17px] font-semibold">
+                  <span className="text-lead font-semibold">
                     <span dir="auto">{page.amendments.from}</span>
                     <Bidi>{fullDayLabel(amendment.from)}</Bidi>
                     <span dir="auto"> {page.amendments.to}</span>
                     <Bidi>{fullDayLabel(amendment.to)}</Bidi>
                   </span>
-                  <span className="text-[15px] font-light text-ink-soft">
+                  <span className="text-body font-light text-ink-soft">
                     <span dir="auto">{page.amendments.agreed}</span>
                     <Bidi>{fullDayLabel(amendment.agreedOn)}</Bidi>
                   </span>
-                  <p dir="auto" className="text-[15px] font-light text-ink-warm">
+                  <p dir="auto" className="text-body font-light text-ink-warm">
                     {amendment.note}
                   </p>
                 </Card>
@@ -253,13 +253,13 @@ export function WorkerProfileScreen({
       <section className="flex flex-wrap items-center gap-x-5.5 gap-y-2.5 border-t border-line pt-5">
         <Link
           href="/payments"
-          className="text-[16px] text-ink-soft transition-colors hover:text-forest sm:text-[17px]"
+          className="text-lead text-ink-soft transition-colors hover:text-forest"
         >
           <span dir="auto">{page.links.payments}</span>
         </Link>
         <Link
           href="/settings#account"
-          className="text-[16px] text-ink-soft transition-colors hover:text-forest sm:text-[17px]"
+          className="text-lead text-ink-soft transition-colors hover:text-forest"
         >
           <span dir="auto">{page.links.share}</span>
         </Link>
@@ -288,10 +288,10 @@ function AdvanceCard({ standing }: { standing: AdvanceStanding }) {
       className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-3 px-4.5 py-4 sm:px-6.5 sm:py-5"
     >
       <div className="flex min-w-0 flex-[1_1_10rem] flex-col gap-1">
-        <span className="text-[17px] font-semibold sm:text-[18px]">
+        <span className="text-lead font-semibold sm:text-section">
           <Bidi>{shared.name(standing.number)}</Bidi>
         </span>
-        <span className="text-[15px] font-light text-ink-soft">
+        <span className="text-body font-light text-ink-soft">
           {standing.givenOn !== undefined ? (
             <>
               <span dir="auto">{shared.givenOnShown}</span>
@@ -308,7 +308,7 @@ function AdvanceCard({ standing }: { standing: AdvanceStanding }) {
         </span>
       </div>
       <div className="flex min-w-[min(12rem,100%)] flex-[1_1_14rem] flex-col gap-2">
-        <div className="flex flex-wrap justify-between gap-x-3 text-[14px] text-ink-mute sm:text-[15px]">
+        <div className="flex flex-wrap justify-between gap-x-3 text-body text-ink-mute">
           <span>
             <span dir="auto">{page.advances.repaid} </span>
             <Bidi noTranslate>{formatAgorot(standing.repaidAgorot)}</Bidi>
@@ -324,7 +324,7 @@ function AdvanceCard({ standing }: { standing: AdvanceStanding }) {
           screen says it: the figure and "repaid in full" answer two different
           questions, and a negative standing must not read as the second. */}
       {standing.outstandingAgorot === 0 ? (
-        <span dir="auto" className="text-[15px] font-light text-ink-quiet">
+        <span dir="auto" className="text-body font-light text-ink-quiet">
           {shared.settled}
         </span>
       ) : (
@@ -338,7 +338,7 @@ function AdvanceCard({ standing }: { standing: AdvanceStanding }) {
           included — and the months a split wrote ahead of today are here
           before those months are valued at all (item 21). */}
       {standing.instalments.length === 0 ? null : (
-        <ul className="flex w-full flex-wrap items-baseline gap-x-2 gap-y-1 border-t border-line pt-3 text-[14px] font-light text-ink-mute sm:text-[15px]">
+        <ul className="flex w-full flex-wrap items-baseline gap-x-2 gap-y-1 border-t border-line pt-3 text-body font-light text-ink-mute">
           {standing.instalments.map((instalment, at) => (
             <li
               key={instalment.month === null ? "opening" : yearMonthText(instalment.month)}
@@ -383,7 +383,7 @@ function Progress({ done, of }: { done: number; of: number }) {
 
 function Empty({ children }: { children: ReactNode }) {
   return (
-    <p dir="auto" className="text-[15px] font-light text-ink-quiet">
+    <p dir="auto" className="text-body font-light text-ink-quiet">
       {children}
     </p>
   );

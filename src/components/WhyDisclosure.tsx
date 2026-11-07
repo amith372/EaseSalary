@@ -48,7 +48,7 @@ export function WhyButton({ open, onToggle, label, subject, controls }: WhyButto
       aria-label={subject ? `${base}: ${subject}` : base}
       // Drawn at 20px and pressed at 40: the `after` square is an invisible
       // hit area, so a thumb finds the "?" without the row growing to fit it.
-      className="relative flex size-5 flex-none after:absolute after:-inset-2.5 after:content-[''] items-center justify-center rounded-full border border-ask-line text-[12px] font-semibold text-ask-ink transition-colors hover:border-ask-line-hover hover:text-ask-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+      className="relative flex size-5 flex-none after:absolute after:-inset-2.5 after:content-[''] items-center justify-center rounded-full border border-ask-line text-meta font-semibold text-ask-ink transition-colors hover:border-ask-line-hover hover:text-ask-ink-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
     >
       {/* Not translatable text: a question mark is a question mark. */}
       <span aria-hidden="true" translate="no">
@@ -96,7 +96,7 @@ export function WhyPanel({
     >
       <span
         dir="auto"
-        className="text-[14px] leading-[1.55] font-light text-ink-warm text-pretty"
+        className="text-body leading-[1.55] font-light text-ink-warm text-pretty"
       >
         {explanation.text}
       </span>
@@ -111,7 +111,7 @@ export function WhyPanel({
  * from every link's forest. */
 export function RuleLink({
   rule,
-  className = "text-[13px]",
+  className = "text-meta",
 }: {
   rule: LegalLinkKey;
   className?: string;
