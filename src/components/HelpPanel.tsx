@@ -251,7 +251,7 @@ export function HelpPanel({
            order, and closing a `<dialog>` restores focus to whatever held it
            before, which would then be nothing. */
         className={[
-          "fixed bottom-5 start-5 z-30 flex min-h-11 items-center gap-2 rounded-full bg-help-launcher px-4 py-3 text-body font-semibold text-help-ink shadow-[0_8px_24px_rgba(51,41,31,0.18)] transition-colors hover:bg-help-launcher-hover hover:text-help-ink md:bottom-6 md:start-6",
+          "fixed bottom-5 start-5 z-30 flex min-h-11 items-center gap-2 rounded-full bg-help-launcher px-4 py-3 text-body font-semibold text-help-ink shadow-raised transition-colors hover:bg-help-launcher-hover hover:text-help-ink md:bottom-6 md:start-6",
           open || showingTutorial ? "opacity-0" : "",
         ].join(" ")}
       >
@@ -286,7 +286,7 @@ export function HelpPanel({
         className="fixed inset-auto bottom-5 start-5 m-0 max-h-[min(42rem,calc(100dvh-2.5rem))] w-[min(26rem,calc(100vw-2.5rem))] bg-transparent p-0 text-ink backdrop:bg-ink/25 md:bottom-6 md:start-6"
       >
         <div className="flex max-h-[min(42rem,calc(100dvh-2.5rem))] flex-col gap-2.5">
-          <div className="flex min-h-0 flex-col overflow-hidden rounded-card border border-line bg-surface shadow-[0_18px_44px_rgba(51,41,31,0.22)]">
+          <div className="flex min-h-0 flex-col overflow-hidden rounded-card border border-line bg-surface shadow-panel">
             <div className="flex flex-none items-center gap-2.5 border-b border-help-answer-line bg-help-launcher px-4 py-3.5">
               <HelpGlyph />
               <span
@@ -318,7 +318,7 @@ export function HelpPanel({
             type="button"
             onClick={() => dialog.current?.close()}
             data-role="help-close"
-            className="flex min-h-11 w-fit items-center gap-2 rounded-full bg-help-launcher px-4 py-3 text-body font-semibold text-help-ink shadow-[0_8px_24px_rgba(51,41,31,0.18)] transition-colors hover:bg-help-launcher-hover hover:text-help-ink"
+            className="flex min-h-11 w-fit items-center gap-2 rounded-full bg-help-launcher px-4 py-3 text-body font-semibold text-help-ink shadow-raised transition-colors hover:bg-help-launcher-hover hover:text-help-ink"
           >
             <CloseGlyph />
             <span dir="auto">{he.help.ask.close}</span>

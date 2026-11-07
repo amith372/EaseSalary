@@ -84,7 +84,7 @@ export function Bell({ bell }: { bell: BellView }) {
           role="region"
           aria-labelledby="bell-panel-title"
           data-role="bell-panel"
-          className="fixed inset-x-4 top-15.5 z-20 overflow-hidden sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-1.5 sm:w-[22rem] rounded-card border border-line bg-surface text-ink shadow-lg"
+          className="fixed inset-x-4 top-15.5 z-20 overflow-hidden sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-1.5 sm:w-[22rem] rounded-card border border-line bg-surface text-ink shadow-panel"
         >
           <h2
             id="bell-panel-title"

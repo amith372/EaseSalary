@@ -611,11 +611,11 @@ export function MonthCalendar({
             stateName ? `, ${stateName}` : ""
           }`;
           const face = [
-            "flex min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-[10px] text-body transition-colors sm:rounded-day sm:text-lead",
+            "flex min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-day text-body transition-colors sm:text-lead",
             fill,
             partly ? PART_DAY : "",
             date === selectedDay && !inSelection
-              ? "shadow-[inset_0_0_0_2px_var(--color-selected-day)]"
+              ? "shadow-day-ring"
               : "",
           ].filter(Boolean);
           const content = (
@@ -875,7 +875,7 @@ export function MonthCalendar({
           >
             <span
               aria-hidden="true"
-              className={`flex size-5.25 flex-none items-center justify-center rounded-[7px] ${entry.swatch}`}
+              className={`flex size-5.25 flex-none items-center justify-center rounded-mark ${entry.swatch}`}
             >
               <TwoToneIcon name={entry.icon} />
             </span>

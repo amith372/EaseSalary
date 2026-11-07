@@ -8,8 +8,8 @@ export function WorkerAvatar({ size = "md" }: { size?: "md" | "lg" }) {
       aria-hidden="true"
       className={
         size === "lg"
-          ? "flex size-14 flex-none items-center justify-center rounded-[18px] bg-shell text-clay-soft sm:size-17 sm:rounded-[22px]"
-          : "flex size-12 flex-none items-center justify-center rounded-card-sm bg-shell text-clay-soft sm:size-15 sm:rounded-[18px]"
+          ? "flex size-14 flex-none items-center justify-center rounded-card bg-shell text-clay-soft sm:size-17"
+          : "flex size-12 flex-none items-center justify-center rounded-card-sm bg-shell text-clay-soft sm:size-15"
       }
     >
       <RailIcon

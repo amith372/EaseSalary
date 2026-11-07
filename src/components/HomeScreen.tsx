@@ -479,7 +479,7 @@ export function HomeScreen({
                 card is drawn only for a day that departs from one. */}
             {faceKey === undefined ? null : (
             <div className={`flex items-center gap-2.75 rounded-tint px-3.25 py-2.25 ${dayFace[faceKey].tint}`}>
-              <span className="flex size-7 flex-none items-center justify-center rounded-[9px] bg-surface">
+              <span className="flex size-7 flex-none items-center justify-center rounded-chip bg-surface">
                 <TwoToneIcon name={dayFace[faceKey].icon} className="size-4.25" />
               </span>
               <span className="flex min-w-0 flex-col gap-px">

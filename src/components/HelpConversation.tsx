@@ -325,7 +325,7 @@ export function HelpConversation({
               "min-h-11 flex-1 rounded-tint px-3 font-semibold transition-colors",
               compact ? "text-body" : "text-lead",
               side === one
-                ? "bg-surface text-ink shadow-[0_1px_2px_rgba(51,41,31,0.10)]"
+                ? "bg-surface text-ink shadow-rest"
                 : "text-ink-quiet hover:text-ink",
             ].join(" ")}
           >
@@ -540,7 +540,7 @@ export function HelpConversation({
 
       <form
         className={[
-          "flex flex-none items-center gap-2 rounded-card border border-shell-line bg-day shadow-[0_1px_2px_rgba(51,41,31,0.04)]",
+          "flex flex-none items-center gap-2 rounded-card border border-shell-line bg-day shadow-rest",
           compact ? "p-1.5 ps-3" : "p-2 ps-3.5",
         ].join(" ")}
         onSubmit={(event) => {

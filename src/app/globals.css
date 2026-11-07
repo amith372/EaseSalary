@@ -199,8 +199,15 @@
   --radius-card: 20px;
   --radius-calendar: 24px;
 
-  /* The month stepper's buttons, lifted a hair off the band. */
-  --shadow-stepper: 0 1px 2px rgb(58 50 42 / 0.06);
+  /* Elevation, in three steps and the ink the application is written in —
+     never a pure black, which in a warm palette reads as a hole rather than as
+     a shadow. The ring below is not a step of the scale: it marks one day and
+     is here because `globals.css` is where a shadow of the system is written,
+     which is the rule the six literals in the components were breaking. */
+  --shadow-rest: 0 1px 2px rgb(51 41 31 / 0.06); /* lifted a hair off what is behind it */
+  --shadow-raised: 0 8px 24px rgb(51 41 31 / 0.18); /* floating over the page */
+  --shadow-panel: 0 18px 44px rgb(51 41 31 / 0.22); /* an open panel over the page */
+  --shadow-day-ring: inset 0 0 0 2px var(--color-selected-day); /* the day the sheet below is about */
 }
 
 /* The font stack resolves a variable set by next/font, so it is inlined into

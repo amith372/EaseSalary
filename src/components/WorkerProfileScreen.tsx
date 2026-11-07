@@ -105,7 +105,7 @@ export function WorkerProfileScreen({
         </div>
         <WorkerSettingsLink
           workerId={profile.id}
-          className="rounded-[13px] border border-line bg-surface px-5 py-3 text-lead font-medium whitespace-nowrap text-forest transition-colors hover:border-line-hover hover:text-forest-deep"
+          className="rounded-tint border border-line bg-surface px-5 py-3 text-lead font-medium whitespace-nowrap text-forest transition-colors hover:border-line-hover hover:text-forest-deep"
         >
           <span dir="auto">{words.toSettings}</span>
         </WorkerSettingsLink>
