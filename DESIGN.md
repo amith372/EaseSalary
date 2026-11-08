@@ -25,6 +25,7 @@ every file; this holds the look, and the places the code departs from the canvas
 - **A screen is one of three widths, and never a figure of its own:** `shell` 1320px is the frame every screen is laid inside, `page` 880px is a screen of one column, `focus` 620px is a screen asking one thing at a time. They are `--container-*` tokens in `globals.css`, so a screen names the job and not the number. There were seven widths — 1320, 880, 860, 820, 780, 760, 620 — five of them within 120px of each other, which is a difference no reader can see and so was never a decision. A screen that needs a fourth carries its reason beside it, and `/month/payslip`'s tint card is the one that does.
 - **A column of amounts ends on one vertical.** `SummaryRow` reserves the figure's cell (`min-w-22` at the payslip's size, `min-w-19` at the summary's), so an amount sits against the ₪ end of the column rather than against the start of its own digits: before it, four amounts on the payslip shared their first digit and `400 ₪` ended 14.7px inside them. With tabular figures a shared ₪ end puts every units digit on one line too. The reserve is absolute pixels for the same reason `--spacing` is: in `ch` it would grow with a raised root font size and take the row's words with it, and past the ordinary size the words are what the reader asked for.
 - **The words scale and the gaps hold.** `--spacing` is `4px` in `globals.css` and never `rem`, which is the other half of the type scale above being `rem`: a reader who raised their browser's default font size is asking for larger words, and a gap that grew with them would widen the layout instead — measured at 390px with the root at 32px, 104px of sideways scroll on eight screens and up to 163 on the rest. `4px` is what Tailwind's `0.25rem` already resolved to at the default root, so **nothing moves at 100%**, and `min-w-11` stays the 44 CSS pixels WCAG 2.5.8 counts a pointer target in. A width, a gutter or a fixed column is therefore never stated in `rem`; a **text measure** still is, in `ch`, because that is a count of characters and not a length. Three screens' own unshrinkable boxes are what remains, and the phone pass pays them — `e2e/root-font-size.spec.ts` holds each one's figure as a ceiling.
+- **Everything that presses shows the same cursor.** A browser hands `<a href>` a hand and `<button>` an arrow, and this application puts the two in one row all over — a card whose title links and whose action is a button, a strip of tabs beside a bell that is a button — so a row read as one live control beside one inert one. The hand is said once in `globals.css` for `a[href]`, `button:not(:disabled)` and `summary`, with no specificity, so a control that cannot be pressed keeps `cursor-not-allowed` and a busy one keeps `cursor-wait`.
 - RTL, bidi isolation, `dir="auto"`, `translate="no"`: CLAUDE.md "Code conventions".
 - **The artboards are lettered in the feminine throughout; the screens are not.** Copy read off the canvas is inflected through `workerWords(gender)` before it is written down (CLAUDE.md "Code conventions"), so an artboard's `בדף שלה` is not a licence to ship it.
 - No meaningful text inside an image or CSS `content:`; icons are inline `<svg aria-hidden>`.
@@ -216,8 +217,16 @@ inherited by every `band-*` utility inside it, so a scene is a list of tokens in
   beside, while this one tells the user the hour, which their own device already
   tells them. Nobody has to make it out to use the application, which is why it
   is `aria-hidden` as well.
-- The alerts pill counts warnings only, and its dot shows only while the count
+- The bell's pill counts warnings only, and its dot shows only while the count
   is above zero: item 27 puts blockages on the opening screen, not in the bell.
+- **Its word is `תזכורות`, which the artboard draws as `התראות`** — the name of
+  the page it opens. The page lists the warnings *and* the blockages, so the
+  two counts are both right and both there, and one word over them made the
+  bell's, the smaller, read as the page miscounting. `תזכורות` is what the
+  application already calls them in the panel's own empty line and in the
+  pop-up that switches them off; the pill was the one place out of step. The
+  panel's heading takes the same word, because it heads this list and not that
+  page. Neither count moves.
 - With four warnings or fewer the pill opens a panel under it — a heading, the
   warnings as links, and `הצג הכל` · `להגדיר אילו תזכורות לקבל` — which no
   artboard draws; the user asked for it on 2026-09-17 (item 27). Below `sm` the
@@ -786,7 +795,7 @@ bar's: the v4 mark beside the name.
 
 | Departure | Why |
 |---|---|
-| **The way in floats in the bottom corner instead of standing in the top bar.** The artboard draws it as an amber pill beside `התראות`; the code puts the same pill, same colours and same mark, fixed at the bottom right (`HelpPanel`) | The user's own decision, 2026-10-01. Only where it sits changed, so the artboard's colouring and its mark are kept exactly — including its own reason for not being a `?`, which holds wherever the control stands |
+| **The way in floats in the bottom corner instead of standing in the top bar.** The artboard draws it as an amber pill beside the bell; the code puts the same pill, same colours and same mark, fixed at the bottom right (`HelpPanel`) | The user's own decision, 2026-10-01. Only where it sits changed, so the artboard's colouring and its mark are kept exactly — including its own reason for not being a `?`, which holds wherever the control stands |
 | **Pressing it opens a card over the screen and does not navigate.** No artboard draws this: the shape is the user's, shown as a commercial support widget (2026-10-07, and the reference on 2026-10-10) and drawn both ways in `prd/8-panel-shapes.html` | The assistant is asked in the middle of something, and a screen of its own takes the user away from the thing they were asking about. `/help` survives as the address an answer can be linked to and draws the same conversation, so there is one exchange and not two |
 | The way out is a **labelled round control below the card**, where the launcher stood, and the launcher itself goes transparent while the card is up | The widget the user showed puts it there, and the press that opens and the press that closes are then the same reach. It is hidden rather than unmounted because closing a `<dialog>` gives focus back to whatever held it, and a control removed from the page cannot take it |
 | It is a native `<dialog>` opened with `showModal`, with the backdrop the reminders pop-up already uses | The one existing way this application puts something over a screen (`RemindersDialog`); Esc, the backdrop press and the focus ring come with it rather than being rebuilt, and a card over a page that still took presses behind it is a card the user can lose behind what they were doing |

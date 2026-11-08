@@ -17,6 +17,12 @@ const pillClass =
  * and counting the rest beside the link to `/alerts`. The dot is lit only while
  * there is a warning to count, and below `sm` the word is read but not drawn,
  * as the artboard hides it on a phone.
+ *
+ * **The word is `תזכורות` and not the artboard's `התראות`** (`DESIGN.md`),
+ * which is the name of the page this opens: the bell counts warnings and the
+ * page lists those and the blockages too, so one word over two correct counts
+ * made the smaller read as a mistake. The panel's heading takes the same word,
+ * because it is this list and not that page.
  */
 export function Bell({ bell }: { bell: BellView }) {
   const pathname = usePathname();
@@ -55,7 +61,7 @@ export function Bell({ bell }: { bell: BellView }) {
         <span aria-hidden="true" className="size-1.75 flex-none rounded-full bg-clay" />
       ) : null}
       <span dir="auto" className="sr-only sm:not-sr-only">
-        {he.header.alerts}
+        {he.header.bell.name}
       </span>
       <span translate="no" data-row="warnings" className="font-semibold text-clay-ink">
         <bdi>{bell.count}</bdi>
@@ -91,7 +97,7 @@ export function Bell({ bell }: { bell: BellView }) {
             dir="auto"
             className="border-b border-line px-4 py-3 text-lead font-semibold"
           >
-            {he.header.alerts}
+            {he.header.bell.name}
           </h2>
           {cards.length === 0 ? (
             <p dir="auto" className="px-4 py-4 text-body text-ink-mute">

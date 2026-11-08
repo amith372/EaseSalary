@@ -144,6 +144,51 @@ test.describe("the alerts page (specs.md item 27)", () => {
    * and last entries rather than its earliest and latest, which names two
    * months from the middle of the run and reads perfectly.
    */
+  /**
+   * The bell and the page it opens are not called the same thing (stage 20.6).
+   *
+   * Scenario: the demo household at 1440, the bell's pill read for its own
+   * word and its count, then `/alerts` read for its heading and for what it
+   * lists.
+   *
+   * Expected: the pill says `תזכורות` and the page `התראות`, and the pill's
+   * count is the page's warnings — not its warnings plus its blockages. Both
+   * counts were already right; under one word the smaller of them read as the
+   * page miscounting, which is the only thing this step changed.
+   *
+   * What it would catch: the word going back to the page's, and — because the
+   * count is checked against the page in the same breath — a rename that
+   * quietly moved what the bell counts to make the two numbers agree.
+   */
+  test("gives the bell its own noun, and leaves both counts where they were", async ({
+    page,
+  }) => {
+    await useHousehold(page, SPEC, "bell-noun");
+    await page.goto("/");
+
+    const pill = page.locator('[data-role="bell"]');
+    await expect(pill).toContainText(he.header.bell.name);
+    // The page's name is not on the pill — and asserted on the pill rather
+    // than on the bar, where the tab strip links to `/alerts` and says it.
+    await expect(pill).not.toContainText(he.alerts.title);
+    const counted = Number(await pill.locator('[data-row="warnings"]').innerText());
+
+    await page.goto("/alerts");
+    await expect(page.locator("h1")).toHaveText(he.alerts.title);
+    const warnings = await page
+      .locator('[data-role="alert"][data-list="warning"]')
+      .count();
+    const blockages = await page
+      .locator('[data-role="alert"][data-list="blockage"]')
+      .count();
+
+    // The bell counts the warnings and nothing else (item 27), so the two
+    // numbers differ by exactly what the opening screen is carrying.
+    console.log({ counted, warnings, blockages });
+    expect(counted).toBe(warnings);
+    expect(blockages).toBeGreaterThan(0);
+  });
+
   test("names a long run of months by its two ends and not one by one", async ({ page }) => {
     await useHousehold(page, SPEC, "month-span");
     await page.goto("/alerts");

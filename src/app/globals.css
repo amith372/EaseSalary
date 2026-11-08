@@ -160,8 +160,16 @@
      suns and the amber star take `icon-sun-2` above, so the badge's daylight is
      the same amber the rest of the application already uses; only the four
      below had no match in the palette. They are sampled from the drawings the
-     user gave on 2026-10-02 and they are decoration — the greeting word beside
-     them says the same thing in text, so none of them is held to 3:1. */
+     user gave on 2026-10-02.
+
+     **None of the four is held to 3:1, and the reason is what the badge does
+     and not what is drawn beside it.** The scene is `aria-hidden`, it leads
+     nowhere, and no figure, entitlement or action in the application depends
+     on a reader telling dawn from dusk in it — which is the decoration WCAG
+     1.4.11 excludes. Saying instead that "the greeting word beside them says
+     the same thing" would not hold: below `lg` that word is read and not
+     drawn (`AppShell`), so on a phone the scene stands alone and an exemption
+     resting on it would have been false at the width most readers are at. */
   --color-icon-moon: #7b919c; /* the crescent */
   --color-icon-moon-deep: #68828f; /* the star below it, a step deeper so the two read apart */
   --color-icon-hill: #c2bd80; /* the far hill of the morning scene */
@@ -374,6 +382,20 @@
 
   a:hover {
     color: var(--color-forest-deep);
+  }
+
+  /* The cursor, chosen once rather than inherited. A browser hands `<a href>`
+     a hand and `<button>` an arrow, and this application puts the two in one
+     row all over — a card whose title links and whose action is a button, a
+     tab strip of links beside a bell that is a button — so the row read as one
+     live control beside one inert one. Everything that presses takes the hand.
+
+     `:where` so it carries no specificity, which is what leaves
+     `disabled:cursor-not-allowed` and `busyAttrs`' `cursor-wait` winning by
+     saying so; and `button:not(:disabled)`, because a control that cannot be
+     pressed must not be the one thing on screen claiming it can. */
+  :where(a[href], button:not(:disabled), summary) {
+    cursor: pointer;
   }
 
   /* The focus ring, said once for everything that takes focus. Two dozen

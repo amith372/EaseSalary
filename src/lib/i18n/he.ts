@@ -1501,9 +1501,16 @@ export const he = {
       evening: "ערב טוב",
       night: "לילה טוב",
     },
-    alerts: "התראות",
     /** The panel the bell opens while it counts four warnings or fewer. */
     bell: {
+      /** **Its own noun, and not the name of the page it opens.** The bell
+       * counts what is *about to* lapse and `/alerts` lists that and every
+       * blockage besides (item 27), so two correct counts sat under one word
+       * and the smaller of them read as the page miscounting. `תזכורות` is
+       * what the application already calls them three sentences down and in
+       * the pop-up that switches them off; the pill was the one place that
+       * said `התראות`, which is the page. Neither count moves. */
+      name: "תזכורות",
       nothing: "אין תזכורות כרגע.",
       showAll: "הצג הכל",
     },

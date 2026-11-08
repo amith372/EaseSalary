@@ -121,3 +121,57 @@ test("no control is smaller than a finger can hit", async ({ page }) => {
   }
   expect(found).toEqual([]);
 });
+
+/**
+ * Everything that presses shows the same cursor (stage 20.6, `DESIGN.md`).
+ *
+ * Scenario: the four screens above at 1440, every drawn `a[href]`, `button`
+ * and `summary` read for its computed cursor.
+ *
+ * Expected: `pointer` on every one that can be pressed, and never `pointer` on
+ * one that cannot. A browser's own defaults give a link a hand and a button an
+ * arrow, so a card whose title links and whose action is a button read as one
+ * live control beside one inert one — and `globals.css` says the hand once,
+ * with no specificity, so `disabled:cursor-not-allowed` and the busy
+ * `cursor-wait` still win.
+ *
+ * It reads the cursor the browser resolved and not the class list: a rule of
+ * zero specificity is beaten by any utility beside it, which is the whole
+ * reason it is written that way and the one thing a class check cannot see.
+ *
+ * What it would catch: a screen that goes back to the browser's defaults, and
+ * a disabled control claiming it can be pressed — the second is why the rule
+ * excludes `:disabled` rather than naming every control.
+ */
+test("shows one cursor on everything that presses, and never on what does not", async ({
+  page,
+}) => {
+  await useHousehold(page, "targets", "cursor");
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  const wrong: { route: string; text: string; cursor: string; pressable: boolean }[] = [];
+  for (const route of SCREENS) {
+    await page.goto(route);
+    await switchToTestWorker(page);
+    if (route === "/settings") await openSettingsGroups(page);
+
+    for (const found of await page.evaluate(() =>
+      Array.from(document.querySelectorAll<HTMLElement>("a[href], button, summary"))
+        .filter((el) => el.checkVisibility())
+        .map((el) => ({
+          text: (el.textContent ?? "").trim().slice(0, 40) || el.tagName,
+          cursor: getComputedStyle(el).cursor,
+          // `aria-disabled` as well as the attribute: a control can be refused
+          // without being removed from the tab order, and either way it must
+          // not offer the hand.
+          pressable:
+            !(el as HTMLButtonElement).disabled &&
+            el.getAttribute("aria-disabled") !== "true",
+        })),
+    )) {
+      if (found.pressable !== (found.cursor === "pointer")) wrong.push({ route, ...found });
+    }
+  }
+
+  expect(wrong, JSON.stringify(wrong, null, 1)).toEqual([]);
+});
