@@ -297,7 +297,7 @@ export function AddWorkerScreen({
   return (
     <div
       dir="rtl"
-      className="flex min-h-screen flex-col bg-surface text-ink"
+      className="flex min-h-dvh flex-col bg-surface text-ink"
       data-role="add-worker"
     >
       <header className="flex flex-none items-center justify-between gap-5 border-b border-line px-5 py-5 md:px-11">

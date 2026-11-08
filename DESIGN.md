@@ -299,6 +299,16 @@ folded sheet.
   buttons for one action, one of them offering a save the database refuses.
 - The avatar tile holds a person glyph; the artboard draws it empty. Nothing
   stores a photo, and an empty tile reads as a picture that failed to load.
+- **The status pill drops below the identity block on a phone and stands beside
+  it from `sm`**, which the artboard draws only one way. Three columns at 390 —
+  avatar, name, pill — left the name a column of about 110px and broke
+  `האנה מונטנה Hanna Montana` over four lines; a name written in two scripts is
+  the ordinary case here (`specs.md` item 31), so the pill is what moves. It
+  spans both columns rather than sitting under the name alone, because at a
+  doubled root font size it is wider than that column and the card is the only
+  box that holds it. The header is a grid and not a wrapping flex row: with the
+  name free to shrink, a flex row never reaches the width at which it would
+  wrap.
 - Each list card closes with `החודשים` and `פרטים והגדרות` beside the profile
   link; the second selects that worker in the switcher, since `/settings`
   shows whoever the switcher holds.
@@ -734,6 +744,7 @@ bar's: the v4 mark beside the name.
 | The way out is a **labelled round control below the card**, where the launcher stood, and the launcher itself goes transparent while the card is up | The widget the user showed puts it there, and the press that opens and the press that closes are then the same reach. It is hidden rather than unmounted because closing a `<dialog>` gives focus back to whatever held it, and a control removed from the page cannot take it |
 | It is a native `<dialog>` opened with `showModal`, with the backdrop the reminders pop-up already uses | The one existing way this application puts something over a screen (`RemindersDialog`); Esc, the backdrop press and the focus ring come with it rather than being rebuilt, and a card over a page that still took presses behind it is a card the user can lose behind what they were doing |
 | Inside the card the conversation is drawn one step smaller — the same rows, handles and answer at the type scale a 380px card holds | One component with a `compact` flag rather than a second screen: two copies of the exchange are two places a question is matched and an answer worded |
+| **Every scroll keeps the pill's strip clear at its foot** — the page's own bottom padding, and the same figure as scroll padding so a scroll the *browser* performs leaves the room too | The pill floats over the content, so without it the last row of a screen sits under the control and a keyboard user is left looking at part of the control they are on: measured at 79% of `להוריד סיכום שנתי לעובד/ת` on `/settings` at 390, on three consecutive tab stops. What it cannot answer is content the pill lies across **at rest** — measured at 390 on five screens, worst a heading at 70% — and the user settled that on 2026-11-07 as a fixed control's standing cost on a scrolling page, against unfixing it below `md` (help would then be reachable only at the foot of the page, which is the opposite of what it is for) |
 | It is a **labelled** pill and never a bare glyph, floating or not | A `?` already means "explain this figure" (item 24), and Chrome can translate neither an image nor a CSS `content:` — an icon alone says nothing to someone reading the page in English |
 | **It is called `עוזר דיגיטלי`, not the artboard's `עזרה`** — the launcher and the screen's own heading both | The user's name for it, 2026-10-01. It is what the screen becomes once stage 11 lands, and the two must match: press `עוזר דיגיטלי` and land on a screen headed `עזרה` and they read as two different things |
 | `<main>` carries 80px of bottom padding on every screen | The launcher floats over the bottom corner, so without it the last row of a scrolling screen sits under the control. Measured at 390px, where it covered `/payments`'s rounding row. It costs a scroll only where something would otherwise have been hidden behind the control |

@@ -47,31 +47,6 @@ const SCREENS = [
 /** The review's own setting: the one a reader changes when words are too small. */
 const ROOT_PX = 32;
 
-/**
- * **The three screens the spacing scale does not pay, each with the figure it
- * stands at.** None of them is the scale — the scale took every route from
- * +104 and over to 0 — and each is one box that cannot shrink at doubled text,
- * which is a layout decision rather than a class: `min-width: 0` forced onto
- * every element still past the edge moved none of these figures.
- *
- * - `/settings/holidays` and `/payments`: a `flex-none` row that carries
- *   `flex-wrap` and therefore never wraps, since what it refuses is to shrink
- *   far enough to need to. Letting it shrink moves where it sits at 100% too.
- * - `/workers`: the `whitespace-nowrap` status pill, 296px beside a name.
- *
- * **Step 20.2, the phone, owns all three** — it already names the pill, "below
- * the name rather than beside it" — so paying them here would skip the check
- * that step ends with.
- *
- * **A ceiling and not a licence:** each figure fails the moment it grows, and
- * comes down to 0 with the step that removes it.
- */
-const OWED: Record<string, number> = {
-  "/settings/holidays": 31,
-  "/payments": 7,
-  "/workers": 21,
-};
-
 interface Offender {
   past: number;
   tag: string;
@@ -182,7 +157,7 @@ test("a doubled root font size scrolls no screen sideways at 390px", async ({
     await page.waitForTimeout(300);
     const measured = await measure(page, ROOT_PX);
     figures[route] = measured.overflow;
-    if (measured.overflow > (OWED[route] ?? 0)) scrolling[route] = measured;
+    if (measured.overflow > 0) scrolling[route] = measured;
   }
 
   console.log(JSON.stringify({ figures, scrolling }, null, 2));

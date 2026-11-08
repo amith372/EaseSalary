@@ -641,7 +641,12 @@ function HolidayRowView({
         </span>
 
         {chosen !== null ? (
-          <span className="flex flex-none flex-wrap items-center gap-2">
+          /* **Shrinkable, which is what lets its own wrap fire.** `flex-none`
+             refused to shrink far enough to need to, so at a doubled root font
+             size the three controls ran past the card instead of breaking onto
+             a second line. Nothing moves at the ordinary size, where the row
+             has the width to lay them out on one. */
+          <span className="flex min-w-0 flex-wrap items-center gap-2">
             {dayParts.map((part) => (
               <button
                 key={part}

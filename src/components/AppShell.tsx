@@ -303,9 +303,14 @@ export function AppShell({
       viewport and the content area takes what the bar leaves. Below `md` the
       lock is released and the page stacks and scrolls, because a phone has no
       screen to fit (v3, and there is no narrow artboard).
+
+      That released height is `dvh` and not `vh`: a phone browser counts its own
+      collapsing toolbars into `100vh`, so a screen asked to be that tall is
+      taller than the one the reader has and the foot of it sits under the
+      chrome. `HelpPanel` already measures itself this way.
     */
     <WorkerScopeProvider workers={workers} initialWorkerId={initialWorkerId}>
-    <div className="flex min-h-screen flex-col bg-ground text-ink md:h-screen md:min-h-0 md:overflow-hidden">
+    <div className="flex min-h-dvh flex-col bg-ground text-ink md:h-screen md:min-h-0 md:overflow-hidden">
       {/*
         The first thing a keyboard reaches on every screen, and seen only while
         it holds focus. It sits above the header rather than inside it so that
@@ -540,8 +545,12 @@ export function AppShell({
            screen sits under it — measured at 390px, where it covered the
            rounding row of `/payments`. It costs a scroll only on a screen that
            would otherwise have hidden something behind the control, so the case
-           it loses is the case it exists for. */
-        className="flex min-h-0 flex-1 justify-center overflow-auto px-4 pt-3 pb-20 md:px-7"
+           it loses is the case it exists for. `scroll-pb-22` is the same
+           clearance for a scroll the browser performs rather than the user: a
+           control tabbed to inside the pill's strip is one it would otherwise
+           leave there, and `html` carries the figure for the document, which is
+           the scroller below `md`. */
+        className="flex min-h-0 flex-1 scroll-pb-22 justify-center overflow-auto px-4 pt-3 pb-20 md:px-7"
       >
         <div className="flex w-full max-w-[1320px] min-w-0 flex-col gap-2.5">
           {noWorkerYet ? <EmptyHousehold /> : children}

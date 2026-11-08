@@ -172,6 +172,71 @@ test.describe("the workers' list", () => {
   });
 });
 
+/**
+ * The card's own header at phone width, where the name and the status pill were
+ * fighting over one line.
+ *
+ * Scenario: `/workers` in the demo household at 390px and again at 1440px.
+ * `האנה מונטנה Hanna Montana` is the longest name this screen has to set, and a
+ * name written in two scripts is the ordinary case here rather than the awkward
+ * one (`specs.md` item 31, `docs/agents/rtl.md`).
+ *
+ * Expected: at 390 the pill is **below** the heading and the name is set in
+ * fewer than four lines; at 1440 the pill is back **beside** it, on the
+ * heading's own line. The four lines are the review's figure and not this
+ * code's: `prd/design-review.md` P6-05 measured the name over four lines at
+ * 390 with the heading left a column of about 110px, because the pill beside it
+ * keeps its full width and the name cannot.
+ *
+ * What it would catch: the pill returning to the header's third column at
+ * phone width — where it takes the name's room back and, at a doubled root
+ * font size, 21px of horizontal scroll with it
+ * (`e2e/root-font-size.spec.ts`) — and the phone's stacking leaking up to the
+ * desktop, where there is room for both on one line and two rows would be a
+ * card saying less per screen.
+ */
+test.describe("the worker's card at phone width", () => {
+  test("sets a two-script name clear of the status pill", async ({ page }) => {
+    await useHousehold(page, "demo", "card-header");
+
+    for (const [width, beside] of [
+      [390, false],
+      [1440, true],
+    ] as const) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/workers");
+      const card = page.locator("#worker-worker-1");
+      await expect(card).toBeVisible();
+      // Measured off the boxes the browser laid out, and the line count off the
+      // name's own line boxes: a heading's height would answer the same
+      // question with the font size mixed into it.
+      const laid = await card.evaluate((el) => {
+        const heading = el.querySelector("h2")!;
+        const name = heading.querySelector("bdi")!;
+        const pill = el.querySelector('[data-row="worker-status"]')!;
+        return {
+          lines: name.getClientRects().length,
+          column: Math.round(heading.getBoundingClientRect().width),
+          pillTop: pill.getBoundingClientRect().top,
+          headingBottom: heading.getBoundingClientRect().bottom,
+        };
+      });
+      expect(laid.lines, `${width}px`).toBeLessThan(4);
+      // Beside means sharing the heading's line; below means starting after it
+      // ends.
+      if (beside) {
+        expect(laid.pillTop, `${width}px`).toBeLessThan(laid.headingBottom);
+      } else {
+        expect(laid.pillTop, `${width}px`).toBeGreaterThanOrEqual(
+          laid.headingBottom,
+        );
+        // The column the name is set in, against the 110px the pill left it.
+        expect(laid.column).toBeGreaterThan(200);
+      }
+    }
+  });
+});
+
 test.describe("the weekly rest day is a term of the employment (specs.md item 5)", () => {
   test("moves the calendar's rest-eves and the month's supplement with it", async ({
     page,

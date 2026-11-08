@@ -140,7 +140,19 @@ export function WorkersList({
               radius="lg"
               className="flex min-w-0 flex-col gap-5 px-4.5 py-5 sm:gap-5.5 sm:px-7.5 sm:py-6.5"
             >
-              <div className="flex min-w-0 items-start gap-4 sm:gap-5">
+              {/* **The pill drops below the identity block on a phone and
+                  stands beside it from `sm`.** Three columns at 390 left the
+                  name about 110px and broke `האנה מונטנה Hanna Montana` over
+                  four lines, which a two-script name makes the ordinary case
+                  here and not the awkward one (`specs.md` item 31,
+                  `docs/agents/rtl.md`); the pill keeps its own width and the
+                  name cannot, so the pill is what moves. It spans both columns
+                  rather than sitting under the name alone, because at a doubled
+                  root font size it is wider than that column and the card is
+                  the only box that holds it. A grid and not a wrapping flex
+                  row: with the name column free to shrink, a flex row never
+                  reaches the width at which it would wrap. */}
+              <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 gap-y-3 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-x-5 sm:gap-y-0">
                 <WorkerAvatar />
                 <div className="flex min-w-0 flex-col gap-1">
                   <h2
@@ -186,7 +198,7 @@ export function WorkersList({
                     data-row="worker-status"
                     data-waiting={summary.waitingMonth === null ? "no" : "yes"}
                     className={[
-                      "ms-auto flex-none rounded-full px-3.5 py-2 text-body font-semibold whitespace-nowrap",
+                      "col-span-2 justify-self-start rounded-full px-3.5 py-2 text-body font-semibold whitespace-nowrap sm:col-span-1 sm:col-start-3 sm:row-start-1 sm:justify-self-end",
                       summary.waitingMonth === null
                         ? "bg-chip text-ink-warm"
                         : "bg-band-sun text-clay-ink",

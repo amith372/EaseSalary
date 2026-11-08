@@ -223,7 +223,13 @@ export function PaymentsScreen({ household, today, record }: PaymentsScreenProps
             {he.payments.lead}
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        {/* It wraps, so at a doubled root font size the stepper drops to a
+            line of its own instead of pushing the screen sideways: the row is
+            381px wide there against a 374px column, and neither the month's
+            name nor three fixed controls can give the 7px back. Nothing moves
+            at the ordinary size, where the two sit on one line with room to
+            spare. */}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <span className="flex items-baseline gap-2">
             <span dir="auto" className="text-body font-light text-ink-quiet">
               {he.payments.forMonth}

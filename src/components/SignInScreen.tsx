@@ -196,7 +196,7 @@ export function SignInScreen({
     mode === "signIn" ? he.signIn.signInTitle : he.signIn.signUpTitle;
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-ground px-4 py-10">
+    <main className="flex min-h-dvh items-center justify-center bg-ground px-4 py-10">
       <div className="w-full max-w-92">
         {/* The wordmark as the top bar draws it, which is the mark this
             screen is the first to show. */}

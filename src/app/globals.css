@@ -308,6 +308,16 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    /* **Room kept at the foot of every scroll for the help pill**, which is
+       fixed over the bottom corner (`HelpPanel`). Tabbing scrolls a control
+       into view, and a control the browser considers visible is one it will not
+       move — so without this a keyboard user on a phone met three consecutive
+       stops where the pill lay across the control they were on, measured at 79%
+       of its area on `/settings` at 390px. It is the pill's own reach: 1.25rem
+       of offset, its height, and a little air. The document is the scroller
+       below `md`; `main` carries the same figure from `md` up, where it is the
+       scroller instead. */
+    scroll-padding-bottom: 5.5rem;
   }
 
   body {

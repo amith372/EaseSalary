@@ -297,6 +297,66 @@ test.describe("the way in to it", () => {
     await expect(panel).toBeHidden();
   });
 
+  /**
+   * **The pill floats over the screen, so the screen has to be able to put
+   * anything out from under it.**
+   *
+   * Scenario: 390x844 -- the phone the review measured -- on four screens.
+   * Every control the keyboard reaches is tabbed to in turn, up to eighty stops
+   * a screen, and the focused control's box is compared with the pill's.
+   *
+   * Expected: no overlap at all, on any stop of any of the four walks.
+   *
+   * What it would catch: the clearance going from the foot of a scroll, which
+   * is what left a keyboard user on a phone looking at a fifth of the control
+   * they were on. `prd/design-review.md` P5-04 measured
+   * `להוריד סיכום שנתי לעובד/ת` on `/settings` covered by **79% of its area on
+   * three consecutive stops**; that walk returns 0 here. WCAG 2.2 **2.4.11**
+   * (AA) is met by a control merely not *entirely* hidden, so what this holds
+   * is **2.4.12** (AAA), which the review named and ranked.
+   */
+  test("covers no control the keyboard reaches, at phone width", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const covered: { route: string; cover: number; text: string }[] = [];
+    for (const route of ["/", "/settings", "/workers", "/payments"]) {
+      await page.goto(route);
+      // The pill is the subject, so a screen that has no worker to show is
+      // still a screen it floats over: a household without one is not what
+      // this measures, and the step across is allowed to find nothing.
+      await switchToTestWorker(page).catch(() => {});
+      await expect(page.locator('[data-role="help-launcher"]')).toBeVisible();
+      for (let stop = 0; stop < 80; stop += 1) {
+        await page.keyboard.press("Tab");
+        const hit = await page.evaluate(() => {
+          const pill = document.querySelector('[data-role="help-launcher"]');
+          const focused = document.activeElement;
+          if (pill === null || focused === null || focused === document.body) {
+            return null;
+          }
+          // The way out of the card stands where the launcher does, so the
+          // pill overlapping its own controls is the design and not a fault.
+          if (pill.contains(focused)) return null;
+          const over = pill.getBoundingClientRect();
+          const box = focused.getBoundingClientRect();
+          const area = box.width * box.height;
+          const across =
+            Math.min(box.right, over.right) - Math.max(box.left, over.left);
+          const down =
+            Math.min(box.bottom, over.bottom) - Math.max(box.top, over.top);
+          if (area === 0 || across <= 0 || down <= 0) return null;
+          return {
+            cover: Math.round(((across * down) / area) * 100),
+            text: (focused.textContent ?? "").trim().slice(0, 40),
+          };
+        });
+        if (hit !== null) covered.push({ route, ...hit });
+      }
+    }
+    expect(covered).toEqual([]);
+  });
+
   test("opens over whichever screen the user is on, and answers there", async ({
     page,
   }) => {
