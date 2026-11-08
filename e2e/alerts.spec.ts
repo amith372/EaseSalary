@@ -122,6 +122,93 @@ test.describe("the alerts page (specs.md item 27)", () => {
     }
   });
 
+  /**
+   * An entry of more than four months is named by its two ends (item 27).
+   *
+   * Scenario: the demo household on `/alerts`, whose two workers each have a
+   * long run of finished months never confirmed — the state a family that
+   * came to the application after a year of employment arrives in.
+   *
+   * Expected: the note names exactly two months and not every one, they are
+   * the ends of a span at least as long as the count the title gives, and the
+   * note is a fraction of the length the list was. The count is the title's,
+   * so nothing says the same number twice.
+   *
+   * It reads the two ends off the page and checks them against the count
+   * rather than against a figure of its own: the seed's months may move, and
+   * an entry naming the wrong two ends is the failure worth catching, not a
+   * seed that grew a month.
+   *
+   * What it would catch: the cap removed, which puts a sixteen-month sentence
+   * back on a card four lines tall; and a span built from the array's first
+   * and last entries rather than its earliest and latest, which names two
+   * months from the middle of the run and reads perfectly.
+   */
+  test("names a long run of months by its two ends and not one by one", async ({ page }) => {
+    await useHousehold(page, SPEC, "month-span");
+    await page.goto("/alerts");
+
+    const unconfirmed = page
+      .locator('[data-role="alert"][data-list="blockage"]')
+      .filter({ hasText: "חודשים טרם אושרו" });
+    await expect(unconfirmed.first()).toBeVisible();
+
+    /** Every month name a note holds, in the order it holds them. Built from
+     *  the twelve names rather than from "a word before a year": the first end
+     *  carries the preposition glued to it — "מ־מאי 2025" — so a
+     *  whitespace-delimited token there is not a month name. */
+    const monthsNamed = (note: string) =>
+      [
+        ...note.matchAll(new RegExp(`(${he.calendar.monthNames.join("|")}) ([0-9]{4})`, "g")),
+      ].map(([, name, year]) => ({
+        year: Number(year),
+        month: (he.calendar.monthNames as readonly string[]).indexOf(name) + 1,
+      }));
+
+    const entries = [];
+    for (let at = 0; at < (await unconfirmed.count()); at += 1) {
+      const card = unconfirmed.nth(at);
+      const title = await card.locator('[data-role="alert-title"]').innerText();
+      const note = await card.locator('[data-role="alert-note"]').innerText();
+      // The count the entry already gives, which is what says how many months
+      // fall between the two ends; the note never repeats it.
+      entries.push({ count: Number(/([0-9]+)/.exec(title)?.[1]), title, note });
+    }
+    console.log(JSON.stringify(entries, null, 1));
+
+    // **Both sides of the threshold, in one household.** Its two workers have
+    // runs of different lengths, which is what makes four-against-five
+    // assertable here rather than in two tests of one card each.
+    const long = entries.filter((entry) => entry.count > 4);
+    const short = entries.filter((entry) => entry.count > 1 && entry.count <= 4);
+    expect(long.length, JSON.stringify(entries)).toBeGreaterThan(0);
+
+    for (const { count, title, note } of long) {
+      const named = monthsNamed(note);
+      expect(named, note).toHaveLength(2);
+      const [first, last] = named;
+      // Inclusive, so a span of one month is 1: the two ends have to be able
+      // to hold every month the title counted.
+      const span = (last.year - first.year) * 12 + (last.month - first.month) + 1;
+      expect(span, `${title} — ${note}`).toBeGreaterThanOrEqual(count);
+      // And not a span the count could not have come from: two months picked
+      // out of the middle of the run would leave the count stranded outside
+      // them, and would otherwise read perfectly.
+      expect(span, `${title} — ${note}`).toBeLessThan(count * 2);
+      // The length is the whole point of the cap. Sixteen month names run past
+      // 190 characters; the sentence around the two ends is under 90.
+      expect(note.length, note).toBeLessThan(120);
+    }
+
+    // Four or fewer is still named one by one, which is the other half of the
+    // rule: the cap is a threshold and not a replacement.
+    for (const { count, note } of short) {
+      expect(monthsNamed(note), note).toHaveLength(count);
+    }
+
+    await unconfirmed.first().screenshot({ path: "test-results/alerts-month-span.png" });
+  });
+
   test("one such month is drawn as one month, in the singular", async ({ page }) => {
     // Ten days into February 2026: of the four the seed confirmed, January
     // alone has ended, so the card stands for one month and says what it always
@@ -557,6 +644,70 @@ test.describe("the opening screen's blocker strip (specs.md item 27)", () => {
       .click();
     await expect(page).toHaveURL(/\/alerts$/);
     await expect(owed).toHaveCount(1);
+  });
+
+  /**
+   * At one column the strip is the first blockage and a count (item 27).
+   *
+   * Scenario: the same household, whose `/alerts` lists more than four
+   * blockages, read at 390×844 and then at 1280 without reloading.
+   *
+   * Expected: one card drawn at 390 and four at 1280, and the count beside it
+   * is every blockage past the one drawn — so the two widths name the same
+   * total between them. Four cards are about 280px of a phone's 844, and the
+   * calendar the screen exists to show starts below them.
+   *
+   * What it would catch: the fold decided in JavaScript off a measured width,
+   * which draws four and collapses to one on hydration; and either count left
+   * behind when the other changes, which is how a strip comes to say "ועוד 3"
+   * above three cards it is already showing.
+   */
+  test("folds to the first blockage at one column, and counts the rest", async ({ page }) => {
+    await useHousehold(page, SPEC, "strip-folded");
+
+    await page.goto("/alerts");
+    const blockages = await page
+      .locator('[data-role="alert"][data-list="blockage"] [data-role="alert-title"]')
+      .allInnerTexts();
+    expect(blockages.length).toBeGreaterThan(4);
+
+    await page.goto("/");
+    const cards = page.locator('[data-role="blocker"]');
+    const folded = page.locator('[data-role="blockers-more-folded"]');
+    const wide = page.locator('[data-role="blockers-more"]');
+
+    // Visible and not present: both counts are in the markup at both widths,
+    // which is the whole point — the fold is CSS and nothing re-renders.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(cards.first()).toBeVisible();
+    expect(await cards.evaluateAll((all) => all.filter((el) => el.checkVisibility()).length)).toBe(1);
+    await expect(folded).toBeVisible();
+    await expect(wide).toBeHidden();
+    // The one card drawn is the first of the four, and the count is everything
+    // behind it: 1 + the count = every blockage the page lists.
+    expect(await cards.first().locator('[data-role="blocker-title"]').innerText()).toBe(
+      blockages[0],
+    );
+    await expect(folded).toContainText(String(blockages.length - 1));
+    await page.screenshot({ path: "test-results/home-blocker-strip-folded.png" });
+
+    // **The month the screen exists to show begins inside the first screen.**
+    // `[data-season]` is the band the calendar is drawn under
+    // (`home-screen.spec.ts`). Measured and not merely "visible": four cards
+    // stack to about 280px on a 390px column, which is a third of the phone's
+    // height spent before the calendar starts.
+    const calendarTop = await page
+      .locator("[data-season]")
+      .first()
+      .evaluate((el) => el.getBoundingClientRect().top);
+    console.log("calendar top at 390px:", calendarTop);
+    expect(calendarTop).toBeLessThan(844);
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    expect(await cards.evaluateAll((all) => all.filter((el) => el.checkVisibility()).length)).toBe(4);
+    await expect(wide).toBeVisible();
+    await expect(folded).toBeHidden();
+    await expect(wide).toContainText(String(blockages.length - 4));
   });
 });
 

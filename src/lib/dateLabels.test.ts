@@ -99,6 +99,39 @@ describe("the months one alert is about (specs.md item 27)", () => {
       ]),
     ).toBe("יוני 2026, אוגוסט 2026");
   });
+
+  it("names four months one by one and five by their two ends", () => {
+    // The threshold item 27 states, asserted on both sides of it: four is a
+    // list and five is a span. The expected strings are the two shapes the
+    // item describes, written out here rather than read back off the
+    // function — May, June, July, August is what "names every one" means, and
+    // "מ־… עד …" is what "names the earliest and the latest" means.
+    const from = (count: number) =>
+      Array.from({ length: count }, (_, at) => ({ year: 2025, month: 5 + at }));
+
+    expect(monthListLabel(from(4))).toBe("מאי 2025, יוני 2025, יולי 2025, אוגוסט 2025");
+    expect(monthListLabel(from(5))).toBe("מ־מאי 2025 עד ספטמבר 2025");
+  });
+
+  it("names the earliest and the latest, whatever order they arrive in", () => {
+    // The list reads the months out in item 27's order and not in a sort, so a
+    // span built from the array's first and last entries would name whichever
+    // two happened to sit at its ends. Fourteen months of a household coming
+    // back after a year, with the earliest and the latest buried inside.
+    const months = [
+      { year: 2026, month: 3 },
+      { year: 2026, month: 6 },
+      { year: 2025, month: 5 },
+      { year: 2025, month: 12 },
+      { year: 2026, month: 1 },
+    ];
+
+    expect(monthListLabel(months)).toBe("מ־מאי 2025 עד יוני 2026");
+  });
+
+  it("says nothing about a span it was given no months for", () => {
+    expect(monthListLabel([])).toBe("");
+  });
 });
 
 describe("a date outside the month on screen", () => {

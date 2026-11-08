@@ -1709,6 +1709,11 @@ export const he = {
     settingsLink: "להגדיר אילו תזכורות לקבל",
     /** Beside "הצג הכל", where a short list leaves the rest to the page. */
     more: (count: number): Said => ["ועוד ", { value: String(count) }],
+    /** The two ends an entry of more than four months is named by
+     * (`monthListLabel`, item 27). It says how far the months reach and not
+     * how many there are, because the entry's own title already counts them
+     * and a span said twice in two adjacent lines reads as two facts. */
+    monthSpan: (first: string, last: string) => `מ־${first} עד ${last}`,
     /** The pop-up the link opens: the warning kinds and nothing else. */
     reminders: {
       title: "אילו תזכורות לקבל",

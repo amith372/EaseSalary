@@ -1,4 +1,4 @@
-import { fromIsoDate, SATURDAY } from "@/lib/dates";
+import { compareMonth, fromIsoDate, SATURDAY } from "@/lib/dates";
 import { he } from "@/lib/i18n/he";
 import type { IsoDate, YearMonth } from "@/lib/types";
 
@@ -51,15 +51,38 @@ export function coveredMonthsLabel(months: readonly YearMonth[]): string {
   return `${monthLabel(first)} – ${monthLabel(last)}`;
 }
 
+/** How many months an entry names one by one before it is named by its two
+ * ends instead (item 27). */
+const NAMED_IN_FULL = 4;
+
 /**
- * "מאי 2025, יוני 2025, יולי 2025" — the months one alert is about (item 27).
+ * "מאי 2025, יוני 2025, יולי 2025" — the months one alert is about (item 27),
+ * or "מ־מאי 2025 עד יוני 2026" where there are more than four of them.
  *
- * Every month is named rather than the run's two ends, which is what
- * `coveredMonthsLabel` above gives a quarter: the months an alert gathers need
- * not be contiguous — a month confirmed between two that were not leaves a gap
- * — and a range would claim a month that is not on the card.
+ * Up to four, every month is named rather than the run's two ends, which is
+ * what `coveredMonthsLabel` above gives a quarter: the months an alert gathers
+ * need not be contiguous — a month confirmed between two that were not leaves
+ * a gap — and a range would claim a month that is not on the card.
+ *
+ * **Past four it is the two ends**, because a household returning to the
+ * application after a year puts fourteen month names in one sentence, which is
+ * a note nobody reads to its end and which no screen has room for. The entry's
+ * own title counts the months, so a reader comparing thirteen against a
+ * fourteen-month span can still see that one of them is missing — which is the
+ * whole of what the list was protecting and the only part a cap can keep.
  */
 export function monthListLabel(months: readonly YearMonth[]): string {
+  // **The earliest and the latest, and not the first and the last.** The order
+  // the months arrive in is the order the list above reads them out in, which
+  // is item 27's and not a sort; the two ends of a span have to be its ends
+  // whatever that order turns out to be.
+  const sorted = [...months].sort(compareMonth);
+  const first = sorted[0];
+  const last = sorted[sorted.length - 1];
+  if (first === undefined || last === undefined) return "";
+  if (sorted.length > NAMED_IN_FULL) {
+    return he.alerts.monthSpan(monthLabel(first), monthLabel(last));
+  }
   return months.map(monthLabel).join(", ");
 }
 

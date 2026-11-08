@@ -80,7 +80,10 @@ import type {
  * cards sits above the columns whenever there is one, and is not drawn at all
  * when there is none. They are the first four blockages
  * `/alerts` lists, phrased once on the server, each leading where its card
- * there does; the rest are counted beside a link to the page.
+ * there does; the rest are counted beside a link to the page. **At one column
+ * it is the first blockage alone**, with the three behind it counted among
+ * that rest (item 27) — four cards and the month below them do not both fit on
+ * a phone.
  *
  * **Nothing reads a clock**: `today` is handed down by the route, so server and
  * browser agree on it.

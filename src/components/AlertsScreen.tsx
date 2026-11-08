@@ -171,7 +171,7 @@ function OpenCard({ card }: { card: AlertCard }) {
             </span>
           )}
         </div>
-        <span className="text-body font-light text-ink-mute text-pretty">
+        <span data-role="alert-note" className="text-body font-light text-ink-mute text-pretty">
           <Sentence said={card.note} />
         </span>
         {/* **What it costs if nobody acts, under the note and above the law**

@@ -27,6 +27,39 @@ import { formatDays } from "@/lib/money";
 import { returningTo } from "@/lib/pickerReturn";
 import type { YearMonth } from "@/lib/types";
 
+/** The count and the way to the page, said the same way at either width.
+ *
+ * Written once because the strip says it twice — the two counts differ and the
+ * sentence around them does not. */
+function MoreBlockers({
+  role,
+  count,
+  className,
+}: {
+  /** Two roles and not one, because the two lines count different things: the
+   *  folded one counts every blockage past the first, the other every blockage
+   *  past the fourth. A test asking for one must not be handed the other. */
+  role: "blockers-more" | "blockers-more-folded";
+  count: number;
+  className: string;
+}) {
+  return (
+    <p data-role={role} className={`items-center gap-2 text-body ${className}`}>
+      <Sentence said={he.alerts.more(count)} />
+      <span aria-hidden="true" className="text-ink-faint">
+        ·
+      </span>
+      <Link
+        href="/alerts"
+        prefetch={false}
+        className={`${touchTargetClass} font-medium text-forest hover:underline hover:underline-offset-4`}
+      >
+        <span dir="auto">{he.header.bell.showAll}</span>
+      </Link>
+    </p>
+  );
+}
+
 /** What stops the month being calculated correctly, first (specs.md item 27).
  *
  * `heading` is the level, not a style: the strip leads the home screen, so its
@@ -40,14 +73,24 @@ export function Blockers({
   heading?: "h1" | "h2";
 }) {
   if (blockages.shown.length === 0) return null;
+  // **The two counts, which are the same fact folded two ways** (item 27). At
+  // one column only the first card is drawn, so everything behind it is
+  // counted: the three the strip is holding plus whatever the page still has.
+  // At `sm` and wider the four are drawn and only the page's rest is counted.
+  const pastTheFirst = blockages.shown.length - 1 + blockages.more;
   return (
       <section aria-labelledby="home-blockers" className="flex flex-none flex-col gap-1.5">
         <Heading id="home-blockers" dir="auto" className="text-body font-semibold text-ink-warm">
           {he.status.needsAttention}
         </Heading>
         <ul className="grid items-start gap-2.5 sm:grid-cols-2">
-          {blockages.shown.map((card: FirstOf["shown"][number]) => (
-            <li key={card.id} className="min-w-0">
+          {blockages.shown.map((card: FirstOf["shown"][number], at: number) => (
+            /* **One card at one column, and four from `sm` up** — four cards
+               and the month below them do not both fit on a phone (item 27).
+               Hidden in CSS and never by a measured width: a strip whose
+               length was decided in JavaScript would draw four and collapse
+               to one on hydration. */
+            <li key={card.id} className={`min-w-0 ${at === 0 ? "" : "hidden sm:block"}`}>
               <Card
                 radius="sm"
                 data-role="blocker"
@@ -79,20 +122,11 @@ export function Blockers({
             </li>
           ))}
         </ul>
+        {pastTheFirst > 0 ? (
+          <MoreBlockers role="blockers-more-folded" count={pastTheFirst} className="flex sm:hidden" />
+        ) : null}
         {blockages.more > 0 ? (
-          <p data-role="blockers-more" className="flex items-center gap-2 text-body">
-            <Sentence said={he.alerts.more(blockages.more)} />
-            <span aria-hidden="true" className="text-ink-faint">
-              ·
-            </span>
-            <Link
-              href="/alerts"
-              prefetch={false}
-              className={`${touchTargetClass} font-medium text-forest hover:underline hover:underline-offset-4`}
-            >
-              <span dir="auto">{he.header.bell.showAll}</span>
-            </Link>
-          </p>
+          <MoreBlockers role="blockers-more" count={blockages.more} className="hidden sm:flex" />
         ) : null}
       </section>
   );
