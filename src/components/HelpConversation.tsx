@@ -14,6 +14,7 @@ import { Card } from "@/components/Card";
 import { primaryButtonClass } from "@/components/Field";
 import { HelpAnswer } from "@/components/HelpAnswer";
 import { HelpStaged } from "@/components/HelpStaged";
+import { Chip } from "@/components/Chip";
 import { Chevron, SearchGlyph } from "@/components/icons";
 import { instructionIn } from "@/lib/help/gesture";
 import { bestReach, narrowTopics, saysNothing, type Reach } from "@/lib/help/match";
@@ -343,16 +344,29 @@ export function HelpConversation({
       >
         {side === "ask" ? (
           turns.length === 0 ? (
-            <p
-              dir="auto"
+            /* **Where the first answer will be drawn, not floating mid-air.**
+               `m-auto` centred it in the scroller, so it sat in a void with the
+               tabs far above it and the field far below; the turns that replace
+               it start at the top of this column, and an opener standing there
+               is the empty state of the thread rather than a notice beside it.
+               `mx-auto` keeps the column centred and drops only the vertical
+               half. */
+            <div
               data-role="help-opener"
               className={[
-                "m-auto max-w-[46ch] text-center font-light text-ink-quiet text-pretty",
+                "mx-auto flex max-w-[46ch] flex-col items-center gap-2.5 text-center font-light text-ink-quiet text-pretty",
                 compact ? "text-body" : "text-lead",
               ].join(" ")}
             >
-              {words.ask.examples}
-            </p>
+              <p dir="auto">{words.ask.examplesLead}</p>
+              <span className="flex flex-wrap justify-center gap-2">
+                {words.ask.examples.map((example) => (
+                  <Chip key={example} onClick={() => search(example)}>
+                    <span dir="auto">{example}</span>
+                  </Chip>
+                ))}
+              </span>
+            </div>
           ) : (
             turns.map((turn, index) => (
               <Exchange

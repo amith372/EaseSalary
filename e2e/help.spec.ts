@@ -241,6 +241,76 @@ test.describe("the help screen", () => {
       await expect(row.locator('[translate="no"]')).toHaveCount(0);
     }
   });
+
+  /**
+   * The first screen of the assistant offers something to press.
+   *
+   * Scenario: `/help` with nothing asked yet. The opener draws the lead and the
+   * two examples the translations hold; the second is pressed, and then the
+   * same words are typed into the field below.
+   *
+   * Expected: two presses carrying exactly those words; the press asks the
+   * question, so the turn it makes carries them and the opener goes; and the
+   * turn the press made says the same thing as the turn the typing made. The
+   * opener's own top edge sits in the top quarter of the area the answers will
+   * fill, where a centred one would sit near its middle.
+   *
+   * What it would catch: an example wired to another query, to the field
+   * instead of to the question, or to nothing at all — each of which would look
+   * entirely right until pressed; and the examples going back to being quoted
+   * as a sentence, which nothing else here would notice.
+   */
+  test("offers its examples as presses, where the answers will be drawn", async ({
+    page,
+  }) => {
+    await page.goto("/help");
+    const opener = page.locator('[data-role="help-opener"]');
+    const examples = opener.getByRole("button");
+    await expect(examples).toHaveCount(he.help.ask.examples.length);
+    for (const [at, example] of he.help.ask.examples.entries()) {
+      await expect(examples.nth(at)).toHaveText(example);
+      // An action and not a choice, so it reports no pressed state at all:
+      // `aria-pressed="false"` on a control that toggles nothing announces a
+      // state nobody can reach (`Chip`).
+      await expect(examples.nth(at)).not.toHaveAttribute("aria-pressed", /.*/);
+    }
+
+    // Measured rather than eyeballed: the thread's own box against the
+    // opener's, so a return to `m-auto` fails here and not in a screenshot
+    // nobody compares. `centred` is where the top edge would be with the
+    // vertical half of `m-auto` back — the distance the finding is about.
+    const placing = await page.evaluate(() => {
+      const body = document
+        .querySelector('[data-role="help-body"]')!
+        .getBoundingClientRect();
+      const open = document
+        .querySelector('[data-role="help-opener"]')!
+        .getBoundingClientRect();
+      return {
+        fromTop: open.top - body.top,
+        centred: (body.height - open.height) / 2,
+      };
+    });
+    // There is a void for it to have floated in, so the measurement means
+    // something; and the opener is at the top of it rather than in its middle.
+    expect(placing.centred).toBeGreaterThan(40);
+    expect(placing.fromTop).toBeLessThan(placing.centred / 4);
+
+    const example = he.help.ask.examples[1];
+    await examples.nth(1).click();
+    await expect(
+      page.locator('[data-row="turn-1"] [data-role="help-asked"]'),
+    ).toHaveText(example);
+    await expect(opener).toHaveCount(0);
+
+    // Typed, the same words make the same turn — which is what "a press and
+    // not a quotation" means: the chip asks the question rather than filling
+    // the field with it.
+    await ask(page, example);
+    const pressed = await page.locator('[data-row="turn-1"]').innerText();
+    const typed = await page.locator('[data-row="turn-2"]').innerText();
+    expect(typed).toBe(pressed);
+  });
 });
 
 test.describe("the way in to it", () => {

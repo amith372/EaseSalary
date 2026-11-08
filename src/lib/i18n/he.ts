@@ -820,8 +820,12 @@ export const he = {
       placeholder: "לכתוב כאן שאלה על החשבון או על האתר",
       submit: "לחפש",
       /** Under the field, as the artboard draws it. The two examples are
-       * topics' own questions, shortened. */
-      examples: 'אפשר לכתוב בשפה חופשית — "כמה ימי חופשה נשארו", "איך מזינים מקדמה".',
+       * topics' own questions, shortened, and each is **a press and not a
+       * quotation**: a question the reader has to copy out by hand is a
+       * question most of them will not ask. The lead keeps its dash, which is
+       * what introduces them. */
+      examplesLead: "אפשר לכתוב בשפה חופשית —",
+      examples: ["כמה ימי חופשה נשארו", "איך מזינים מקדמה"],
       /** Empties the field and puts the whole list back. */
       clear: "לנקות",
       /**

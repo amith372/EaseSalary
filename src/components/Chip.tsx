@@ -29,7 +29,14 @@ export function Chip({
   children,
   ...rest
 }: {
-  selected: boolean;
+  /**
+   * Whether this chip is the chosen one. **Omitted, the chip is an action and
+   * not a choice** — the help panel's example questions ask something rather
+   * than standing for a state — and it then reports no pressed state at all,
+   * because `aria-pressed="false"` on a control that toggles nothing announces
+   * a state nobody can reach.
+   */
+  selected?: boolean;
   onClick: () => void;
   /** This chip's own change is on its way to the store, so this chip is what
    * says so — not the card around it (`busyAttrs` in `Field.tsx`). */
