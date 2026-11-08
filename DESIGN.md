@@ -743,6 +743,26 @@ own header, beside the spec items that decide them.
 It has no artboard. It is built from the tokens, and its wordmark is the top
 bar's: the v4 mark beside the name.
 
+- **The two fields and the submit button stand at one height, 44px — a floor
+  and not a fixed height.** It is the one screen where boxes of a single width
+  stack, and a corner is read against the box that carries it: at 39px, 39px
+  and 46px, one 16px token read as 82%, 82% and 70% of a pill — two shapes from
+  a 5px difference in height. Equal heights make the token draw one shape, and
+  44px is the figure WCAG 2.5.8 counts a pointer target in. It is a minimum
+  because the spacing scale is absolute pixels: pinned at 44 the button clipped
+  its own label at a 32px root font size, so each box agrees at the ordinary
+  size and grows past it when the words do. The card keeps a container's
+  corner, 20px over 344px, and is not asked to match a control's.
+- **The column is 480px and the card is centred in it.** At 368px the card read
+  as a small object in a large empty field: the largest empty rectangle of a
+  1440×900 first screen measured 530×900, 36.8% of it. Widening the column and
+  taking the heading to `title` brings that to 480×900, **33.3%, which is what
+  a centred card can pay** — the band either side is the shape itself, and only
+  content spanning the width would close it. The user chose this on 2026-11-08
+  over standing the wordmark and the lead beside the card from `lg` up, which
+  measured 19%. A phone is unchanged: the column has never been its limit
+  there, where the figure is 22.5% below the card.
+
 ### The help screen (`עזרה`)
 
 | Departure | Why |

@@ -193,6 +193,82 @@ test.describe("signed out", () => {
     await deleteAccount(id);
   });
 
+  /**
+   * **The three boxes of one width read as one shape** (stage 20.3;
+   * `prd/design-review.md` P4-03).
+   *
+   * Scenario: `/sign-in` signed out, at 1440x900 and at 390x844. The email
+   * field, the password field and the submit button are the only place in this
+   * application where boxes of a single width stand one above the other.
+   *
+   * Expected: all three the same height and the same corner. The figures are
+   * the review's, not this code's: at 39px, 39px and 46px against one 16px
+   * token they read as 82%, 82% and 70% of a pill, which is one token drawing
+   * two shapes. A corner is read against the box that carries it, so the
+   * answer is the shared height and the assertion is of their agreement rather
+   * than of any one number.
+   *
+   * What it would catch: a padding change to either control that puts the
+   * heights apart again -- the defect itself, which no screenshot asserts and
+   * which looks like nothing in a diff.
+   */
+  test("sets the stacked fields and the button to one height and one corner", async ({
+    page,
+  }) => {
+    for (const [width, height] of [
+      [1440, 900],
+      [390, 844],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/sign-in");
+
+      const boxes = await page.evaluate(() =>
+        [
+          '[data-field="email"]',
+          '[data-field="password"]',
+          'button[type="submit"]',
+        ].map((selector) => {
+          const el = document.querySelector(selector)!;
+          const rect = el.getBoundingClientRect();
+          return {
+            height: Math.round(rect.height),
+            width: Math.round(rect.width),
+            radius: getComputedStyle(el).borderTopLeftRadius,
+          };
+        }),
+      );
+
+      const [email, password, button] = boxes;
+      expect(password, `${width}px`).toEqual(email);
+      expect(button, `${width}px`).toEqual(email);
+      // 44px is what WCAG 2.5.8 counts a pointer target in, and the height the
+      // three agree on is that one rather than whichever the padding fell to.
+      expect(email.height, `${width}px`).toBe(44);
+    }
+
+    // **And the shared height is a floor, not a ceiling.** The spacing scale
+    // is absolute pixels, so a box pinned at 44 cannot grow with the words in
+    // it: at a 32px root the button's own label was clipped inside it, which
+    // is a vertical failure and so invisible to the sideways measurement in
+    // `root-font-size.spec.ts`. Each box is asked to hold its words, not to
+    // keep its size.
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "32px";
+    });
+    await page.waitForTimeout(200);
+    const clipped = await page.evaluate(() =>
+      [
+        '[data-field="email"]',
+        '[data-field="password"]',
+        'button[type="submit"]',
+      ].filter((selector) => {
+        const el = document.querySelector(selector)!;
+        return el.scrollHeight > Math.ceil(el.getBoundingClientRect().height) + 1;
+      }),
+    );
+    expect(clipped).toEqual([]);
+  });
+
 });
 
 /**

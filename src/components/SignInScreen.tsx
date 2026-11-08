@@ -10,6 +10,26 @@ import { supabaseInBrowser } from "@/lib/supabase/client";
 import { isAuthRetryableFetchError, type AuthError } from "@supabase/supabase-js";
 
 /**
+ * **The height the three stacked boxes share**, so that one radius token draws
+ * one shape.
+ *
+ * This is the only screen where boxes of a single width stand one above the
+ * other, and a corner is read against the box that carries it: at 39px the
+ * fields' `radius-card-sm` read as 82% of a pill and the 46px button as 70%, so
+ * two controls at one token read as two shapes. Equal heights make them one.
+ *
+ * 44px is the figure WCAG 2.5.8 counts a pointer target in, which `--spacing`
+ * already pins `min-w-11` at for the same reason.
+ *
+ * **A floor and not a height.** The spacing scale is absolute pixels on
+ * purpose, so a box fixed at 44 cannot grow with the words in it: with the
+ * reader's own font size at 32px the button's label was clipped inside it,
+ * measured. As a minimum each box still agrees at the ordinary size and each
+ * grows past it when the words do.
+ */
+const stackedBoxClass = "min-h-11";
+
+/**
  * The first screen the application has.
  *
  * **It draws no nav and sits outside the shell**: a person who can see the bar
@@ -197,7 +217,15 @@ export function SignInScreen({
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-ground px-4 py-10">
-      <div className="w-full max-w-92">
+      {/* **The column the whole screen is**, 480px rather than 368.
+          A 368px card centred in 1440 read as a small object in a large empty
+          field: the biggest empty rectangle of the first screen measured
+          530x900, 36.8% of it (`prd/design-review.md` P6-06). Widening the
+          column is the half of that a centred card can pay — the user chose it
+          on 2026-11-08 over standing the mark beside the card at a desktop
+          width — and `DESIGN.md` carries what is left. A phone is unchanged,
+          where the column has never been the limit. */}
+      <div className="w-full max-w-120">
         {/* The wordmark as the top bar draws it, which is the mark this
             screen is the first to show. */}
         <div className="flex items-center justify-center gap-2.25 text-ink">
@@ -214,8 +242,10 @@ export function SignInScreen({
           {he.signIn.lead}
         </p>
 
-        <Card radius="md" className="mt-6 px-6 py-6">
-          <h1 dir="auto" className="text-section font-semibold text-ink">
+        <Card radius="md" className="mt-6 px-6 py-7 sm:px-8 sm:py-8">
+          {/* `title`, which is the step `DESIGN.md` records this screen at and
+              the one the wider card has the room for. */}
+          <h1 dir="auto" className="text-title font-semibold text-ink">
             {title}
           </h1>
 
@@ -233,7 +263,7 @@ export function SignInScreen({
                 dir="ltr"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                className={`${inputClass} text-start`}
+                className={`${inputClass} ${stackedBoxClass} text-start`}
                 data-field="email"
               />
             </label>
@@ -250,7 +280,7 @@ export function SignInScreen({
                 dir="ltr"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                className={`${inputClass} text-start`}
+                className={`${inputClass} ${stackedBoxClass} text-start`}
                 data-field="password"
               />
               {mode === "signUp" ? (
@@ -294,7 +324,7 @@ export function SignInScreen({
               type="submit"
               {...busyAttrs(
                 working,
-                "mt-1 rounded-card-sm bg-forest px-6 py-2.75 text-lead font-semibold text-surface transition-colors hover:bg-forest-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest",
+                `mt-1 rounded-card-sm bg-forest px-6 py-2 text-lead font-semibold text-surface transition-colors hover:bg-forest-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest ${stackedBoxClass}`,
               )}
             >
               <span dir="auto">
