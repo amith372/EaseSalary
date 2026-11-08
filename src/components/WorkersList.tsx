@@ -103,7 +103,7 @@ export function WorkersList({
     /* The artboard's narrower measure, which `/payments` already takes: a page
        of facts read across the shell's full 1320px is a line the eye loses on
        the way back. */
-    <div className="mx-auto flex w-full max-w-[860px] min-w-0 flex-col gap-6 sm:gap-7.5">
+    <div className="mx-auto flex w-full max-w-page min-w-0 flex-col gap-6 sm:gap-7.5">
       <div className="flex min-w-0 flex-col gap-1.5">
         {/* The tab's own icon, beside the heading rather than inside it — see
             `PaymentsScreen` for why the distinction matters under `dir="auto"`. */}

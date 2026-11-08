@@ -153,7 +153,7 @@ export function SettingsScreen({
   ).map((name) => he.workers.profile.terms[numberWords[name]].label);
 
   return (
-    <div className="mx-auto flex w-full max-w-[820px] min-w-0 flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-page min-w-0 flex-col gap-6">
       <div className="flex flex-col gap-1.5">
         {/* The tab's own icon, beside the heading rather than inside it — see
             `PaymentsScreen` for why the distinction matters under `dir="auto"`. */}

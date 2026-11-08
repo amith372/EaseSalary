@@ -22,6 +22,8 @@ every file; this holds the look, and the places the code departs from the canvas
 - **Elevation is three steps and never a pure black:** `rest` for something lifted a hair off what is behind it, `raised` for something floating over the page, `panel` for an open panel over it. They are written in the application's own ink, because black in a warm palette reads as a hole rather than as a shadow. `shadow-day-ring` is not a step of the scale — it marks the day the sheet below is about, and it lives in `globals.css` because that is where a shadow of the system is written.
 - Type: Assistant for UI; Gveret Levin only for the band's hand-written slogan.
 - **The type scale is seven steps and a size is never stated outside it:** `meta` 12px, `body` 14px, `lead` 16px, `section` 19px, `title` 24px, `display` 32px, `figure` 42px — in `rem` in `globals.css`, where each carries the role it fills. **A title may drop one step at one column** (`display` to `title`, `title` to `section`), which the `h1` of `/help`, `/reports`, `/workers`, a worker's own page and the before-export question all do. **It is available to a title and not required of one:** `/alerts`, `/settings`, `/settings/holidays`, `/payments` and `/sign-in` hold `title` at every width and `/month/payslip` holds `display`, left so by the user on 2026-10-22, when the scale reached the code. What a screen never decides is the size itself. The steps come from the canonical artboard's own census and are drawn there; Tailwind's `xs`/`sm`/`base`/… are cleared, so a size the scale does not hold cannot be named at all. Nothing is set below `meta`.
+- **A screen is one of three widths, and never a figure of its own:** `shell` 1320px is the frame every screen is laid inside, `page` 880px is a screen of one column, `focus` 620px is a screen asking one thing at a time. They are `--container-*` tokens in `globals.css`, so a screen names the job and not the number. There were seven widths — 1320, 880, 860, 820, 780, 760, 620 — five of them within 120px of each other, which is a difference no reader can see and so was never a decision. A screen that needs a fourth carries its reason beside it, and `/month/payslip`'s tint card is the one that does.
+- **A column of amounts ends on one vertical.** `SummaryRow` reserves the figure's cell (`min-w-22` at the payslip's size, `min-w-19` at the summary's), so an amount sits against the ₪ end of the column rather than against the start of its own digits: before it, four amounts on the payslip shared their first digit and `400 ₪` ended 14.7px inside them. With tabular figures a shared ₪ end puts every units digit on one line too. The reserve is absolute pixels for the same reason `--spacing` is: in `ch` it would grow with a raised root font size and take the row's words with it, and past the ordinary size the words are what the reader asked for.
 - **The words scale and the gaps hold.** `--spacing` is `4px` in `globals.css` and never `rem`, which is the other half of the type scale above being `rem`: a reader who raised their browser's default font size is asking for larger words, and a gap that grew with them would widen the layout instead — measured at 390px with the root at 32px, 104px of sideways scroll on eight screens and up to 163 on the rest. `4px` is what Tailwind's `0.25rem` already resolved to at the default root, so **nothing moves at 100%**, and `min-w-11` stays the 44 CSS pixels WCAG 2.5.8 counts a pointer target in. A width, a gutter or a fixed column is therefore never stated in `rem`; a **text measure** still is, in `ch`, because that is a count of characters and not a length. Three screens' own unshrinkable boxes are what remains, and the phone pass pays them — `e2e/root-font-size.spec.ts` holds each one's figure as a ceiling.
 - RTL, bidi isolation, `dir="auto"`, `translate="no"`: CLAUDE.md "Code conventions".
 - **The artboards are lettered in the feminine throughout; the screens are not.** Copy read off the canvas is inflected through `workerWords(gender)` before it is written down (CLAUDE.md "Code conventions"), so an artboard's `בדף שלה` is not a licence to ship it.
@@ -278,6 +280,15 @@ folded sheet.
 
 ### The payslip
 
+- **The headline tint card is as wide as the figures in it, not as wide as the
+  column.** A ברוטו is drawn only where something was withheld and a נטו only
+  where both happened, so the ordinary month puts one label and one figure in
+  that card: stretched to the column it left about 690px of empty tint beside
+  them, which reads as columns that failed to load rather than as columns the
+  month does not have. It is `self-start` and not a width, so the month that
+  has all three still fills the column, and the rule that decides which levels
+  are drawn is untouched.
+
 - Its rows are drawn a step larger than the home screen's (`SummaryRow`
   `size="sheet"`), but a line keeps the light weight and only a subtotal or a
   level is bold. The artboard draws a line bold and its subtotal smaller than
@@ -492,6 +503,14 @@ folded sheet.
   wear it and the column keeps `aria-busy` alone.
 
 ### The home screen
+
+- **The three columns end on one line at `xl`.** The rail's content is shorter
+  than the calendar's, and left to its own height it ended 302px above the
+  other two, which reads as a column that stopped rather than one that is
+  done. The rail takes the row's height and the way to the export sits at its
+  foot. **The balances card above it is not stretched**: a card holding space
+  it has nothing to put in is the defect the payslip's tint card had, so what
+  ends on the line is the column and not the card.
 
 - **The screen's `h1` goes to whatever leads it**, rather than a heading being
   added: the blocker strip where it is drawn (`specs.md` item 27 puts what

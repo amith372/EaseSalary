@@ -131,7 +131,7 @@ export function HolidayPickerScreen({
   const { year: state } = entry;
 
   return (
-    <div className="mx-auto flex w-full max-w-[860px] min-w-0 flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-page min-w-0 flex-col gap-4">
       <div className="flex min-w-0 flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <div className="flex min-w-0 flex-col gap-1.5">
           <h1 className="text-title leading-[1.2] font-bold tracking-[-0.02em]">

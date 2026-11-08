@@ -224,7 +224,7 @@ export function ReportsScreen({ household }: ReportsScreenProps) {
        landmark, and a second one nested inside it leaves a screen reader with
        two "main content" regions and the skip link pointing at the outer. */
     <div className="flex min-w-0 flex-1 justify-center pb-6">
-      <div className="flex w-full max-w-[880px] min-w-0 flex-col gap-7.5">
+      <div className="flex w-full max-w-page min-w-0 flex-col gap-7.5">
         <section className="flex flex-col gap-1.5">
           {/* The tab's own icon, beside the heading rather than inside it — see
               `PaymentsScreen` for why that matters under `dir="auto"`. */}

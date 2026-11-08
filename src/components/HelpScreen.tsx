@@ -27,7 +27,7 @@ export function HelpScreen({
        of the conversation as it is in the panel (`HelpConversation`): in a
        column that grew with its content the box would sit under the last
        answer and move down the page with every question. */
-    <div className="mx-auto flex h-[min(52rem,calc(100dvh-11rem))] min-h-[26rem] w-full max-w-[880px] min-w-0 flex-col gap-7">
+    <div className="mx-auto flex h-[min(52rem,calc(100dvh-11rem))] min-h-[26rem] w-full max-w-page min-w-0 flex-col gap-7">
       <section className="flex flex-none flex-col gap-1.5">
         <h1
           dir="auto"

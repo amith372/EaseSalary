@@ -320,7 +320,7 @@ export function AddWorkerScreen({
       </header>
 
       <main className="flex flex-1 justify-center px-5 pt-12 pb-24 md:px-10">
-        <div className="flex w-full max-w-[620px] flex-col gap-9">
+        <div className="flex w-full max-w-focus flex-col gap-9">
           <Progress step={step} />
 
           {step === 0 ? (

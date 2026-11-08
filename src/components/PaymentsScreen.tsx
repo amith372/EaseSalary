@@ -200,7 +200,7 @@ export function PaymentsScreen({ household, today, record }: PaymentsScreenProps
        every screen 1320px to fill; this one takes the artboard's narrower
        measure, because what is on it is a form and a form read across 1320px is
        a line the eye loses on the way back. */
-    <div className="mx-auto flex w-full max-w-[860px] min-w-0 flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-page min-w-0 flex-col gap-4">
       <div className="flex flex-none flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <div className="flex min-w-0 flex-col gap-1.5">
           {/* The tab's own icon, repeated on the screen it leads to. It sits

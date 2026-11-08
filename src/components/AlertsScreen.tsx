@@ -37,7 +37,7 @@ export function AlertsScreen({ view }: { view: AlertsView }) {
   const seamed = blocking.length > 0 && reminding.length > 0;
 
   return (
-    <div className="mx-auto flex w-full max-w-[780px] min-w-0 flex-col gap-7">
+    <div className="mx-auto flex w-full max-w-page min-w-0 flex-col gap-7">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <div className="flex flex-col gap-1.5">
           <h1 dir="auto" className="text-title leading-[1.2] font-bold tracking-[-0.02em]">

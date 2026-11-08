@@ -552,7 +552,7 @@ export function AppShell({
            the scroller below `md`. */
         className="flex min-h-0 flex-1 scroll-pb-22 justify-center overflow-auto px-4 pt-3 pb-20 md:px-7"
       >
-        <div className="flex w-full max-w-[1320px] min-w-0 flex-col gap-2.5">
+        <div className="flex w-full max-w-shell min-w-0 flex-col gap-2.5">
           {noWorkerYet ? <EmptyHousehold /> : children}
         </div>
       </main>

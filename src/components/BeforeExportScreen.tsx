@@ -169,7 +169,7 @@ export function BeforeExportScreen({
   const shown = entry.months.find((each) => sameMonth(each.month, month));
 
   return (
-    <section className="mx-auto flex w-full max-w-[760px] min-w-0 flex-col gap-5.5 pb-6">
+    <section className="mx-auto flex w-full max-w-page min-w-0 flex-col gap-5.5 pb-6">
       <header className="flex flex-col gap-1.5">
         <span
           dir="auto"

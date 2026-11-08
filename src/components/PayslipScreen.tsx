@@ -196,7 +196,7 @@ export function PayslipScreen({ household }: PayslipScreenProps) {
        landmark, and a second nested inside it leaves a screen reader with two
        "main content" regions and the skip link pointing at the outer. */
     <div className="flex flex-1 justify-center pt-3 pb-7">
-      <div className="flex w-full max-w-[820px] flex-col gap-6.5">
+      <div className="flex w-full max-w-page flex-col gap-6.5">
         <section className="flex flex-wrap items-end justify-between gap-6.5">
           <div className="flex flex-col gap-1">
             <span
@@ -270,10 +270,18 @@ export function PayslipScreen({ household }: PayslipScreenProps) {
           ) : null}
         </section>
 
+        {/* **It is as wide as the figures it holds, and not as wide as the
+            column.** The rule below draws a ברוטו only where something was
+            withheld and a נטו only where both happened, so the ordinary month
+            puts one label and one figure in it: stretched, that left about
+            690px of empty tint beside them, which reads as columns that failed
+            to load rather than as columns the month does not have. `self-start`
+            and not a width, so the month that does have all three still fills
+            the column. */}
         <Card
           tone="tint"
           radius="lg"
-          className="flex flex-wrap items-end gap-8.5 px-8 py-6.5"
+          className="flex flex-wrap items-end gap-8.5 self-start px-8 py-6.5"
           data-role="payslip-tint"
         >
           <div data-role="payslip-headline" className="flex flex-col gap-1">

@@ -38,7 +38,7 @@ import { he } from "@/lib/i18n/he";
  */
 export default function ErrorScreen() {
   return (
-    <div className="mx-auto flex w-full max-w-[860px] min-w-0 flex-col gap-3">
+    <div className="mx-auto flex w-full max-w-page min-w-0 flex-col gap-3">
       <Card
         radius="lg"
         data-role="fault-screen"

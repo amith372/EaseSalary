@@ -199,6 +199,20 @@
   --text-display: 2rem; /* 32px — a month's name, a wizard's question */
   --text-figure: 2.625rem; /* 42px — the month's net, the lead figure of the one screen that states it */
 
+  /* **The three widths a screen is allowed to be**, named for the job rather
+     than measured per screen. There were seven — 1320, 880, 860, 820, 780, 760
+     and 620 — and five of them sat within 120px of each other, which is a
+     difference a reader cannot see and so is not a decision anyone took.
+
+     `shell` is the frame every screen is laid inside; `page` is a screen of
+     one column, whatever it holds; `focus` is a screen asking one thing at a
+     time, where a wide measure would make a short answer look lost. A screen
+     that wants another width needs a reason written beside it, and the
+     payslip's tint card is the one that has one. */
+  --container-shell: 1320px;
+  --container-page: 880px;
+  --container-focus: 620px;
+
   /* Radii, named for what they belong to rather than by size: the artboard
      uses eight, and a scale of xs/sm/md/lg would say nothing about which. */
   --radius-mark: 7px; /* the square beside the wordmark */

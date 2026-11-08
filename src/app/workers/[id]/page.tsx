@@ -65,7 +65,7 @@ export default async function WorkerPage({
   const refused = refusalShown(replayed);
   if (refused !== null) {
     return (
-      <div className="mx-auto flex w-full max-w-[860px] min-w-0 flex-col gap-3">
+      <div className="mx-auto flex w-full max-w-page min-w-0 flex-col gap-3">
         <p className="text-title leading-[1.2] font-bold tracking-[-0.02em] break-words">
           <Bidi>{profile.name}</Bidi>
         </p>

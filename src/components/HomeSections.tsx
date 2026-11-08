@@ -135,7 +135,14 @@ export function BalancesRail({
   );
   return (
     <aside
-      className={`order-3 grid min-w-0 items-start gap-3 ${stated.length === 0 ? "" : "sm:grid-cols-2"} lg:col-span-2 lg:row-start-2 xl:col-span-1 xl:col-start-1 xl:row-start-1 xl:flex xl:flex-col xl:items-stretch`}
+      /* **At `xl` the rail runs to the foot of the columns beside it.** It
+         stands as the third column there, and its content is shorter than the
+         calendar's: left to its own height it ended 302px above the other two,
+         measured at 1440, which reads as a column that stopped rather than one
+         that is done. `self-stretch` gives it the row's height and the
+         balances card takes what is left. Below `xl` it is a row under the
+         columns and has no height to match. */
+      className={`order-3 grid min-w-0 items-start gap-3 ${stated.length === 0 ? "" : "sm:grid-cols-2"} lg:col-span-2 lg:row-start-2 xl:col-span-1 xl:col-start-1 xl:row-start-1 xl:flex xl:flex-col xl:items-stretch xl:self-stretch`}
     >
       {stated.length === 0 ? null : (
         /* `min-w-0` for the same reason as `railLink`: a grid item will not
@@ -272,7 +279,17 @@ export function BalancesRail({
       {/* Exporting is a screen rather than a bare download: the minimum wage
           is confirmed before every export (item 4), and that is where. One
           entry to it on this screen, not two. */}
-      <Link href="/month/export" prefetch={false} className={`${railLink} rounded-card border border-line bg-surface px-3 py-2.75`}>
+      {/* **The foot of the column at `xl`**, where the rail stands beside the
+          calendar: `xl:mt-auto` puts the way to the export on the line the
+          other two columns end on. The balances card above it is left its own
+          height on purpose — a card stretched over space it has nothing to put
+          in reads as a card whose contents failed to arrive, which is the
+          same thing the payslip's tint card was doing. */}
+      <Link
+        href="/month/export"
+        prefetch={false}
+        className={`${railLink} rounded-card border border-line bg-surface px-3 py-2.75 xl:mt-auto`}
+      >
         <span className="flex size-8.5 flex-none items-center justify-center rounded-tab bg-tile-sage text-icon-sage">
           <RailIcon name="sheet" className="size-4" />
         </span>

@@ -84,7 +84,7 @@ export function WorkerProfileScreen({
   const settled = ledger.filter((standing) => standing.outstandingAgorot <= 0);
 
   return (
-    <div className="mx-auto flex w-full max-w-[860px] min-w-0 flex-col gap-6 sm:gap-7">
+    <div className="mx-auto flex w-full max-w-page min-w-0 flex-col gap-6 sm:gap-7">
       <div className="flex min-w-0 flex-wrap items-start gap-x-5.5 gap-y-3">
         <WorkerAvatar size="lg" />
         <div className="flex min-w-[min(15rem,100%)] flex-[1_1_15rem] flex-col gap-1.25">

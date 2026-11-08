@@ -65,7 +65,21 @@ export function SummaryRow({
           ) : null}
         </span>
         <span className="flex flex-none items-center gap-2.25">
-          {value}
+          {/* **The reserve that puts the column's figures on one vertical.**
+              The amount sits at this box's inline start, so its ₪ end — and
+              with tabular figures its units digit — lands on the same line in
+              every row instead of floating by the length of the number:
+              measured on the payslip at 1440, four amounts shared their first
+              digit and `400 ₪` ended 14.7px inside the rest.
+
+              **Absolute pixels and not `ch`**, for the reason `--spacing` is
+              absolute: a reserve in `ch` would grow with a raised root font
+              size and take the row's words with it. Past the ordinary size the
+              figures outgrow the reserve and the column gives the edge up,
+              which is the right way round — the words are what the reader
+              raised the size for. The two figures hold a six-digit amount at
+              each row size. */}
+          <span className={`flex ${sheet ? "min-w-22" : "min-w-19"}`}>{value}</span>
           <WhyButton
             controls={`why-${whyKey}`}
             open={open}
