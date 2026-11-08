@@ -255,6 +255,18 @@ export interface SalaryRepository {
   /** Records the page, replacing any held for the same address rather than
    * being appended beside it — a re-fetch is the page as it now reads. */
   saveCachedPage(page: CachedPage): Promise<void>;
+  /**
+   * When that address was last read, or `null` if it never was.
+   *
+   * **It is the honest form of "is this figure due to be read again".** Asking
+   * the rates table instead — when a row sourced to the page was last written —
+   * answers `null` for as long as the page agrees with a figure already
+   * recorded, because such a read deliberately writes nothing
+   * (`refreshMinimumWage`), and the opening screen would then read the page on
+   * every render. The corpus is written by every read that arrived, so it is
+   * the one record of a read having happened at all.
+   */
+  lastReadPage(url: string): Promise<string | null>;
 
   /**
    * The four identifying numbers, **as sealed bytes and never as numbers**
@@ -603,6 +615,8 @@ export function createInMemoryRepository(
   const fetchedAt = new Map<string, string>();
   let bracketsFetchedAt: string | null = null;
   const cachedPages = new Map<string, CachedPage>();
+  /** When each of those addresses was last read (`lastReadPage`). */
+  const pagesReadAt = new Map<string, string>();
   let switchedOff: WarningKind[] = [];
   // The law's base, which is what a seeded household is valued on: a seed that
   // started anywhere else would be a fixture disagreeing with the migration's
@@ -751,6 +765,11 @@ export function createInMemoryRepository(
       // Keyed by the address, so a re-fetch replaces the page rather than
       // standing beside the way it read last year.
       cachedPages.set(page.url, structuredClone(page));
+      pagesReadAt.set(page.url, new Date().toISOString());
+    },
+
+    async lastReadPage(url) {
+      return pagesReadAt.get(url) ?? null;
     },
 
     async sealedNumbers(workerId) {

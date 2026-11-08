@@ -958,6 +958,16 @@ export function createPostgresRepository(
       raise(error, "could not save the cached page");
     },
 
+    async lastReadPage(url) {
+      const { data, error } = await client
+        .from("cached_pages")
+        .select("fetched_at")
+        .eq("url", url)
+        .maybeSingle();
+      raise(error, "could not read when the page was last read");
+      return (data?.fetched_at as string | undefined) ?? null;
+    },
+
     async lastFetchedBrackets() {
       const { data, error } = await client
         .from("tax_brackets")

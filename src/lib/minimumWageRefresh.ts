@@ -27,6 +27,15 @@ export function minimumWageIsStale(lastFetched: string | null, now: Date): boole
  * this one learned; a failure leaves the table standing, and the pre-export
  * screen then has the user type the figure (item 4's own degradation).
  *
+ * **A read that agrees with a figure already recorded writes nothing, and the
+ * recorded source stands** (the user, 2026-11-07). One primary key — the
+ * household, the key and the effective date — so a write is a replacement, and
+ * rewriting a row the page agrees with would replace where the figure *was*
+ * read from with this address. The family's own workbook is where the seeded
+ * wage came from, and item 4 asks every row to say where it came from, so an
+ * address is recorded only when the page brings a figure or a date the table
+ * does not hold. `confirmMonth` refuses the same write for the same reason.
+ *
  * The rates come back as they now stand, so the caller values the month with
  * the figure it just read.
  */
@@ -43,18 +52,36 @@ export async function refreshMinimumWage(
   if (!fetched.rate.ok) {
     return { rates: stored, failure: fetched.rate.failure.kind };
   }
-  await repository.saveRate(fetched.rate.value);
+  const read = fetched.rate.value;
+  const held = stored.find(
+    (rate) => rate.key === read.key && rate.effectiveFrom === read.effectiveFrom,
+  );
+  // Nothing new, so nothing is written and the row keeps the source it has.
+  // That the page *was* read is recorded by the corpus above, which is what
+  // `lastReadPage` answers and why the staleness check asks it rather than
+  // asking which row was last written.
+  if (held?.value === read.value) {
+    return { rates: stored, failure: null };
+  }
+  await repository.saveRate(read);
   return { rates: await repository.listRates(), failure: null };
 }
 
-/** The home screen's daily check: the refresh, only when the last one is a day
- * old. */
+/**
+ * The home screen's daily check: the refresh, only when the page was last read
+ * a day or more ago.
+ *
+ * **It asks when the page was read and not which row was written**, because a
+ * read that agrees with the figure already recorded writes no row at all — and
+ * a check keyed to the row would then find nothing, call the figure stale on
+ * every render, and read the page once per visit to the opening screen.
+ */
 export async function refreshMinimumWageIfStale(
   repository: SalaryRepository,
   now: Date,
   fetchImpl: typeof fetch = fetch,
 ): Promise<void> {
-  const last = await repository.lastFetched("minimumWage", MINIMUM_WAGE_SOURCE_URL);
+  const last = await repository.lastReadPage(MINIMUM_WAGE_SOURCE_URL);
   if (!minimumWageIsStale(last, now)) return;
   await refreshMinimumWage(repository, fetchImpl);
 }

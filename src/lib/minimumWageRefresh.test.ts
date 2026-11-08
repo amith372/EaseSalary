@@ -87,6 +87,69 @@ describe("the daily read", () => {
     expect(broken.calls).toHaveLength(2);
   });
 
+  /**
+   * **A read that agrees with the figure already recorded writes nothing**, so
+   * where that figure came from survives the read (item 4; the user,
+   * 2026-11-07).
+   *
+   * The seeded 1.4.2026 row holds ₪6,443.85 read from the family's own
+   * workbook, and the saved page publishes that same figure for that same date
+   * — so this is the ordinary case once the table is current, not an edge.
+   *
+   * What it would catch: the write that replaces the row with one sourced to
+   * the page. One primary key, so it is a replacement, and `/settings` would
+   * then say the wage was read from a web page nobody had read it from — on
+   * every row the table ever agreed with, after a single visit to the opening
+   * screen. It is the failure `e2e/before-export.spec.ts` meets the moment the
+   * source answers 200 instead of a bot challenge.
+   */
+  it("leaves a recorded figure and its source alone when the page agrees", async () => {
+    const repository = createInMemoryRepository({ rates: SEEDED_RATES });
+    const before = await repository.listRates();
+    const seeded = before.find(
+      (rate) => rate.key === "minimumWage" && rate.effectiveFrom === "2026-04-01",
+    );
+    // The figures this case rests on, said out loud rather than assumed of the
+    // seed: the page's own ₪6,443.85 from 1.4.2026, and the workbook as the
+    // source the row carries.
+    expect(seeded).toMatchObject({ value: 644385, source: "familyWorkbook" });
+
+    const page = countedFetch(sourcePage);
+    const { failure } = await refreshMinimumWage(repository, page.impl);
+
+    expect(failure).toBeNull();
+    expect(page.calls).toHaveLength(1);
+    expect(await repository.listRates()).toEqual(before);
+  });
+
+  /**
+   * And the read is still recorded as having happened, which is the cost of the
+   * rule above if nothing pays it.
+   *
+   * What it would catch: a staleness check asking which *row* was last written.
+   * Under the rule above an agreeing read writes none, so that check would
+   * answer "never read" for ever and the opening screen would read the page on
+   * every single render — a request to someone else's site per visit, and the
+   * slowest thing on the screen.
+   */
+  it("counts an agreeing read as a read, so the page is not read again that day", async () => {
+    const repository = createInMemoryRepository({ rates: SEEDED_RATES });
+    const page = countedFetch(sourcePage);
+
+    await refreshMinimumWageIfStale(repository, new Date(), page.impl);
+    expect(page.calls).toHaveLength(1);
+
+    await refreshMinimumWageIfStale(repository, new Date(), page.impl);
+    expect(page.calls).toHaveLength(1);
+
+    await refreshMinimumWageIfStale(
+      repository,
+      new Date(Date.now() + DAY),
+      page.impl,
+    );
+    expect(page.calls).toHaveLength(2);
+  });
+
   it("does not take a figure the user confirmed for a read of the page", async () => {
     const repository = createInMemoryRepository({ rates: beforeTheRise() });
     await repository.saveRate({

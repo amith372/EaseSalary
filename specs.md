@@ -180,6 +180,11 @@ a question about one of them is the expensive mistake.
    effective date alone, so a rewrite would replace the address the fetch recorded with the
    confirmation's own source and the first export would take the provenance of every later
    month with it.
+   **גם שליפה שמסכימה עם הסכום שכבר מוחזק אינה כותבת כלום**, מאותה סיבה
+   בכיוון ההפוך: השורה הייתה נכתבת מחדש עם הכתובת שממנה נקראה, והמקור של סכום
+   מזרע — הגיליון של המשפחה עצמה — היה מוחלף בעמוד שאיש לא קרא אותו משם.
+   כתובת נרשמת רק כשהמקור מביא סכום או תאריך תחולה שהטבלה אינה מחזיקה,
+   והעובדה שהמקור נקרא בכלל נשמרת עם טקסט העמוד ולא על השורה.
    **The date stored is the official תאריך תחולה, which is always the first of a
    month.** A rise ordinarily applies from the first of the month after it was published,
    so that employers have time to prepare, and where it applies retroactively the notice
