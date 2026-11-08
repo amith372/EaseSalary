@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import type { Ref } from "react";
 import {
   answerFromAccount,
@@ -169,7 +169,24 @@ export function HelpConversation({
   const [typed, setTyped] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
 
-  const narrowed = useMemo(() => narrowTopics(typed, pages), [typed, pages]);
+  /**
+   * The closed list, narrowed to what has been typed.
+   *
+   * **It matches against a deferred copy of the field and not the field
+   * itself.** `typed` changes on every keystroke, so the memo never hits and
+   * the match would run inside that keystroke's own render — pure string work
+   * over a corpus that widens when the cache arrives, with the caret waiting on
+   * it. Deferred, the field takes the letter immediately and the list catches
+   * up in a render React is allowed to interrupt, which is the right way round:
+   * the one the user is watching is the field.
+   *
+   * **Nothing is read off `narrowed` but the list**, which is why a frame of
+   * lag is affordable here. What the user sends is `typed`, so a question asked
+   * before the list has caught up is still matched against the whole of what
+   * they wrote.
+   */
+  const matching = useDeferredValue(typed);
+  const narrowed = useMemo(() => narrowTopics(matching, pages), [matching, pages]);
 
   /**
    * The newest turn is brought into sight after every ask.

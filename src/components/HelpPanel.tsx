@@ -1,13 +1,38 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { dismissTutorial, loadHelpPages } from "@/app/help/actions";
-import { HelpConversation } from "@/components/HelpConversation";
 import { CloseGlyph, HelpGlyph } from "@/components/icons";
 import { TutorialCard } from "@/components/TutorialCard";
 import { he } from "@/lib/i18n/he";
 import type { CachedPage } from "@/lib/scrape/pageSections";
+
+/**
+ * The conversation, fetched when it is first drawn rather than shipped with
+ * every screen.
+ *
+ * **This panel wraps all twelve application routes**, and the conversation
+ * beneath it is the matcher, the answers, the staging and their two screens —
+ * some three thousand lines that nothing touches until the launcher is pressed.
+ * Statically imported, every screen the household loads paid for them. The
+ * boundary is here and not on the panel itself, which also draws the launcher
+ * and the card of item 32: deferred one level up, the way in to help would be
+ * absent from the server's own HTML and appear a moment after hydration on
+ * every screen.
+ *
+ * `/help` imports it statically, which is right — there the conversation is the
+ * screen.
+ *
+ * **Nothing announces the load.** No screen in this application does, and the
+ * card's own header is drawn around it either way, so the one frame it costs on
+ * a first press is a body that fills rather than a word that flashes.
+ */
+const HelpConversation = dynamic(
+  () => import("@/components/HelpConversation").then((module) => module.HelpConversation),
+  { loading: () => null },
+);
 
 /** The one address the panel's own screen lives at, named once so the link and
  * the route the launcher hides itself on cannot stop agreeing. */

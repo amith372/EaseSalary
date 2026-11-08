@@ -68,28 +68,55 @@ async function householdInvitations(): Promise<Invitation[]> {
 export default async function SettingsPage() {
   await connection();
 
-  const today = await readToday();
+  // Neither needs the other's answer: one reads the date off the request and
+  // the other opens the store.
+  const [today, repository] = await Promise.all([readToday(), getRepository()]);
   const year = fromIsoDate(today).getUTCFullYear();
   const month = monthOf(today);
 
-  const repository = await getRepository();
-  const rates = await repository.listRates();
+  /**
+   * Five reads of one household, awaited together because not one of them
+   * needs another's answer — four through the store and the invitations
+   * through the member's own session.
+   *
+   * **Sequential, this screen would wait for their sum**, and so would any one
+   * of them awaited further down — inside the JSX, every read above it has
+   * already settled before it starts. On the in-memory store of the browser
+   * suite each is free and the shape is invisible; on Postgres each is a round
+   * trip.
+   */
+  const [rates, holidayLists, workers, nationalInsuranceOnWhatWasPaid, invitations] =
+    await Promise.all([
+      repository.listRates(),
+      repository.listHolidayLists(),
+      repository.listWorkers(),
+      repository.nationalInsuranceOnWhatWasPaid(),
+      householdInvitations(),
+    ]);
+
   const minimumWage = rateInForce(rates, "minimumWage", month);
   const nationalInsurance = rateInForce(rates, "nationalInsurance", month);
 
   // The same offer `/workers/new` makes, from the same store: a country is
   // correctable only to one a year of holidays can actually be drawn from.
-  const countries = countriesWithLists(await repository.listHolidayLists());
+  const countries = countriesWithLists(holidayLists);
 
-  const workers = await repository.listWorkers();
   const household: WorkerSettings[] = await Promise.all(
     workers.map(async (profile) => {
+      // Two reads per worker, independent of each other and awaited together
+      // for the reason the household's five above are.
+      const [spans, numbers] = await Promise.all([
+        repository.listSpans(profile.id),
+        // Opened on the server for the one screen that shows them (items 22,
+        // 28), and handed to it beside the profile rather than on it.
+        readIdentifyingNumbers(repository, profile.id),
+      ]);
       // The picker's own two figures, for the reason the worker's page gave
       // when it drew this row: the row and `/settings/holidays` must not be
       // able to disagree about how much of their year is chosen (item 10).
       const holidays = holidayYear(
         [],
-        await repository.listSpans(profile.id),
+        spans,
         holidayAllowanceFor(profile.employedSince, year),
         year,
         profile.restDay,
@@ -106,16 +133,14 @@ export default async function SettingsPage() {
         vacationDaysPerYear: vacationDaysPerYear(
           seniorityYearOfCalendarYear(profile.employedSince, year),
         ),
-        // Opened on the server for the one screen that shows them (items 22,
-        // 28), and handed to it beside the profile rather than on it.
-        numbers: await readIdentifyingNumbers(repository, profile.id),
+        numbers,
       };
     }),
   );
 
   return (
     <SettingsScreen
-      invitations={await householdInvitations()}
+      invitations={invitations}
       household={household}
       year={year}
       month={month}
@@ -124,9 +149,7 @@ export default async function SettingsPage() {
       countries={countries}
       minimumWage={minimumWage}
       nationalInsurance={nationalInsurance}
-      nationalInsuranceOnWhatWasPaid={
-        await repository.nationalInsuranceOnWhatWasPaid()
-      }
+      nationalInsuranceOnWhatWasPaid={nationalInsuranceOnWhatWasPaid}
     />
   );
 }
