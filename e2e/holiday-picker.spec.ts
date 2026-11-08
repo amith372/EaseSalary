@@ -848,3 +848,70 @@ test.describe("the picker's closing button goes back to the screen that opened i
     await expect(back(page)).toHaveText("חזרה להגדרות");
   });
 });
+
+/**
+ * What a row offers before it is pressed (specs.md item 10).
+ *
+ * Scenario: the demo worker's 2026, where the seed holds three of the nine. Six
+ * more are chosen, filling the entitlement, and one of them is then halved.
+ *
+ * Expected: with whole days left an unchosen row says the press will take a
+ * whole day; with the nine spent it offers nothing at all and says the quota is
+ * spent instead; and with half a day left — nine less the half given back — the
+ * same row says the press will take half a day. Three, nine and 8.5 are item
+ * 10's own arithmetic and the seed's own count, read off neither the row nor
+ * the engine.
+ *
+ * What it would catch: the row that goes on promising a whole day over a
+ * half-day remainder, which is the state the family met when they pressed one
+ * expecting a whole day and got the only part that fits; and an offer drawn
+ * beside a row the press would refuse, where the screen would be proposing what
+ * the gesture then turns down.
+ */
+test.describe("what an unchosen row offers (specs.md item 10)", () => {
+  const offer = (page: Page, date: string) =>
+    holidayRow(page, date).locator('[data-role="holiday-proposed"]');
+
+  test("says a whole day, and half a day once that is all that is left", async ({
+    page,
+  }) => {
+    await useHousehold(page, "proposed");
+    await page.goto("/settings/holidays");
+    await switchToTestWorker(page);
+
+    // Three of the nine are chosen, so six whole days are left.
+    await expect(page.locator("[data-quota]")).toContainText(
+      formatDays(SEEDED_CHOSEN),
+    );
+    await expect(offer(page, CANDIDATE_IN_JUNE)).toHaveText(
+      he.holidays.row.proposed(he.holidays.row.part.whole),
+    );
+
+    // The nine spent: there is no offer standing on the row at all, and what
+    // it says instead is the refusal (item 25).
+    for (const date of SIX_MORE) await tick(page, date);
+    await expect(page.locator("[data-quota]")).toContainText(
+      formatDays(FULL_YEAR),
+    );
+    await expect(offer(page, CANDIDATE_IN_JUNE)).toHaveCount(0);
+    await expect(holidayRow(page, CANDIDATE_IN_JUNE)).toContainText(
+      he.holidays.row.blocked,
+    );
+
+    // One chosen day halved gives half a day back, and the offer becomes the
+    // only part that fits.
+    await holidayRow(page, SIX_MORE[0]).locator('[data-part="0.5"]').click();
+    await settled(page);
+    await expect(page.locator("[data-quota]")).toContainText(
+      formatDays(FULL_YEAR - 0.5),
+    );
+    await expect(offer(page, CANDIDATE_IN_JUNE)).toHaveText(
+      he.holidays.row.proposed(he.holidays.row.part.half),
+    );
+
+    // And a date another mark already covers carries no offer either, however
+    // much of the entitlement is left: pressing it is refused as the day being
+    // recorded twice, which is what the rest of this file drives.
+    await expect(offer(page, CANDIDATE_INSIDE_SICKNESS)).toHaveCount(0);
+  });
+});

@@ -684,6 +684,21 @@ function HolidayRowView({
           </span>
         ) : null}
 
+        {/* What pressing this row would take. `proposed` is already `null` on
+            a row that is chosen and on one that is blocked, so this draws only
+            where there is an offer standing. */}
+        {row.proposed === null ? null : (
+          <span
+            dir="auto"
+            data-role="holiday-proposed"
+            className="flex-none text-body font-light text-ink-quiet"
+          >
+            {words.proposed(
+              row.proposed === 1 ? words.part.whole : words.part.half,
+            )}
+          </span>
+        )}
+
         {row.blocked ? (
           <span
             dir="auto"

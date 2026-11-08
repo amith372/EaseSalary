@@ -461,6 +461,14 @@ folded sheet.
   pseudo-element hit area instead (`after:-inset-*`), as the `?` disclosure,
   the month stepper and the holiday tick do, since padding a fixed box shrinks
   what it draws rather than growing what it answers.
+- **An unchosen row of the holiday picker says what pressing it would take**,
+  which the artboard leaves as blank column: a chosen row carries
+  `יום מלא` or `חצי יום` and an unchosen one carried nothing, so with half
+  a day left in the entitlement every row looked like a whole day and the press
+  took the only part that fits. The line stands only where there is an offer to
+  make — not on a row already chosen, not on one the spent quota blocks, and not
+  on a date another mark already covers, each of which says its own thing
+  instead.
 - **A disabled filled button goes to the chip grey**, not to a lighter forest.
   `opacity-50` turned it into a sage indistinguishable from a deliberate quiet
   action, so a screen with three saves dark and three sage read as two button

@@ -3552,6 +3552,11 @@ export const he = {
         half: "חצי יום",
         rule: "חג אפשר לקחת גם כחצי יום. הוא משולם באותו יחס ונגרע מהמכסה באותו יחס.",
       },
+      /** What choosing this date would take, on a row nobody has chosen yet.
+       * With half a day left in the entitlement every unchosen row is a half
+       * day and nothing on the screen said so, so a family pressing one
+       * expecting a whole day met the only part that fits (item 10). */
+      proposed: (part: string) => `הבחירה תיקח ${part}`,
     },
     add: {
       title: "להוסיף תאריך בעצמי",

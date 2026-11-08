@@ -58,6 +58,21 @@ export interface HolidayRow {
    * moving as a mistake, so the row says why.
    */
   onRestDay: boolean;
+  /**
+   * What choosing this date would take, for a row nobody has chosen yet —
+   * `null` wherever a press would be refused, since a refused date is not a
+   * date with an offer standing on it: one already chosen, one the spent
+   * entitlement blocks, and one some other mark already covers.
+   *
+   * **It is `reviewHolidayDate`'s own answer and not a second copy of the
+   * rule**, so a row cannot come to promise what the press then refuses. With
+   * half a day left in the entitlement, every unchosen row is a half day and
+   * nothing on the screen said so: the family pressed one expecting a whole day
+   * and got the only part that fits (item 10). A row on their rest day offers a
+   * whole day however little is left, because it spends nothing from the nine
+   * (item 9).
+   */
+  proposed: number | null;
 }
 
 export interface HolidayYear {
@@ -157,6 +172,10 @@ export function holidayYear(
     incomplete: !full,
     rows: dates.map((date) => {
       const choice = chosen.get(date) ?? null;
+      // What the server would do with a press on this row, asked of the server's
+      // own function rather than restated here: a refusal of any of its three
+      // kinds is a row with no offer standing on it.
+      const review = reviewHolidayDate(date, year, spans, { remaining }, restDay);
       return {
         date,
         name: names.get(date) ?? null,
@@ -165,6 +184,7 @@ export function holidayYear(
         // quota is no reason to refuse it.
         blocked: choice === null && full && !isRestDay(date, restDay),
         onRestDay: isRestDay(date, restDay),
+        proposed: review.ok ? review.fraction : null,
       };
     }),
   };
@@ -239,7 +259,9 @@ export function reviewHolidayDate(
   date: IsoDate,
   year: number,
   spans: MonthSpan[],
-  state: HolidayYear,
+  /** Only what is left of the entitlement is read, so `holidayYear` can ask
+   * this question about its own rows while it is still building them. */
+  state: Pick<HolidayYear, "remaining">,
   restDay: RestDay,
 ): HolidayReview {
   if (!inYear(date, year)) return { ok: false, reason: "date" };
