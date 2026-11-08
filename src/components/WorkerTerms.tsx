@@ -1196,7 +1196,11 @@ export function EmployedSinceControl({
 }
 
 /** Where each number's words are kept. */
-const numberWords = {
+/** Which strings name each of the four numbers. Exported because the settings
+ * screen's folded group names the recorded ones, and a second map there is how
+ * the summary and the control below it would come to call one document two
+ * things. */
+export const numberWords = {
   passport: "passportNumber",
   workVisa: "workVisaNumber",
   employmentPermit: "employmentPermitNumber",

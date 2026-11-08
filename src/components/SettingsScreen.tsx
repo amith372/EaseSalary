@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition, type ReactNode } from "react";
+import { Fragment, useState, useTransition, type ReactNode } from "react";
 import {
   inviteToHousehold,
   removeShare,
@@ -27,6 +27,7 @@ import {
   IncomeTaxControl,
   InsurerControl,
   IdentifyingNumberControl,
+  numberWords,
   RecuperationControl,
   RestDayControl,
   RestEveSupplementControl,
@@ -48,7 +49,7 @@ import type { WorkerProfile } from "@/lib/engine/repository";
 import type { Country } from "@/lib/holidaySources";
 import { he } from "@/lib/i18n/he";
 import type { IdentifyingNumbers } from "@/lib/identifyingNumbers";
-import { formatDays, formatRate } from "@/lib/money";
+import { formatAgorot, formatDays, formatRate } from "@/lib/money";
 import type { YearMonth } from "@/lib/types";
 
 /**
@@ -65,6 +66,16 @@ import type { YearMonth } from "@/lib/types";
  * two insurances is titled for them. The words stay under `he.settings.rates`,
  * which names the mechanism the figure comes from and not the group.
  */
+
+/** The order the four numbers are drawn in, and the order the folded group
+ * names them in — said once, so the summary cannot come to disagree with the
+ * controls below it. */
+const DOCUMENT_ORDER = [
+  "passport",
+  "workVisa",
+  "employmentPermit",
+  "bankAccount",
+] as const;
 
 /** One worker's settings as the server prepared them. */
 export interface WorkerSettings {
@@ -133,6 +144,14 @@ export function SettingsScreen({
   if (entry === undefined) return null;
   const { profile } = entry;
 
+  // Which of the four numbers are recorded, named for the folded group's
+  // summary. The order is the one the controls are drawn in, so the line
+  // reads down the group it stands for; a group with nothing in it says so
+  // rather than showing an empty line.
+  const recordedDocuments = DOCUMENT_ORDER.filter(
+    (name) => entry.numbers[name] !== undefined,
+  ).map((name) => he.workers.profile.terms[numberWords[name]].label);
+
   return (
     <div className="mx-auto flex w-full max-w-[820px] min-w-0 flex-col gap-6">
       <div className="flex flex-col gap-1.5">
@@ -176,6 +195,18 @@ export function SettingsScreen({
               <span dir="auto">{words.employment.note} </span>
               <Bidi>{profile.name}</Bidi>
             </>
+          }
+          summary={
+            <GroupSummary
+              facts={[
+                `${he.workers.profile.terms.salary.label}: ${formatAgorot(
+                  profile.baseMonthlySalaryAgorot,
+                )}`,
+                `${he.workers.profile.terms.restDay.label}: ${he.workers.profile.terms.restDay.day(
+                  profile.restDay,
+                )}`,
+              ]}
+            />
           }
         >
           <SalaryControl
@@ -248,7 +279,19 @@ export function SettingsScreen({
           />
         </Group>
 
-        <Group id="leave" title={words.leave.title} note={words.leave.note}>
+        <Group
+          id="leave"
+          title={words.leave.title}
+          note={words.leave.note}
+          summary={
+            <GroupSummary
+              facts={[
+                `${words.leave.vacation.label}: ${formatDays(entry.vacationDaysPerYear)}`,
+                `${words.leave.sick.label}: ${formatDays(sickDaysPerYear)}`,
+              ]}
+            />
+          }
+        >
           <ValueRow
             label={words.leave.vacation.label}
             hint={words.leave.vacation.hint}
@@ -276,7 +319,22 @@ export function SettingsScreen({
           />
         </Group>
 
-        <Group id="rates" title={words.rates.title} note={words.rates.note}>
+        <Group
+          id="rates"
+          title={words.rates.title}
+          note={words.rates.note}
+          summary={
+            <GroupSummary
+              facts={[
+                `${words.rates.nationalInsurance.label}: ${
+                  nationalInsurance === null
+                    ? words.noRate
+                    : percentOf(nationalInsurance.value)
+                }`,
+              ]}
+            />
+          }
+        >
           <ValueRow
             label={words.rates.nationalInsurance.label}
             hint={words.rates.nationalInsurance.hint}
@@ -305,8 +363,18 @@ export function SettingsScreen({
           id="documents"
           title={words.documents.title}
           note={words.documents.note}
+          summary={
+            /* **The names and never the numbers.** A passport number is
+               encrypted at rest and shown on this screen alone (items 22, 28);
+               a folded heading is not that screen, and a summary that drew one
+               would put it where nobody opened anything to see it. */
+            <GroupSummary
+              facts={recordedDocuments}
+              empty={words.documents.empty}
+            />
+          }
         >
-          {(["passport", "workVisa", "employmentPermit", "bankAccount"] as const).map(
+          {DOCUMENT_ORDER.map(
             (name) => (
               <IdentifyingNumberControl
                 key={name}
@@ -561,6 +629,50 @@ function percentOf(fraction: number): string {
 }
 
 /**
+ * The facts a folded group shows about itself, in the shape `FoldSection`
+ * documents and `MonthActions` already passes: four headings with no figures
+ * say nothing about the screen, and the terms a family opens this screen to
+ * check are exactly the ones behind them.
+ *
+ * **It costs no fetch and no render pass** — `FoldSection` hides its body with
+ * `hidden` rather than unmounting it, so every figure here is already in the
+ * DOM and already drawn.
+ *
+ * Each fact is isolated: a salary, a day name and a percentage are LTR and RTL
+ * runs on one line, and the separator between them is not part of either
+ * (`docs/agents/rtl.md`).
+ *
+ * `data-role="group-summary"` is the browser suite's handle on the line, since
+ * what it says is the group's own figures and so cannot be looked up by them.
+ */
+function GroupSummary({ facts, empty }: { facts: string[]; empty?: string }) {
+  if (facts.length === 0) {
+    return (
+      <span
+        dir="auto"
+        data-role="group-summary"
+        className="min-w-0 truncate text-meta font-light text-ink-quiet"
+      >
+        {empty}
+      </span>
+    );
+  }
+  return (
+    <span
+      data-role="group-summary"
+      className="min-w-0 truncate text-meta font-light text-ink-quiet"
+    >
+      {facts.map((fact, at) => (
+        <Fragment key={`${at}-${fact}`}>
+          {at > 0 ? <span aria-hidden="true"> · </span> : null}
+          <Bidi>{fact}</Bidi>
+        </Fragment>
+      ))}
+    </span>
+  );
+}
+
+/**
  * One of the four groups, folded until its heading is pressed, as the payments
  * screen's sections are. Its own state, inside the list keyed by worker, so a
  * worker switch folds every group again.
@@ -569,11 +681,14 @@ function Group({
   id,
   title,
   note,
+  summary,
   children,
 }: {
   id: string;
   title: string;
   note: ReactNode;
+  /** What the group says about itself while it is folded (`FoldSection`). */
+  summary: ReactNode;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -581,6 +696,7 @@ function Group({
     <FoldSection
       group={id}
       title={title}
+      summary={summary}
       fold={{ open, onToggle: () => setOpen((current) => !current) }}
       className="flex min-w-0 flex-col gap-2.5 border-t border-line-soft py-4 first:border-t-0"
     >

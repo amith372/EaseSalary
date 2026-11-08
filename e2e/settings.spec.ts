@@ -11,7 +11,7 @@ import {
 import { he } from "../src/lib/i18n/he";
 import { fullDayLabel } from "../src/lib/dateLabels";
 import { formatAgorot, formatDays, formatRate } from "../src/lib/money";
-import { addMonths, monthOf, yearMonthText } from "../src/lib/dates";
+import { addMonths, monthOf, SATURDAY, yearMonthText } from "../src/lib/dates";
 import type { YearMonth } from "../src/lib/types";
 
 /**
@@ -758,4 +758,83 @@ test("a group's heading sits inside the card it opens", async ({ page }) => {
   });
   expect(holders.count).toBe(1);
   expect(holders.background).toBe("rgb(255, 255, 255)");
+});
+
+/**
+ * A folded group says what is inside it, and an empty one says what is missing
+ * — `DESIGN.md`'s payments departure, carried to this screen.
+ *
+ * Scenario: the test worker's settings as the screen draws them, every group
+ * folded. Nothing is recorded under `המסמכים` until this test types one number
+ * into it.
+ *
+ * Expected: four folded groups, each with a summary; the worker's terms summary
+ * names the seeded salary of ₪6,247.65 and `שבת`; `המסמכים` says
+ * `לא הוזן אף מספר` and, once a bank account is saved, names the account by its
+ * label and **shows no part of the number itself** (items 22 and 28); and an
+ * opened group draws no summary, because the rows it stands for are then on the
+ * screen.
+ *
+ * The salary is the seed's own figure — `WAGE_2025`, ₪6,247.65, the 2025 wage
+ * the workbooks carry — and the rest day is the seed's `SATURDAY`, read through
+ * the translations rather than spelled here.
+ *
+ * What it would catch: a summary built from a second copy of the terms, which
+ * would go on saying the old salary after a raise; a summary of the documents
+ * group drawn from the numbers rather than their names, which would print a
+ * bank account on a heading nobody opened anything to see; and a summary left
+ * standing beside an open group, where it repeats the first row below it.
+ */
+test.describe("a folded group says what is inside it", () => {
+  /** The seed's own base salary for this worker: `WAGE_2025`, which the
+   * family's 2025 workbook carries as ₪6,247.65. */
+  const SEEDED_SALARY = 624765;
+
+  test("names the terms behind it, and says when nothing is recorded", async ({
+    page,
+  }) => {
+    await useHousehold(page, "settings", "summaries");
+    await page.goto("/settings");
+    await switchToTestWorker(page);
+
+    const summaries = page.locator('[data-role="group-summary"]');
+    await expect(summaries).toHaveCount(4);
+
+    const employmentSummary = page.locator(
+      '[data-group="employment"] [data-role="group-summary"]',
+    );
+    await expect(employmentSummary).toContainText(formatAgorot(SEEDED_SALARY));
+    await expect(employmentSummary).toContainText(
+      he.workers.profile.terms.restDay.day(SATURDAY),
+    );
+
+    // Nothing is recorded under the documents, so the group says that rather
+    // than standing there with an empty line.
+    const documents = page.locator('[data-group="documents"]');
+    await expect(documents.locator('[data-role="group-summary"]')).toHaveText(
+      he.settings.documents.empty,
+    );
+
+    const account = "12-345-678901";
+    await openSettingsGroups(page);
+    // Open, a group says nothing beside its heading: its rows are showing.
+    await expect(summaries).toHaveCount(0);
+    const row = page.locator('[data-terms="bankAccountNumber"]');
+    await row.locator("input").fill(account);
+    await row.getByRole("button").click();
+    await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+
+    // Folded again — opened afresh, so the summary was built from what the
+    // store gave back and not from the field that was just typed into.
+    await page.goto("/settings");
+    await switchToTestWorker(page);
+    const summary = documents.locator('[data-role="group-summary"]');
+    await expect(summary).toHaveText(
+      he.workers.profile.terms.bankAccountNumber.label,
+    );
+    // The name and never the number. `678901` is the only part of the account
+    // that is not also a date or a count on this screen, so it is what a leak
+    // would show.
+    await expect(summary).not.toContainText("678901");
+  });
 });

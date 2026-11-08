@@ -2754,6 +2754,9 @@ export const he = {
     documents: {
       title: "המסמכים של העובד/ת",
       note: "שלושה מסמכים נפרדים, כל אחד עם תאריך תפוגה משלו. המספרים נשמרים מוצפנים ומוצגים רק כאן ובקובץ הייצוא",
+      /** Beside the folded heading when none of the four numbers is recorded.
+       * The group's own line says which are, by name and never by number. */
+      empty: "לא הוזן אף מספר",
     },
     account: {
       title: "החשבון",

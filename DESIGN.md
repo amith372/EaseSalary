@@ -498,6 +498,16 @@ folded sheet.
 - The four groups start folded, each opened from its heading as the payments
   screen's sections are; the group's note is inside the fold. The account
   section below them does not fold. A worker switch folds them again.
+- **A folded group says what is inside it**, as the payments screen's sections
+  do and for the same reason: four headings over nothing say nothing about the
+  worker, and the terms a family opens this screen to check are exactly the ones
+  behind them. The employment group names the salary and the rest day,
+  `חופשה, מחלה וחגים` the two yearly entitlements, `ביטוחים` the
+  national-insurance rate, and `המסמכים` **the names of the numbers that are
+  recorded and never the numbers themselves** — a passport number is shown
+  on this screen alone (`specs.md` items 22 and 28), and a folded heading is not
+  that screen. A group with nothing in it says so rather than standing beside an
+  empty line.
 - **The rest-day row can raise a panel the canvas does not draw**: a change that
   would strand a free rest day already marked on the old day asks about each
   mark before it saves (`specs.md` item 5). It is drawn inside the row, in an
