@@ -84,7 +84,14 @@ describe("the daily read", () => {
     expect(rateInForce(await repository.listRates(), "minimumWage", APRIL_2026)?.value).toBe(624765);
 
     await refreshMinimumWageIfStale(repository, new Date(), broken.impl);
-    expect(broken.calls).toHaveLength(2);
+    // **Counted at the first source, because a read is now two requests**: the
+    // second source is asked whenever the first gives no usable figure
+    // (Part 3), and this one gives none twice. What the count is here for is
+    // that the visit was not recorded as a read — so the first page is asked
+    // again on the next visit rather than a day later.
+    expect(
+      broken.calls.filter((url) => url === MINIMUM_WAGE_SOURCE_URL),
+    ).toHaveLength(2);
   });
 
   /**

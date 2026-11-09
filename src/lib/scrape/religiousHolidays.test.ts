@@ -10,6 +10,8 @@ import {
   religiousPage,
   religiousTruncated,
 } from "@/lib/scrape/holiday-pages.fixture";
+import { challengePage } from "@/lib/scrape/challenge-page.fixture";
+import { he } from "@/lib/i18n/he";
 import {
   fetchReligiousHolidays,
   parseReligiousHolidaysPage,
@@ -268,5 +270,69 @@ describe("fetching a religion's year", () => {
       serving(jewishPage()),
     );
     expect(failed(result)).toBe("notFound");
+  });
+});
+
+/**
+ * **The four pages behind the site's bot challenge** (stage 21.4; specs.md
+ * Part 3). They are read from the same site as the minimum wage, which has
+ * been held to this since 2026-10-01, and they meet the same wall: when
+ * kolzchut.org.il answers with Cloudflare's "Just a moment…" page, all four
+ * lists are down at once.
+ *
+ * Scenario: the challenge page served with the 403 it really carries, to each
+ * of the four religions in turn, with a stored list already in hand.
+ *
+ * Expected: `unreachable` on every one, never `notFound`, and the stored list
+ * untouched, so the picker still draws the year it already has.
+ *
+ * What it would catch: a scrape that reads the body before it judges the
+ * status — the challenge is a well-formed document with no table in it, so it
+ * would be reported as markup that moved, which tells the user this
+ * application is broken when a source is merely down. The two are not
+ * interchangeable here: item 12 lets them type the dates in either case, but
+ * only one of the two is worth coming back for.
+ */
+describe("the four pages behind the site's bot challenge", () => {
+  const challenged = (async () =>
+    new Response(challengePage(), { status: 403 })) as unknown as typeof fetch;
+
+  const stored: HolidayList[] = [
+    {
+      source: CHRISTIAN,
+      year: 2026,
+      sourceUrl: "https://www.kolzchut.org.il/he/חגים_נוצריים",
+      nameHe: "חגים נוצריים",
+      holidays: [{ date: "2026-12-25", name: "חג המולד" }],
+    },
+  ];
+
+  it("is a source that could not be reached, for every one of the four", async () => {
+    for (const religion of ["jewish", "muslim", "christian", "druze"] as const) {
+      const result = await fetchReligiousHolidays(stored, religion, 2026, challenged);
+      expect(failed(result), religion).toBe("unreachable");
+      expect(failed(result), religion).not.toBe("notFound");
+    }
+  });
+
+  it("names the status, so a log says which wall was hit", async () => {
+    const result = await fetchReligiousHolidays(stored, "jewish", 2026, challenged);
+    expect(result.ok === false && result.failure.detail).toContain("403");
+  });
+
+  it("leaves the stored list standing, which is what keeps the picker usable", async () => {
+    const before = JSON.stringify(stored);
+    await fetchReligiousHolidays(stored, "christian", 2026, challenged);
+    expect(JSON.stringify(stored)).toBe(before);
+  });
+
+  it("answers in a kind the screen has a Hebrew sentence for", () => {
+    // The picker indexes `he.holidays.failure` with the kind, so a kind with
+    // no sentence behind it is a screen that says nothing at the moment the
+    // user most needs telling (item 30).
+    for (const kind of ["unreachable", "notFound", "implausible"] as const) {
+      expect(he.holidays.failure[kind]).toMatch(/[֐-׿]/);
+    }
+    expect(he.holidays.failure.title).toMatch(/[֐-׿]/);
   });
 });

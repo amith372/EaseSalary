@@ -1,6 +1,11 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
+/** The site's own bot challenge, which every scrape that reads it meets — so
+ * it is kept where all of them can take it from (`challenge-page.fixture.ts`)
+ * and re-exported here, where this page's own tests already look for it. */
+export { challengePage } from "@/lib/scrape/challenge-page.fixture";
+
 /**
  * The source page, saved, and the three spoiled versions of it Part 4 requires:
  * markup that moved, an empty or failing response, and a figure outside the
@@ -66,32 +71,6 @@ export function emptyBody(): string {
   return "";
 }
 
-/**
- * **The source behind a bot challenge, which is what it actually serves today.**
- * Saved from the live site on 2026-10-01, when kolzchut.org.il began answering
- * every request from this application with Cloudflare's "Just a moment…" page.
- *
- * It is a saved copy and not a transform, because it is not this page spoiled —
- * it is a different page entirely, served under the same address. There is
- * nothing of the source in it to spoil.
- *
- * **It is paired with a 403 and never with a 200**, which is the status the
- * challenge really carries. A challenge served as a 200 would be a different
- * test, and inventing one would be inventing a behaviour nobody has seen.
- *
- * What it is here to catch: a scrape that reads the body before it judges the
- * status. This page is well-formed HTML of the right size with no wage in it, so
- * such a scrape would call it `notFound` — markup that moved, a defect in this
- * application — instead of `unreachable`, which is a source to retry. Worse, the
- * caller caches the text of a page that arrived, so Cloudflare's English would
- * land in Postgres and reach the help screen as the statute.
- */
-export function challengePage(): string {
-  return readFileSync(
-    join(process.cwd(), "src/lib/scrape/fixtures/kolzchut-cloudflare-challenge.html"),
-    "utf8",
-  );
-}
 
 /**
  * A figure outside the plausible range, and a realistic one: the **hourly**
@@ -102,4 +81,41 @@ export function challengePage(): string {
  */
 export function implausibleFigure(): string {
   return spoil(sourcePage(), "6,443.85 ₪ לחודש", "35.40 ₪ לחודש");
+}
+
+/**
+ * **The second source's own page, saved whole on 2026-11-09** (specs.md
+ * Part 3). It is a different site with different markup, so it is a saved copy
+ * and not a transform of the first: there is nothing of the first page in it.
+ *
+ * It is here because the National Insurance Institute is the only official
+ * publisher of any of this application's rates that answers an automated
+ * request — every gov.il address refuses one with a 403 — so it is the one
+ * page a second source could be built on at all.
+ */
+export function nationalInsurancePage(): string {
+  return readFileSync(
+    join(process.cwd(), "src/lib/scrape/fixtures/btl-minimum-wage.html"),
+    "utf8",
+  );
+}
+
+/**
+ * The second source's markup moved: its monthly item has lost the label the
+ * parser finds it by, while the figure and the date stay exactly where they
+ * were. A parser that took the largest figure on the page, or the first dated
+ * one, would still answer — and would be answering by luck.
+ */
+export function nationalInsuranceLabelMoved(): string {
+  return spoil(nationalInsurancePage(), "שכר חודשי&#58;", "שכר לחודש עבודה&#58;");
+}
+
+/**
+ * The second source with the hourly rate in the monthly item, which is the same
+ * realistic corruption the first source's own implausible fixture carries: both
+ * figures are published side by side on both pages, and only the plausibility
+ * check can tell them apart.
+ */
+export function nationalInsuranceImplausible(): string {
+  return spoil(nationalInsurancePage(), "6,443.85 ש\"ח", "35.4 ש\"ח");
 }

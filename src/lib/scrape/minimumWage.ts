@@ -44,6 +44,22 @@ export const MINIMUM_WAGE_SOURCE_URL =
   "https://www.kolzchut.org.il/he/שכר_מינימום";
 
 /**
+ * **The second source, asked only when the first gives no usable figure**
+ * (specs.md Part 3). The National Insurance Institute publishes the wage it
+ * administers, which is the same figure under the same law — and it is the
+ * only official publisher of any of this application's four rates that answers
+ * an automated request at all: every gov.il address, the Tax Authority's
+ * included, refuses one with a 403.
+ *
+ * It supplies **the figure and nothing else.** The page text kept beside the
+ * rate and the reference link shown to the user stay with the first source,
+ * because the explanation a family reads beside a figure must be the page the
+ * application sends them to.
+ */
+export const NATIONAL_INSURANCE_SOURCE_URL =
+  "https://www.btl.gov.il/Mediniyut/GeneralData/Pages/שכר מינימום.aspx";
+
+/**
  * The wage scrape's answer. `Scraped<DatedRate>` is the shape every scrape
  * answers in; this alias is kept because the callers written against it read
  * better for naming what came back.
@@ -78,6 +94,16 @@ const MAX_PLAUSIBLE_RISE = 2;
  */
 const EFFECTIVE_FROM = /החל מיום (\d{2})\.(\d{2})\.(\d{4})/;
 const MONTHLY_FIGURE = /([\d,]+(?:\.\d+)?)\s*₪\s*לחודש/;
+
+/**
+ * The second source writes the same two facts its own way: `שכר חודשי` labels
+ * the item, the figure is in `ש"ח` rather than `₪`, and the date follows it in
+ * brackets. The label is matched at the start of the item so that
+ * `שכר חודשי ממוצע` elsewhere on the page is not read as this one.
+ */
+const MONTHLY_LABEL = /^שכר חודשי\s*:/;
+const NI_FIGURE = /([\d,]+(?:\.\d+)?)\s*ש"ח/;
+const NI_EFFECTIVE_FROM = /החל ב-\s*(\d{2})\.(\d{2})\.(\d{4})/;
 
 /**
  * Where in the page the statement sits. The class is the article's own summary
@@ -201,19 +227,110 @@ export function parseMinimumWagePage(
 }
 
 /**
- * The request, and nothing else — everything that can be got wrong is in
- * `parseMinimumWagePage` and `segmentArticle`, where a saved page can be handed
- * to either. `fetchImpl` is injected so the suite never reaches the network
+ * The same wage, read off the second source's own page.
+ *
+ * **The page lists five figures in one list** — two daily rates, two hourly
+ * ones and the monthly — each as `<label>: <figure> ש"ח (החל ב- <date>)`. So
+ * the monthly one is found by its own label and not by position or by being
+ * the largest, and the date is read out of the same item: a figure taken from
+ * one line and a date from another would be two facts the page never put
+ * together.
+ *
+ * It answers in the same three ways the first source does and is judged by the
+ * same range rule, which is what lets the caller treat the two alike.
+ */
+export function parseNationalInsuranceWagePage(
+  html: string,
+  rates: DatedRate[],
+): ScrapeResult {
+  const items = parse(html)
+    .querySelectorAll("li")
+    .map((node) => node.textContent.replace(/\s+/g, " ").trim())
+    .filter((text) => MONTHLY_LABEL.test(text));
+
+  const found = items
+    .map((text) => ({
+      date: NI_EFFECTIVE_FROM.exec(text),
+      figure: NI_FIGURE.exec(text),
+    }))
+    .find((match) => match.date !== null && match.figure !== null);
+
+  if (found === undefined || found.date === null || found.figure === null) {
+    return scrapeFailed<DatedRate>(
+      "notFound",
+      `no dated monthly wage in ${items.length} labelled item(s)`,
+    );
+  }
+
+  const [, day, month, year] = found.date;
+  // The same rule the first source is held to: a rate takes effect on a first
+  // of month, so any other day is a date this parser has misread.
+  if (day !== "01") {
+    return scrapeFailed<DatedRate>(
+      "notFound",
+      `effective date ${day}.${month}.${year} is not a first of month`,
+    );
+  }
+  const effectiveFrom: IsoDate = `${year}-${month}-${day}`;
+
+  const value = parseShekels(found.figure[1]);
+  if (value === null || value <= 0) {
+    return scrapeFailed<DatedRate>("notFound", `unreadable figure "${found.figure[1]}"`);
+  }
+
+  const implausible = checkPlausible(value, effectiveFrom, rates);
+  if (implausible !== null) return { ok: false, failure: implausible };
+
+  return {
+    ok: true,
+    value: {
+      key: "minimumWage",
+      value,
+      effectiveFrom,
+      // Part 3: the table records the source that actually supplied the
+      // figure, so one taken from the second is never read back as the first's.
+      source: NATIONAL_INSURANCE_SOURCE_URL,
+    },
+  };
+}
+
+/**
+ * The requests, and nothing else — everything that can be got wrong is in the
+ * two parsers and in `segmentArticle`, where a saved page can be handed to any
+ * of them. `fetchImpl` is injected so the suite never reaches the network
  * (Part 4).
+ *
+ * **The second source is asked only when the first gives no usable figure**
+ * (Part 3), and *no usable figure* is all three of the ways a scrape ends
+ * without one: a page that did not arrive, a page the figure is no longer in,
+ * and a figure the range rule disbelieved. One rule rather than three, because
+ * from here they say the same thing — this source has nothing to give.
+ *
+ * **Only the figure travels.** The text cached beside the rate is the first
+ * source's, whether or not the second supplied the figure, because the help
+ * screen answers out of that text and the reference links point into it. Where
+ * the first page never arrived there is no text at all, which is the state the
+ * caller already handles.
+ *
+ * **Where neither answers, the failure reported is the first's**, since that is
+ * the page the user is linked to and the one whose kind tells them whether to
+ * retry.
  */
 export async function fetchMinimumWage(
   rates: DatedRate[],
   fetchImpl: typeof fetch = fetch,
 ): Promise<RateFetch> {
   const page = await fetchPage(MINIMUM_WAGE_SOURCE_URL, fetchImpl);
-  if (!page.ok) return { rate: page, text: null };
-  return {
-    rate: parseMinimumWagePage(page.value, rates),
-    text: segmentArticle(page.value, MINIMUM_WAGE_SOURCE_URL),
-  };
+  const first: RateFetch = page.ok
+    ? {
+        rate: parseMinimumWagePage(page.value, rates),
+        text: segmentArticle(page.value, MINIMUM_WAGE_SOURCE_URL),
+      }
+    : { rate: page, text: null };
+  if (first.rate.ok) return first;
+
+  const second = await fetchPage(NATIONAL_INSURANCE_SOURCE_URL, fetchImpl);
+  if (!second.ok) return first;
+  const rate = parseNationalInsuranceWagePage(second.value, rates);
+  return rate.ok ? { rate, text: first.text } : first;
 }

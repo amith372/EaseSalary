@@ -4,15 +4,20 @@ import { SEEDED_RATES, rateInForce, withFetchedRate } from "@/lib/datedRates";
 import type { DatedRate } from "@/lib/datedRates";
 import {
   MINIMUM_WAGE_SOURCE_URL,
+  NATIONAL_INSURANCE_SOURCE_URL,
   checkPlausible,
   fetchMinimumWage,
   parseMinimumWagePage,
+  parseNationalInsuranceWagePage,
 } from "@/lib/scrape/minimumWage";
 import {
   challengePage,
   emptyBody,
   implausibleFigure,
   markupMoved,
+  nationalInsuranceImplausible,
+  nationalInsuranceLabelMoved,
+  nationalInsurancePage,
   sourcePage,
 } from "@/lib/scrape/minimum-wage-page.fixture";
 
@@ -256,6 +261,159 @@ describe("the source behind a bot challenge (2026-10-01)", () => {
     const before = rateInForce(SEEDED_RATES, "minimumWage", march)?.value;
     await fetchMinimumWage(SEEDED_RATES, challenged);
     expect(before).toBe(WAGE_2025);
+    expect(rateInForce(SEEDED_RATES, "minimumWage", march)?.value).toBe(WAGE_2025);
+  });
+});
+
+/**
+ * **The second source, and the order the two are asked in** (specs.md Part 3,
+ * on the user's yes of 2026-11-09; stage 21.4).
+ *
+ * **Where the expectations come from.** The figure and the date are the same
+ * two the first source publishes and the same two the workbook holds --
+ * 6,443.85 from 1.4.2026, in the_WORKBOOK_2026 -> "chodesh 4.26" -> D6 -- which
+ * is the whole reason this page can stand behind the other: two publishers of
+ * one statutory figure agreeing is what makes the second usable without a
+ * second confirmation from the user.
+ *
+ * **What these would catch.** A parser that read the hourly or daily rate: the
+ * page lists five figures in one list and four of them are not a monthly wage.
+ * A chain that asked the second source when the first had already answered,
+ * which would double every refresh's traffic and put a second site in the path
+ * of a working one. A chain that let the second source's page text reach the
+ * cache, which would put the National Insurance Institute's wording on the help
+ * screen under a link to the first source. And a chain that reported the
+ * second's failure when neither answered, which would tell the user to retry a
+ * page they are not looking at.
+ */
+describe("the second source, asked when the first gives nothing", () => {
+  /** A fetch that answers each address with its own page, so the order and the
+   * count of the requests are observable -- which is what two of these tests
+   * are about. */
+  function serving(pages: { first?: [string, number]; second?: [string, number] }): {
+    fetch: typeof fetch;
+    asked: string[];
+  } {
+    const asked: string[] = [];
+    const fetchImpl = (async (input: unknown) => {
+      const url = String(input);
+      asked.push(url);
+      const page = url === NATIONAL_INSURANCE_SOURCE_URL ? pages.second : pages.first;
+      if (page === undefined) return new Response("", { status: 500 });
+      return new Response(page[0], { status: page[1] });
+    }) as unknown as typeof fetch;
+    return { fetch: fetchImpl, asked };
+  }
+
+  const CHALLENGED: [string, number] = [challengePage(), 403];
+  const ANSWERS: [string, number] = [nationalInsurancePage(), 200];
+
+  it("yields the same wage and the same effective date as the first", () => {
+    const rate = ok(
+      parseNationalInsuranceWagePage(nationalInsurancePage(), SEEDED_RATES),
+    );
+    expect(rate.value).toBe(WAGE_2026);
+    expect(rate.effectiveFrom).toBe(EFFECTIVE_2026);
+  });
+
+  it("records itself as the source, not the page it stood in for", () => {
+    // Part 3: the table records the source that actually supplied the figure.
+    const rate = ok(
+      parseNationalInsuranceWagePage(nationalInsurancePage(), SEEDED_RATES),
+    );
+    expect(rate.source).toBe(NATIONAL_INSURANCE_SOURCE_URL);
+    expect(rate.source).not.toBe(MINIMUM_WAGE_SOURCE_URL);
+  });
+
+  it("does not read the four other figures listed beside the monthly one", () => {
+    // The hourly rate in the monthly item is the realistic corruption, and it
+    // is caught by the range rule rather than by the parser: the hourly figure
+    // is a real one off the same page.
+    expect(
+      failureOf(
+        parseNationalInsuranceWagePage(nationalInsuranceImplausible(), SEEDED_RATES),
+      ),
+    ).toBe("implausible");
+  });
+
+  it("says the markup moved when the item's own label is renamed", () => {
+    // The figure and the date stay in the page word for word, so a parser that
+    // took the largest dated number would still answer -- by luck.
+    expect(
+      failureOf(
+        parseNationalInsuranceWagePage(nationalInsuranceLabelMoved(), SEEDED_RATES),
+      ),
+    ).toBe("notFound");
+  });
+
+  it("supplies the figure when the first source is behind the challenge", async () => {
+    const { fetch: fetchImpl, asked } = serving({ first: CHALLENGED, second: ANSWERS });
+    const fetched = await fetchMinimumWage(SEEDED_RATES, fetchImpl);
+    expect(ok(fetched.rate).value).toBe(WAGE_2026);
+    expect(ok(fetched.rate).source).toBe(NATIONAL_INSURANCE_SOURCE_URL);
+    expect(asked).toEqual([MINIMUM_WAGE_SOURCE_URL, NATIONAL_INSURANCE_SOURCE_URL]);
+  });
+
+  it("is not asked at all when the first source answers", async () => {
+    const { fetch: fetchImpl, asked } = serving({
+      first: [sourcePage(), 200],
+      second: ANSWERS,
+    });
+    const fetched = await fetchMinimumWage(SEEDED_RATES, fetchImpl);
+    expect(ok(fetched.rate).source).toBe(MINIMUM_WAGE_SOURCE_URL);
+    expect(asked).toEqual([MINIMUM_WAGE_SOURCE_URL]);
+  });
+
+  it("is asked when the first source answers with no figure in it", async () => {
+    // "No usable figure" is all three kinds, not only a page that failed to
+    // arrive: markup that moved leaves the first source with nothing to give.
+    const { fetch: fetchImpl, asked } = serving({
+      first: [markupMoved(), 200],
+      second: ANSWERS,
+    });
+    const fetched = await fetchMinimumWage(SEEDED_RATES, fetchImpl);
+    expect(ok(fetched.rate).value).toBe(WAGE_2026);
+    expect(asked).toHaveLength(2);
+  });
+
+  it("keeps the first source's text beside the second's figure", async () => {
+    // Only the figure travels (Part 3). The help screen answers out of the
+    // cached text and the reference links point into it, so the text stays the
+    // page the user is sent to.
+    const { fetch: fetchImpl } = serving({ first: [markupMoved(), 200], second: ANSWERS });
+    const fetched = await fetchMinimumWage(SEEDED_RATES, fetchImpl);
+    expect(fetched.text?.ok).toBe(true);
+    expect(
+      fetched.text?.ok === true && fetched.text.value.sections.length,
+    ).toBeGreaterThan(1);
+    expect(fetched.text?.ok === true && fetched.text.value.url).toBe(
+      MINIMUM_WAGE_SOURCE_URL,
+    );
+  });
+
+  it("caches no text at all when the first page never arrived", async () => {
+    const { fetch: fetchImpl } = serving({ first: CHALLENGED, second: ANSWERS });
+    const fetched = await fetchMinimumWage(SEEDED_RATES, fetchImpl);
+    expect(fetched.text).toBeNull();
+  });
+
+  it("reports the first source's failure when neither answers", async () => {
+    // The user is linked to the first page, and its kind is what tells them
+    // whether to retry. A 403 from the first and a 500 from the second must
+    // read as the first's.
+    const { fetch: fetchImpl } = serving({ first: CHALLENGED });
+    const fetched = await fetchMinimumWage(SEEDED_RATES, fetchImpl);
+    expect(failureOf(fetched.rate)).toBe("unreachable");
+    const failure = fetched.rate.ok === false ? fetched.rate.failure : null;
+    expect(failure?.detail).toContain("403");
+  });
+
+  it("leaves the seeded wage standing when neither answers", async () => {
+    // The degradation Part 3 designed for is unchanged by there being two
+    // sources: a dead pair costs the application the fetch and nothing else.
+    const { fetch: fetchImpl } = serving({ first: CHALLENGED });
+    const march = { year: 2026, month: 3 } as const;
+    await fetchMinimumWage(SEEDED_RATES, fetchImpl);
     expect(rateInForce(SEEDED_RATES, "minimumWage", march)?.value).toBe(WAGE_2025);
   });
 });

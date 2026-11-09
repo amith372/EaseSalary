@@ -11,7 +11,10 @@ import {
   ratesOutOfOrder,
   yearMissing,
 } from "@/lib/scrape/income-tax-pages.fixture";
+import { challengePage } from "@/lib/scrape/challenge-page.fixture";
 import {
+  fetchCreditPointValue,
+  fetchTaxBrackets,
   parseCreditPointPage,
   parseTaxBracketsPage,
 } from "@/lib/scrape/incomeTax";
@@ -165,5 +168,52 @@ describe("the credit point page", () => {
     expect(read.ok).toBe(false);
     if (read.ok) return;
     expect(read.failure.kind).toBe("implausible");
+  });
+});
+
+/**
+ * **Both pages behind the site's bot challenge** (stage 21.4; specs.md Part 3).
+ *
+ * The minimum wage has been held to this since 2026-10-01 and these two were
+ * not, although they are read from the same site and meet the same wall: when
+ * kolzchut.org.il answers this application with Cloudflare's "Just a moment…"
+ * page, every one of its sources is down at once.
+ *
+ * Scenario: the challenge page served with the 403 it really carries, to each
+ * of the two fetches in turn.
+ *
+ * Expected: `unreachable` and not `notFound`, and no page text kept.
+ *
+ * What it would catch: a scrape that reads the body before it judges the
+ * status. The challenge is well-formed HTML of ordinary size with no table and
+ * no sentence in it, so such a scrape calls it markup that moved — which tells
+ * the user this application is broken when the truth is that a source is down.
+ * And it would catch the challenge's English being cached as the page's text,
+ * which the help screen quotes as though it were the statute.
+ */
+describe("both pages behind the site's bot challenge", () => {
+  const challenged = (async () =>
+    new Response(challengePage(), { status: 403 })) as unknown as typeof fetch;
+
+  it("reports the brackets page as a source that could not be reached", async () => {
+    const fetched = await fetchTaxBrackets(challenged);
+    expect(fetched.brackets.ok).toBe(false);
+    if (fetched.brackets.ok) return;
+    expect(fetched.brackets.failure.kind).toBe("unreachable");
+    expect(fetched.brackets.failure.kind).not.toBe("notFound");
+    expect(fetched.brackets.failure.detail).toContain("403");
+  });
+
+  it("reports the credit-point page the same way", async () => {
+    const fetched = await fetchCreditPointValue(SEEDED_RATES, challenged);
+    expect(fetched.rate.ok).toBe(false);
+    if (fetched.rate.ok) return;
+    expect(fetched.rate.failure.kind).toBe("unreachable");
+    expect(fetched.rate.failure.detail).toContain("403");
+  });
+
+  it("caches none of the challenge's text, from either page", async () => {
+    expect((await fetchTaxBrackets(challenged)).text).toBeNull();
+    expect((await fetchCreditPointValue(SEEDED_RATES, challenged)).text).toBeNull();
   });
 });

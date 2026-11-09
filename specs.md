@@ -1707,6 +1707,19 @@ user — a wage far outside the range of recent years, or a holiday list of impl
 length, is treated as a failed fetch rather than a new fact. A failed fetch degrades to
 the last confirmed figure plus manual entry, and never blocks an export.
 
+**A rate may be taken from more than one source, tried in order.** The second is asked
+only when the first gives no usable figure — unreachable, not found in the page, or
+outside the plausible range — and what it answers is judged by the same range rule the
+first was. The minimum wage has two, because it is the floor every other figure is derived
+from: the Kol Zchut page the help screen already quotes, and the National Insurance
+Institute's own published figure. **Only the figure travels.** The page text kept beside it
+and the reference link shown to the user stay with the first source, because the
+explanation a family reads beside a figure must be the page the application sends them to.
+The dated-rates table records the source that actually supplied the figure, so one taken
+from the second is never read back as the first's. Where no source answers, nothing
+changes: the last dated figure stands, the screen says so in Hebrew, and the export is not
+blocked.
+
 **The range a fetched wage is judged against is the dated-rates table's own history and
 never a figure written into the code**. The comparison is with the row
 already in force on the *fetched figure's own* effective date, not with the latest row the

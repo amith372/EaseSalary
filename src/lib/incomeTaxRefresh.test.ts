@@ -4,6 +4,7 @@ import { SEEDED_RATES, rateInForce } from "@/lib/datedRates";
 import { monthlyIncomeTax } from "@/lib/engine/incomeTax";
 import { createInMemoryRepository } from "@/lib/engine/repository";
 import { refreshIncomeTaxIfStale } from "@/lib/incomeTaxRefresh";
+import { challengePage } from "@/lib/scrape/challenge-page.fixture";
 import { emptyBody } from "@/lib/scrape/minimum-wage-page.fixture";
 import {
   bracketsPage,
@@ -13,6 +14,7 @@ import {
   CREDIT_POINT_SOURCE_URL,
   TAX_BRACKETS_SOURCE_URL,
 } from "@/lib/scrape/incomeTax";
+import { he } from "@/lib/i18n/he";
 import { SEEDED_TAX_BRACKETS, bracketsForYear } from "@/lib/taxBrackets";
 
 /**
@@ -191,5 +193,65 @@ describe("the daily read of the income tax's figures", () => {
     expect(
       rateInForce(await repository.listRates(), "creditPointValue", MAY_2026),
     ).toBeNull();
+  });
+});
+
+/**
+ * **What the family is left holding when the site is behind its challenge**
+ * (stage 21.4). The scrape's own kinds are asserted beside the pages; this is
+ * the half that says a month can still be valued and that the screen still
+ * has Hebrew for it.
+ *
+ * Scenario: a household already holding the seeded 2026 table and credit
+ * point, and both pages answering with the challenge and its 403.
+ *
+ * Expected: the stored table and the stored credit point stand untouched, a
+ * month is taxed exactly as it was before the read, and the one sentence this
+ * failure can reach a user through is Hebrew and is not empty.
+ *
+ * What it would catch: a failed read that clears what it could not replace —
+ * which would leave the month untaxed and the user with no figure and no way
+ * to type one, since unlike the wage there is nothing here for them to enter.
+ */
+describe("the daily read when the site is behind its bot challenge", () => {
+  const challenged = (async () =>
+    new Response(challengePage(), { status: 403 })) as unknown as typeof fetch;
+
+  it("leaves the stored tables standing, so a month is still taxed", async () => {
+    const repository = createInMemoryRepository();
+    const before = monthlyIncomeTax(
+      TEN_THOUSAND_A_MONTH,
+      MAY_2026,
+      "female",
+      SEEDED_RATES,
+      SEEDED_TAX_BRACKETS,
+    );
+    expect(before).not.toBeNull();
+
+    const after = await refreshIncomeTaxIfStale(repository, new Date(), challenged);
+
+    expect(bracketsForYear(after.taxBrackets, 2026)).toEqual(
+      bracketsForYear(SEEDED_TAX_BRACKETS, 2026),
+    );
+    expect(rateInForce(after.rates, "creditPointValue", MAY_2026)?.value).toBe(
+      rateInForce(SEEDED_RATES, "creditPointValue", MAY_2026)?.value,
+    );
+    expect(
+      monthlyIncomeTax(
+        TEN_THOUSAND_A_MONTH,
+        MAY_2026,
+        "female",
+        after.rates,
+        after.taxBrackets,
+      ),
+    ).toBe(before);
+  });
+
+  it("says in Hebrew where a year has no table at all", () => {
+    // The income tax returns no failure for a screen to draw, by design: there
+    // is nothing here for the user to type instead, so what they are told is
+    // that the year is not known. That sentence is the whole of this chain's
+    // user-facing half, so it is asserted to exist and to be Hebrew.
+    expect(he.sheet.warnings.taxBracketsMissing(2026)).toMatch(/[֐-׿]/);
   });
 });
