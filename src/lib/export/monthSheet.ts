@@ -40,10 +40,10 @@ import type { MonthLine, MonthResult, SheetColumn } from "@/lib/types";
  * the engine gave them.
  *
  * **The one exception is the rest day, and it is an exception the template
- * itself asks for.** Nine of its cells named Saturday or Friday literally, and
- * the rest day is a term of the employment rather than a constant (item 5), so
- * those nine now carry `{{rest_…}}` placeholders and this file fills them from
- * the month's own stored day. The words still come from `he.ts` and are handed
+ * itself asks for.** Thirteen of its cells named Saturday or Friday literally,
+ * and the rest day is a term of the employment rather than a constant (item 5),
+ * so those thirteen now carry placeholders and this file fills them from the
+ * month's own stored day. The words still come from `he.ts` and are handed
  * in — see `restDayWords` — so the filler learns no Hebrew and the exception
  * does not become a second place labels are written.
  *
@@ -94,8 +94,9 @@ export interface MonthSheetInput {
   result: MonthResult;
   identity: MonthSheetIdentity;
   /**
-   * The weekly rest days they had off, already in words, for the template's own
-   * `תאריך שבת חופשית`.
+   * The weekly rest days they had off, already in words, under the label in
+   * `F3` — which names the day itself, so a Friday-resting worker reads
+   * `תאריך שישי חופשי` over the same dates.
    *
    * Formatted by the caller and not here: the sheet writes every date as loose
    * text (Part 5) and the wording belongs to `dateLabels.ts`, so the filler
@@ -111,9 +112,9 @@ export interface MonthSheetInput {
    *
    * These are the only labels the export writes above the block, and they are
    * written because the rest day is a term of the employment and not a
-   * constant (specs.md item 5): the template says Saturday and Friday in nine
-   * of its cells, and a Friday-resting worker must not receive a sheet that
-   * counts their Fridays and calls them Saturdays.
+   * constant (specs.md item 5): the template said Saturday and Friday in
+   * thirteen of its cells, and a Friday-resting worker must not receive a sheet
+   * that counts their Fridays and calls them Saturdays.
    */
   restDayWords: Record<string, string>;
   /**

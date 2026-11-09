@@ -333,6 +333,19 @@ function eve(restDay: RestDay): DayWords {
   return DAY_WORDS[restEveOf(restDay)];
 }
 
+/**
+ * **A rest day the worker had off, as one term** — "שבת חופשית" for a
+ * Saturday and "שישי חופשי" for a Friday.
+ *
+ * It is a word with its own gender and not a noun a sentence can be built
+ * around, which is why the calendar's mark and the exported sheet's `F3` both
+ * take it from here rather than each joining a day to an adjective
+ * (specs.md Part 3).
+ */
+function freeRestDay(restDay: RestDay): string {
+  return `${day(restDay).short} ${agrees(day(restDay)).free}`;
+}
+
 function agrees(words: DayWords) {
   return words.feminine ? AGREEMENT.feminine : AGREEMENT.masculine;
 }
@@ -1609,7 +1622,7 @@ export const he = {
       holiday: "חג",
       /** The weekly rest day the worker had off — an exception the user
        * recorded, not an entitlement. */
-      freeRestDay: `${day(restDay).short} ${agrees(day(restDay)).free}`,
+      freeRestDay: freeRestDay(restDay),
     }),
     /**
      * The one fact a month records about a holiday: whether they worked it
@@ -4087,8 +4100,8 @@ export const he = {
     advanceGivenOn: (date: string) => `ניתנה ב-${date}`,
 
     /**
-     * The rest day as the month template's own labels name it — the five
-     * `{{rest_…}}` placeholders nine of its cells carry (specs.md Part 3).
+     * The rest day as the month template's own labels name it — the six
+     * placeholders thirteen of its cells carry (specs.md Part 3).
      *
      * **The template says Saturday and Friday literally, and the rest day is a
      * term of the employment (item 5), so those words are the month's and not
@@ -4108,6 +4121,11 @@ export const he = {
        * is Friday only for the Saturday-resting common case. */
       rest_eve_days: eve(restDay).plural,
       rest_eve_days_definite: eve(restDay).pluralDefinite,
+      /** `F3` labels the dates in `G3`, and this one is a whole term rather
+       * than a noun in a sentence: the adjective agrees with the day, so
+       * "שבת חופשית" against "שישי חופשי". The calendar's own mark reads the
+       * same words (`freeRestDay`). */
+      free_rest_day: freeRestDay(restDay),
     }),
 
     /** What the exported file is called. */

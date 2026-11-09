@@ -93,13 +93,15 @@ function inputFor(
     holidayDaysUsed: 2,
     freeRestDays: ["16 באוגוסט"],
     // Hanna rests on Saturday, so these are the words the template already
-    // carried literally before step 2 made its nine labels placeholders.
+    // carried literally before its thirteen rest-day labels became
+    // placeholders.
     restDayWords: {
       rest_day: "שבת",
       rest_days: "שבתות",
       rest_days_definite: "השבתות",
       rest_eve_days: "ימי שישי",
       rest_eve_days_definite: "ימי השישי",
+      free_rest_day: "שבת חופשית",
     },
     // Hanna is a woman, so these are the words the template carried literally
     // before they became placeholders.

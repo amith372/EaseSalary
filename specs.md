@@ -1582,10 +1582,14 @@ which is the canonical reference for layout and wording; earlier years are histo
 only. No worker's name or details survive anywhere in a template, including inside a
 sentence: every such place is a placeholder the export fills, so a template can never
 carry one family's data into another's sheet. **The weekly rest day is one of those
-details, and the month template names it in nine of its own labels** — `E1` and the two
-day counts `B33` and `B34` all say "not including Saturdays"; `G1`, `B9`, `B24` and the
-total sentence in `A26` all say "Saturdays"; `F5` says "a holiday or a Saturday"; and `B7`
-names Fridays for the weekly supplement. Every one of those becomes a placeholder filled
+details, and the month template names it in thirteen of its own labels** — `E1` and the two
+day counts `B33` and `B34` all say "not including Saturdays"; `G1`, `B9`, `B24`, the column
+header `C5` and the total sentence in `A26` all say "Saturdays"; `F5` says "a holiday or a
+Saturday"; `B7`, the column header `F1` and the `א` subtotal `B23` all name Fridays, which
+is the rest-**eve** and moves with the rest day rather than being it; and `F3` labels the
+date of a free rest day, where the term carries its own gender — `שבת חופשית` for a Saturday
+and `שישי חופשי` for a Friday — so that one is filled as a whole term rather than as a noun
+inside a sentence. Every one of those becomes a placeholder filled
 from the month's stored rest day, so a worker whose rest day is Friday receives a sheet
 that says Friday throughout and counts their Fridays, while a Saturday worker's sheet is
 unchanged word for word. There is **one** template and not one per rest day: three templates would be
