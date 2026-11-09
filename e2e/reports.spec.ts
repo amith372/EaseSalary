@@ -382,6 +382,41 @@ test.describe("the reports screen (item 23, item 29)", () => {
     expect(gross).not.toBeNull();
     expect(onScreen).toContain(gross ?? "");
     expect(onScreen).toContain(net ?? "");
+
+    /**
+     * **And the file ends with the year's own totals** (item 29, on the user's
+     * yes of 2026-11-09).
+     *
+     * Expected: a last row labelled `סה"כ` whose two figures are the sum of
+     * the month rows printed above it. The sums are taken from the file itself
+     * and never from the engine — the assertion is that the file adds up, which
+     * is what a family checks it against.
+     *
+     * What it would catch: a total that drifted from the rows it stands under,
+     * a month left out of it, and the row going missing from the real download
+     * while the unit test on the builder still passed.
+     */
+    const column = (letter: string) => {
+      const figures: number[] = [];
+      let total: number | null = null;
+      for (let row = 4; row <= sheet.rowCount; row += 1) {
+        const label = sheet.getCell(`A${row}`).text;
+        const value = sheet.getCell(`${letter}${row}`).value;
+        if (typeof value !== "number") continue;
+        if (label === he.reports.yearlySalary.total) total = value;
+        else figures.push(value);
+      }
+      return { total, sum: figures.reduce((a, b) => a + b, 0), count: figures.length };
+    };
+    for (const letter of ["B", "C"]) {
+      const { total, sum, count } = column(letter);
+      expect(count, `months in column ${letter}`).toBeGreaterThan(1);
+      expect(total, `the total of column ${letter}`).toBeCloseTo(sum, 2);
+    }
+    expect(
+      sheet.getCell(`A${sheet.rowCount}`).text,
+      "the totals row is the last one",
+    ).toBe(he.reports.yearlySalary.total);
   });
 
   test("writes the recuperation the family's own screen confirmed", async ({

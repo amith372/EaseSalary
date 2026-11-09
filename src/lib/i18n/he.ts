@@ -1413,6 +1413,11 @@ export const he = {
       month: "חודש",
       gross: "ברוטו",
       net: "שולם לעובד/ת",
+      /** The last row, in the month column, over the year's own totals
+       * (specs.md item 29). It names no year: the sheet's own title carries
+       * it, and a row that repeated it would be the only place in the file
+       * where the year is said twice. */
+      total: 'סה"כ',
     },
 
     balances: {

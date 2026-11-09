@@ -81,23 +81,48 @@ function inYear(series: MonthInSeries[], year: number): MonthInSeries[] {
  * of assembling the file from the result rather than from the profile.
  *
  * The two totals are the month's own — the sheet's `ד` and the sum transferred,
- * which are the code's `gross` and `net`. No yearly total row is written: item
- * 29 asks for "that year's months with their totals" and a figure the criterion
- * does not name is one nobody has checked.
+ * which are the code's `gross` and `net` — and a last row totals each of them
+ * over the year (item 29). **It sums the months the file lists and nothing
+ * else**, so a year still running totals what it holds; a year with no month
+ * at all gets no row, because a total over nothing is a nought nobody earned.
+ * The sum is taken in agorot and converted once, so it is the sum of the
+ * months' own whole shekels and never a figure rounded twice (`CLAUDE.md`).
  */
+/**
+ * One money column of a year, added in agorot and converted once.
+ *
+ * **A month with nothing in the column contributes nothing, and a column with
+ * nothing in it at all totals nothing** rather than nought: the month cells
+ * above it are empty, and a `0` under them would be the file asserting a
+ * figure where the months said none.
+ */
+function sumOfYear(agorot: (number | null)[]): number | null {
+  if (agorot.every((value) => value === null)) return null;
+  return toShekels(agorot.reduce((sum: number, value) => sum + (value ?? 0), 0));
+}
+
 export function yearlySalaryReport(
   series: MonthInSeries[],
   year: number,
 ): ReportSheet {
   const words = he.reports.yearlySalary;
+  const months = inYear(series, year);
+  const rows: (string | number | null)[][] = months.map((month) => [
+    monthLabel(month.facts.month),
+    toShekels(month.result.gross),
+    toShekels(month.result.net),
+  ]);
+  if (months.length > 0) {
+    rows.push([
+      words.total,
+      sumOfYear(months.map((month) => month.result.gross)),
+      sumOfYear(months.map((month) => month.result.net)),
+    ]);
+  }
   return {
     title: `${words.title} ${year}`,
     columns: [words.month, words.gross, words.net],
-    rows: inYear(series, year).map((month) => [
-      monthLabel(month.facts.month),
-      toShekels(month.result.gross),
-      toShekels(month.result.net),
-    ]),
+    rows,
   };
 }
 

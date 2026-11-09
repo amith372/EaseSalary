@@ -1439,7 +1439,12 @@ a question about one of them is the expensive mistake.
 
 29. The user can download a salary summary for one worker and one year — that year's
     months with their totals — so a family keeps a copy of what the application holds
-    without depending on it staying available. It is downloaded a year at a time and never
+    without depending on it staying available. **It ends with the year's own totals**, one
+    last row summing each money column of the months above it, because what a year came to
+    is the question the file is opened to answer and adding the months up by hand is the
+    work the application exists to remove. It totals the months the file lists and no
+    others, so a year still running totals the months it holds rather than standing empty
+    until December. It is downloaded a year at a time and never
     every year at once, so the file stays one a person can read. It carries no passport
     number and no bank account number: those are shown on the screen that needs them and
     are not written into a file that leaves the application (item 22).

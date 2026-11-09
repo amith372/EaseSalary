@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { calculateSeries } from "@/lib/engine/series";
 import { plainAugustFacts, plainWorker } from "@/lib/engine/august-2025.fixture";
 import type { MonthFacts } from "@/lib/engine/types";
+import type { MonthInSeries } from "@/lib/engine/series";
+import { he } from "@/lib/i18n/he";
 import {
   buildReport,
   nationalInsuranceReport,
@@ -47,6 +49,20 @@ const SERIES = calculateSeries(
   worker,
 );
 
+/**
+ * A month of 2027 worth exactly what this test says it is worth.
+ *
+ * The result of a real month with its two totals replaced, so the report is
+ * handed the shape it expects while the figures it adds up are the test's own
+ * and not the engine's (`CLAUDE.md` rule 11). 2027 holds no calculated month,
+ * so nothing of `SERIES` can drift into these sums.
+ */
+function worth(month: number, gross: number | null, net: number | null): MonthInSeries {
+  const real = SERIES[0];
+  if (real === undefined) throw new Error("no month to build on");
+  return { facts: monthOf(2027, month), result: { ...real.result, gross, net } };
+}
+
 async function sheetOf(report: Parameters<typeof buildReport>[0]) {
   const bytes = await buildReport(report);
   const workbook = new ExcelJS.Workbook();
@@ -77,6 +93,9 @@ describe("the yearly salary summary (item 29)", () => {
       "אוקטובר 2025",
       "נובמבר 2025",
       "דצמבר 2025",
+      // The year's own totals, under the twelve months and not among them
+      // (item 29).
+      he.reports.yearlySalary.total,
     ]);
   });
 
@@ -91,6 +110,46 @@ describe("the yearly salary summary (item 29)", () => {
     expect(report.rows[0]?.[1]).toBe((june.result.gross ?? 0) / 100);
     expect(report.rows[0]?.[2]).toBe((june.result.net ?? 0) / 100);
     expect(typeof report.rows[0]?.[1]).toBe("number");
+  });
+
+  /**
+   * **The year's own totals, at the foot of the file** (item 29, on the user's
+   * yes of 2026-11-09).
+   *
+   * Scenario: three months of 2027 whose two figures are set here rather than
+   * calculated — ₪5,000, ₪6,000 and ₪7,000 gross, and ₪4,000, ₪4,500 and
+   * ₪5,000 paid — so the sums are arithmetic over figures this test chose and
+   * not over anything the engine produced (`CLAUDE.md` rule 11).
+   *
+   * Expected: a last row reading `סה"כ`, ₪18,000 and ₪13,500, added on paper.
+   *
+   * What it would catch: a total that summed the wrong column, one that
+   * included a month of another year, and one written in agorot — which would
+   * read ₪1,800,000 and look like a fortune rather than like a bug.
+   */
+  it("ends with the year's own totals", () => {
+    const report = yearlySalaryReport(
+      [worth(1, 500000, 400000), worth(2, 600000, 450000), worth(3, 700000, 500000)],
+      2027,
+    );
+    expect(report.rows).toHaveLength(4);
+    expect(report.rows[3]).toEqual([he.reports.yearlySalary.total, 18000, 13500]);
+  });
+
+  it("totals the months it holds, and totals nothing where the column is empty", () => {
+    // A year still running is the ordinary case — the file is downloaded in
+    // March as well as in December — so one month totals to that one month.
+    // And a column no month put a figure in totals to nothing rather than to
+    // nought, which would be the file asserting a figure the months did not.
+    const report = yearlySalaryReport([worth(1, null, 400000)], 2027);
+    expect(report.rows).toEqual([
+      ["ינואר 2027", null, 4000],
+      [he.reports.yearlySalary.total, null, 4000],
+    ]);
+  });
+
+  it("writes no total row for a year with no months in it", () => {
+    expect(yearlySalaryReport(SERIES, 2099).rows).toEqual([]);
   });
 
   it("carries no passport number and no bank account number (items 22, 29)", async () => {
