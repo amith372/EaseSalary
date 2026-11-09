@@ -813,8 +813,8 @@ export const he = {
     lead: "כאן ניתן לשאול שאלות על הניווט באתר, על מה ללחוץ כדי לבצע פעולה, ועל מה שהחשבון עצמו יודע — יתרות, תשלומים ומועדים. אפשר גם לתאר סימון במילים ולאשר אותו בלחיצה.",
     /** What the launcher and the search field say. */
     ask: {
-      /** The floating control that opens the screen, and its only visible
-       * text: a glyph alone cannot be translated (`CLAUDE.md`). */
+      /** The control at the foot of the frame that opens the card, and its
+       * only visible text: a glyph alone cannot be translated (`CLAUDE.md`). */
       launcher: SCREEN_NAMES.help,
       label: "מה רוצים לעשות?",
       placeholder: "לכתוב כאן שאלה על החשבון או על האתר",

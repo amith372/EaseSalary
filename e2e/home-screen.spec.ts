@@ -1,5 +1,5 @@
 ﻿import { expect, test, type Page } from "@playwright/test";
-import { TEST_WORKER_NAME, useHousehold, switchToTestWorker, openPaymentSections, settled, TODAY } from "./household";
+import { TEST_WORKER_NAME, useHousehold, switchToTestWorker, openPaymentSections, settled, sidewaysScroll, TODAY } from "./household";
 import { he } from "../src/lib/i18n/he";
 import { monthLabel } from "../src/lib/dateLabels";
 import { monthOf, SATURDAY } from "../src/lib/dates";
@@ -249,10 +249,7 @@ test.describe("the opening screen", () => {
     // A horizontal scrollbar on an rtl page is how a mixed-script run that
     // escaped its container announces itself. It is invisible in a screenshot
     // taken at a wider viewport, so it is measured rather than looked at.
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(1);
+    expect(await sidewaysScroll(page)).toBeLessThanOrEqual(1);
   });
 
   test("shows the month's figures with the digits in the right order", async ({

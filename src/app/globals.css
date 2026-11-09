@@ -330,16 +330,13 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
-    /* **Room kept at the foot of every scroll for the help pill**, which is
-       fixed over the bottom corner (`HelpPanel`). Tabbing scrolls a control
-       into view, and a control the browser considers visible is one it will not
-       move — so without this a keyboard user on a phone met three consecutive
-       stops where the pill lay across the control they were on, measured at 79%
-       of its area on `/settings` at 390px. It is the pill's own reach: 1.25rem
-       of offset, its height, and a little air. The document is the scroller
-       below `md`; `main` carries the same figure from `md` up, where it is the
-       scroller instead. */
-    scroll-padding-bottom: 5.5rem;
+    /* **No clearance is kept here for the help control.** It stands in a strip
+       of its own at the foot of the frame and nothing scrolls behind it
+       (`AppShell`, `HelpPanel`), so a control tabbed to at the foot of a screen
+       is already clear of it — which is what a keyboard user met three
+       consecutive stops of when the control floated, covering 79% of the one
+       they were on at 390px. The document does not scroll at any width; `main`
+       is the scroller. */
   }
 
   body {

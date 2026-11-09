@@ -53,8 +53,8 @@ export const HELP = "/help";
 let shownInThisDocument = false;
 
 /**
- * The way in to `עוזר דיגיטלי`: a control that floats in the bottom corner, and
- * the card it opens over whatever screen the user is on.
+ * The way in to `עוזר דיגיטלי`: a control standing in a strip of its own at the
+ * foot of the frame, and the card it opens over whatever screen the user is on.
  *
  * **Pressing it opens a card and no longer navigates** (the user, 2026-10-07,
  * shown as a commercial support widget on 2026-10-10). The assistant is
@@ -263,27 +263,45 @@ export function HelpPanel({
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => {
-          setOpen(true);
-          setOpened(true);
-          dialog.current?.showModal();
-        }}
-        data-role="help-launcher"
-        /* **Hidden while the card is up, and not unmounted.** The way out
-           stands exactly where it does, so two controls in one corner would be
-           one control too many — but `display:none` takes it out of the focus
-           order, and closing a `<dialog>` restores focus to whatever held it
-           before, which would then be nothing. */
-        className={[
-          "fixed bottom-5 start-5 z-30 flex min-h-11 items-center gap-2 rounded-full bg-help-launcher px-4 py-3 text-body font-semibold text-help-ink shadow-raised transition-colors hover:bg-help-launcher-hover hover:text-help-ink md:bottom-6 md:start-6",
-          open || showingTutorial ? "opacity-0" : "",
-        ].join(" ")}
-      >
-        <HelpGlyph />
-        <span dir="auto">{he.help.ask.launcher}</span>
-      </button>
+      {/*
+        **A strip of its own at the foot of the frame, and not a control
+        floating over the screen** (the user, 2026-11-09). Docked here it takes
+        its room out of the frame once — `main` is the scroller and ends above
+        this box — so there is no scroll position at any width at which the
+        control lies across something to read. Floating, it did: measured at
+        390px, 100% of `נובמבר 2026` on `/payments` and of `לדף של` on
+        `/workers`, 95% of `לאישור החודשים` on `/alerts`, 85% of
+        `אומדן ביטוח לאומי לחודש` on `/` and 83% of
+        `להוריד סיכום שנתי לעובד/ת` on `/settings`.
+
+        It is the bar's own shape upside down — the same ground, the same rule
+        along the edge it shares with the screen — because it is the other half
+        of the frame and not a card on the page.
+      */}
+      <div className="flex flex-none items-center border-t border-line bg-surface px-4 py-3 md:px-7">
+        <button
+          type="button"
+          onClick={() => {
+            setOpen(true);
+            setOpened(true);
+            dialog.current?.showModal();
+          }}
+          data-role="help-launcher"
+          /* **Hidden while the card is up, and not unmounted.** The way out
+             stands exactly where it does, so two controls in one corner would
+             be one control too many — but `display:none` takes it out of the
+             focus order, and closing a `<dialog>` restores focus to whatever
+             held it before, which would then be nothing. The strip keeps its
+             height either way, so nothing on the screen moves. */
+          className={[
+            "flex min-h-11 items-center gap-2 rounded-full bg-help-launcher px-4 py-3 text-body font-semibold text-help-ink shadow-raised transition-colors hover:bg-help-launcher-hover hover:text-help-ink",
+            open || showingTutorial ? "opacity-0" : "",
+          ].join(" ")}
+        >
+          <HelpGlyph />
+          <span dir="auto">{he.help.ask.launcher}</span>
+        </button>
+      </div>
 
       <dialog
         ref={dialog}
@@ -306,12 +324,14 @@ export function HelpPanel({
         }}
         /* The dialog is the pair — the card and the way out under it — so it
            carries no ground and no border of its own, and sits where the
-           launcher does rather than in the middle of the screen. `max-h` is
-           what keeps the card inside the viewport on a phone, where it is
-           nearly the whole of it. */
-        className="fixed inset-auto bottom-5 start-5 m-0 max-h-[min(42rem,calc(100dvh-2.5rem))] w-[min(26rem,calc(100vw-2.5rem))] bg-transparent p-0 text-ink backdrop:bg-ink/25 md:bottom-6 md:start-6"
+           launcher does rather than in the middle of the screen. **Its offsets
+           are the strip's own padding**, which is what puts the way out exactly
+           where the way in was: the press that opens and the press that closes
+           are the same reach. `max-h` is what keeps the card inside the
+           viewport on a phone, where it is nearly the whole of it. */
+        className="fixed inset-auto bottom-3 start-4 m-0 max-h-[min(42rem,calc(100dvh-1.5rem))] w-[min(26rem,calc(100vw-2rem))] bg-transparent p-0 text-ink backdrop:bg-ink/25 md:start-7"
       >
-        <div className="flex max-h-[min(42rem,calc(100dvh-2.5rem))] flex-col gap-2.5">
+        <div className="flex max-h-[min(42rem,calc(100dvh-1.5rem))] flex-col gap-2.5">
           <div className="flex min-h-0 flex-col overflow-hidden rounded-card border border-line bg-surface shadow-panel">
             <div className="flex flex-none items-center gap-2.5 border-b border-help-answer-line bg-help-launcher px-4 py-3.5">
               <HelpGlyph />

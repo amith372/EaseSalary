@@ -38,9 +38,9 @@ import type { Worker } from "@/lib/types";
  * **The bar carries no help entry**, and that is a decision rather than an
  * omission. v3 draws a circular "?" here and the `עזרה` artboard replaces it
  * with a labelled pill; the user chose on 2026-10-01 to put the way in to the
- * assistant in the bottom corner instead, as a floating control that opens a
- * card over the screen (`HelpPanel`), so the bar keeps the five tabs and
- * nothing else.
+ * assistant in the bottom corner instead, in a strip of its own below the
+ * screen, opening a card over whatever is on it (`HelpPanel`) — so the bar
+ * keeps the five tabs and nothing else.
  * `DESIGN.md` records the departure.
  *
  * The greeting and the worker switcher sit here too, where v3 draws them as a
@@ -299,18 +299,21 @@ export function AppShell({
 
   return (
     /*
-      One desktop screen that does not scroll: the page is locked to the
-      viewport and the content area takes what the bar leaves. Below `md` the
-      lock is released and the page stacks and scrolls, because a phone has no
-      screen to fit (v3, and there is no narrow artboard).
+      One screen that does not scroll at any width: the frame is locked to the
+      viewport, and the content area takes what the bar above it and the help
+      strip below it leave. **The lock is what keeps the help control clear of
+      the content** — docked in a strip of its own, it can only ever cover the
+      page if the page scrolls behind it, and here nothing does: `main` is the
+      scroller and it ends above the strip (`HelpPanel`).
 
-      That released height is `dvh` and not `vh`: a phone browser counts its own
+      The height is `dvh` and not `vh`: a phone browser counts its own
       collapsing toolbars into `100vh`, so a screen asked to be that tall is
       taller than the one the reader has and the foot of it sits under the
-      chrome. `HelpPanel` already measures itself this way.
+      chrome. A page that never scrolls never collapses those toolbars either,
+      so the figure stays put once it is read.
     */
     <WorkerScopeProvider workers={workers} initialWorkerId={initialWorkerId}>
-    <div className="flex min-h-dvh flex-col bg-ground text-ink md:h-screen md:min-h-0 md:overflow-hidden">
+    <div className="flex h-dvh min-h-0 flex-col overflow-hidden bg-ground text-ink">
       {/*
         The first thing a keyboard reaches on every screen, and seen only while
         it holds focus. It sits above the header rather than inside it so that
@@ -540,17 +543,13 @@ export function AppShell({
       <main
         id={MAIN_ID}
         tabIndex={-1}
-        /* `pb-20` is the launcher's clearance, not decoration: it floats over
-           the bottom corner, and without this the last row of a scrolling
-           screen sits under it — measured at 390px, where it covered the
-           rounding row of `/payments`. It costs a scroll only on a screen that
-           would otherwise have hidden something behind the control, so the case
-           it loses is the case it exists for. `scroll-pb-22` is the same
-           clearance for a scroll the browser performs rather than the user: a
-           control tabbed to inside the pill's strip is one it would otherwise
-           leave there, and `html` carries the figure for the document, which is
-           the scroller below `md`. */
-        className="flex min-h-0 flex-1 scroll-pb-22 justify-center overflow-auto px-4 pt-3 pb-20 md:px-7"
+        /* **The scroller, at every width**, which is what lets the help
+           control stand in a strip below this box instead of floating over it:
+           the room the control needs is taken out of the frame once, here,
+           rather than paid for again as bottom padding on every screen and as
+           scroll padding for every tab stop. Nothing is fixed over this box,
+           so its own padding is symmetric. */
+        className="flex min-h-0 flex-1 justify-center overflow-auto px-4 pt-3 pb-3 md:px-7"
       >
         <div className="flex w-full max-w-shell min-w-0 flex-col gap-2.5">
           {noWorkerYet ? <EmptyHousehold /> : children}

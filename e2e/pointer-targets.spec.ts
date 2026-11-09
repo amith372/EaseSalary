@@ -50,6 +50,17 @@ async function tooSmall(page: Page): Promise<Omit<Target, "route" | "width">[]> 
   return page.evaluate(() => {
     const SELECTOR = "a[href], button, [role='checkbox'], [role='button']";
     const out: { text: string; w: number; h: number }[] = [];
+    // **Where the screen ends is `main`'s box and not the window's**: the
+    // frame is locked to the viewport and `main` is the scroller, so the last
+    // row of a screen is clipped by the help strip's top edge rather than by
+    // the foot of the window. A control measured there answers a press over
+    // the part of it the scroller still draws, and reports short for a reason
+    // that is a scroll position rather than a size. The bar above it clips the
+    // same way.
+    const screen = document.querySelector("main")?.getBoundingClientRect() ?? {
+      top: 0,
+      bottom: innerHeight,
+    };
     for (const el of Array.from(document.querySelectorAll<HTMLElement>(SELECTOR))) {
       let box = el.getBoundingClientRect();
       if (box.width === 0 || box.height === 0) continue;
@@ -67,15 +78,15 @@ async function tooSmall(page: Page): Promise<Omit<Target, "route" | "width">[]> 
       // `elementFromPoint` returns null outside the viewport, so a control near
       // an edge would measure short. Bring it to the middle first.
       if (
-        box.top < 60 ||
-        box.bottom > innerHeight - 60 ||
+        box.top < screen.top + 60 ||
+        box.bottom > screen.bottom - 60 ||
         box.left < 60 ||
         box.right > innerWidth - 60
       ) {
         el.scrollIntoView({ block: "center", inline: "center" });
         box = el.getBoundingClientRect();
       }
-      if (box.top < 60 || box.bottom > innerHeight - 60) continue;
+      if (box.top < screen.top + 60 || box.bottom > screen.bottom - 60) continue;
 
       const cx = box.x + box.width / 2;
       const cy = box.y + box.height / 2;

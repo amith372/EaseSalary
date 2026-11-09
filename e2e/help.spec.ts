@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import {
   FIRST_WORKER_NAME,
   openPaymentSections,
+  sidewaysScroll,
   switchToTestWorker,
   useHousehold,
 } from "./household";
@@ -427,6 +428,88 @@ test.describe("the way in to it", () => {
     expect(covered).toEqual([]);
   });
 
+  /**
+   * **The control covers nothing at rest either**, which is what docking it in
+   * a strip of its own buys (stage 21.1; the user, 2026-11-09).
+   *
+   * Scenario: five screens of the demo household at 390, 768 and 1440, each
+   * read at four scroll positions of its own height — the top, two thirds of
+   * the way down, and the foot. Every element on the screen that carries text
+   * of its own is compared with the control's box, **clipped to the scroller's
+   * own box first**, because an element scrolled past the foot of `main` keeps
+   * a rectangle down there while drawing nothing.
+   *
+   * Expected: no overlap at all, at any of the three widths.
+   *
+   * What it would catch: the control floating again — over the page as it did
+   * until 2026-11-09, where this returned 100% of `נובמבר 2026` on
+   * `/payments` and of `לדף של` on `/workers`, 95% of `לאישור החודשים` on
+   * `/alerts`, 85% of `אומדן ביטוח לאומי לחודש` on `/` and 83% of
+   * `להוריד סיכום שנתי לעובד/ת` on `/settings`, all at 390. It would equally
+   * catch the frame losing its lock — a document that scrolls behind the strip
+   * puts the page back under the control with nothing in the markup to say so.
+   */
+  test("covers no content at rest, at three widths", async ({ page }) => {
+    const covered: string[] = [];
+    for (const size of [
+      { width: 390, height: 844 },
+      { width: 768, height: 900 },
+      { width: 1440, height: 900 },
+    ]) {
+      await page.setViewportSize(size);
+      for (const route of ["/payments", "/alerts", "/", "/workers", "/settings"]) {
+        await page.goto(route);
+        await switchToTestWorker(page).catch(() => {});
+        await expect(page.locator('[data-role="help-launcher"]')).toBeVisible();
+        const steps = await page.evaluate(() => {
+          const main = document.querySelector("main")!;
+          const far = main.scrollHeight - main.clientHeight;
+          return [...new Set([0, Math.round(far / 3), Math.round((2 * far) / 3), far])];
+        });
+        for (const top of steps) {
+          await page.evaluate((offset) => {
+            document.querySelector("main")!.scrollTop = offset;
+          }, top);
+          const hits = await page.evaluate(() => {
+            const pill = document.querySelector('[data-role="help-launcher"]')!;
+            const over = pill.getBoundingClientRect();
+            // The scroller's own box: what is outside it is clipped and
+            // therefore drawn nowhere, however far its rectangle reaches.
+            const clip = document.querySelector("main")!.getBoundingClientRect();
+            const out: string[] = [];
+            for (const el of document.querySelectorAll<HTMLElement>("*")) {
+              if (pill.contains(el)) continue;
+              const own = [...el.childNodes]
+                .filter((node) => node.nodeType === Node.TEXT_NODE)
+                .map((node) => node.textContent ?? "")
+                .join("")
+                .trim();
+              if (own === "") continue;
+              const raw = el.getBoundingClientRect();
+              const left = Math.max(raw.left, clip.left);
+              const right = Math.min(raw.right, clip.right);
+              const top_ = Math.max(raw.top, clip.top);
+              const bottom = Math.min(raw.bottom, clip.bottom);
+              if (right <= left || bottom <= top_) continue;
+              const across = Math.min(right, over.right) - Math.max(left, over.left);
+              const down = Math.min(bottom, over.bottom) - Math.max(top_, over.top);
+              if (across <= 0 || down <= 0) continue;
+              const area = (right - left) * (bottom - top_);
+              out.push(
+                `${Math.round(((across * down) / area) * 100)}% of "${own.slice(0, 32)}"`,
+              );
+            }
+            return out;
+          });
+          for (const hit of hits) {
+            covered.push(`${size.width}px ${route} at ${top}: ${hit}`);
+          }
+        }
+      }
+    }
+    expect(covered, covered.join("\n")).toEqual([]);
+  });
+
   test("opens over whichever screen the user is on, and answers there", async ({
     page,
   }) => {
@@ -583,10 +666,7 @@ test.describe("read through Chrome's translation", () => {
 
     // And the page still does not scroll sideways, which is how a mixed-script
     // run that escaped its container announces itself on an rtl page.
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(1);
+    expect(await sidewaysScroll(page)).toBeLessThanOrEqual(1);
   });
 
   test("puts no meaningful text inside an image", async ({ page }) => {

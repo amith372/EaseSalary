@@ -3,6 +3,7 @@ import {
   TEST_WORKER_NAME,
   openSettingsForTestWorker,
   openSettingsGroups,
+  sidewaysScroll,
   switchToFirstWorker,
   switchToTestWorker,
   useHousehold,
@@ -384,12 +385,10 @@ test.describe("a salary below the minimum wage in force (specs.md item 3)", () =
         `the save inside the inputs' line at ${width}`,
       ).toBeLessThan((amount?.y ?? 0) + (amount?.height ?? 0));
 
-      const overflow = await page.evaluate(
-        () =>
-          document.documentElement.scrollWidth -
-          document.documentElement.clientWidth,
-      );
-      expect(overflow, `sideways scroll at ${width}`).toBeLessThanOrEqual(0);
+      expect(
+        await sidewaysScroll(page),
+        `sideways scroll at ${width}`,
+      ).toBeLessThanOrEqual(0);
     }
   });
 });

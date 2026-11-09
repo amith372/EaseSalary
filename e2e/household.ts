@@ -211,3 +211,24 @@ export async function stepForward(page: Page, months: number): Promise<void> {
     await page.getByRole("button", { name: he.calendar.nextMonth }).click();
   }
 }
+
+/**
+ * **How far the screen can be scrolled sideways**, which on a right-to-left
+ * page is how a mixed-script run that escaped its container announces itself.
+ *
+ * It is asked of `main` and not of the document: the frame is locked to the
+ * viewport at every width and `main` is the only scroller (`AppShell`), so a
+ * run that overflows widens that box and leaves `documentElement` reporting a
+ * tidy zero. The document is measured too, for the case where something
+ * escapes the frame altogether.
+ */
+export async function sidewaysScroll(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const root = document.documentElement;
+    const main = document.querySelector("main");
+    return Math.max(
+      root.scrollWidth - root.clientWidth,
+      main === null ? 0 : main.scrollWidth - main.clientWidth,
+    );
+  });
+}
