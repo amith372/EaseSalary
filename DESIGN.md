@@ -151,8 +151,18 @@ user sent elsewhere to answer it has lost the thing they were doing.
 
 ### The calendar (on every screen that draws it)
 
-- A line under the grid after the first press says to press the last day —
-  nothing else teaches the second press.
+- A line under the grid after the first press says to press the last day; the
+  grid says the same thing in the anchor's marker below.
+- **A range is drawn in three states, where the canvas draws one.** `חישוב
+  החודש` gives every day of a selection the same `2px solid #3F6047`, so the day
+  just pressed, the days the pointer is previewing and a range already closed
+  were one picture, and only the line under the grid said a press was still
+  owed. The day pressed first carries a 3px bar on its start edge while the
+  range is open, the rest of the range keeps the outline alone, and the bar goes
+  the moment the second press closes the range — what it marks is the press
+  still owed. No colour enters the palette that was not in it: the bar is the
+  outline's own forest. Each day's own label names which of the three it is,
+  since a marker a reader cannot see tells them nothing.
 - The picker folds its part-of-day and note row behind one button, so its first
   question is only the kind.
 - A kind no day of the selection can take is drawn greyed rather than removed,

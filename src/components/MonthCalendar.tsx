@@ -583,6 +583,23 @@ export function MonthCalendar({
             selection !== null &&
             compareIsoDate(date, selection.from) >= 0 &&
             compareIsoDate(date, selection.to) <= 0;
+          /**
+           * **Which of a range's three states the day is in**, because one
+           * treatment over all of them made a single pressed day, a range
+           * following the pointer and a range already closed look alike, and
+           * only the line under the grid said a press was still owed.
+           *
+           * While the range is open the anchor carries a marker and the rest
+           * of the range does not; once the second press closes it the marker
+           * goes, since what it marks is the press still owed.
+           */
+          const rangeState = !inSelection
+            ? undefined
+            : picking
+              ? "committed"
+              : date === anchor
+                ? "anchor"
+                : "range";
           const dayNumber = fromIsoDate(date).getUTCDate();
           // A holiday is a state and not a mark, so its cell is not looked up in
           // `markClass` at all: the two weights say which answer the month
@@ -609,9 +626,9 @@ export function MonthCalendar({
           }
           const label = `${dayNumber} ${monthLabel(month)}${
             stateName ? `, ${stateName}` : ""
-          }`;
+          }${rangeState ? `, ${he.calendar.rangeState[rangeState]}` : ""}`;
           const face = [
-            "flex min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-day text-body transition-colors sm:text-lead",
+            "relative flex min-w-0 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-day text-body transition-colors sm:text-lead",
             fill,
             partly ? PART_DAY : "",
             date === selectedDay && !inSelection
@@ -620,6 +637,18 @@ export function MonthCalendar({
           ].filter(Boolean);
           const content = (
             <>
+              {/* The anchor's marker: a bar on the day's start edge, inside the
+                  outline the whole range carries. No new colour — the range's
+                  own forest — and no text, so Chrome's translator has nothing
+                  to swap; the state is in the cell's label instead
+                  (docs/agents/rtl.md). */}
+              {rangeState === "anchor" ? (
+                <span
+                  aria-hidden="true"
+                  data-anchor-mark
+                  className="pointer-events-none absolute inset-y-[30%] start-[4px] w-[3px] rounded-full bg-forest"
+                />
+              ) : null}
               <Bidi noTranslate className="leading-[1.1]">
                 {String(dayNumber)}
               </Bidi>
@@ -646,6 +675,7 @@ export function MonthCalendar({
               key={date}
               type="button"
               data-date={date}
+              data-range-state={rangeState}
               tabIndex={date === focused ? 0 : -1}
               aria-label={label}
               onClick={() => pressDay(date)}
@@ -653,7 +683,7 @@ export function MonthCalendar({
               onFocus={() => setFocused(date)}
               className={[
                 ...face,
-                inSelection
+                rangeState
                   ? "outline-2 -outline-offset-2 outline-forest"
                   : "hover:outline hover:-outline-offset-1 hover:outline-line-hover",
                 "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-forest",

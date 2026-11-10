@@ -186,3 +186,97 @@ test.describe("a month row leads to that month's payslip", () => {
     );
   });
 });
+
+test.describe("an open range on the calendar says a press is still owed", () => {
+  test("marks the anchor, previews the range, and closes it without the marker", async ({
+    page,
+  }) => {
+    // **Three states, drawn where one was.** A first press anchors a range and
+    // a second closes it, but both ends and the days between them carried one
+    // treatment, so a single pressed day and a range following the pointer were
+    // the same picture and only the line under the grid said a press was
+    // still owed.
+    //
+    // **Where the expected states come from:** this stage's own decision — the
+    // anchor carries a marker while the range is open, the range keeps the
+    // outline it already had, and the marker goes once the second press closes
+    // it. They are not read off the component: each of the three is named here,
+    // and the day the component collapses two of them back into one this fails.
+    //
+    // **What it would catch:** an anchor drawn like the days it previews, which
+    // is exactly the state this stage found and looks like a working calendar;
+    // a marker left standing after the closing press, which would say a press
+    // is owed when the picker is already asking what the range is; and a state
+    // put in the class alone, where a reader who cannot see the marker is told
+    // nothing (`docs/agents/rtl.md`).
+    //
+    // September 2026 is the month the suite's `today` falls in and the month
+    // the screen opens on, and the test worker's seed marks no day of it, so
+    // the 9th to the 11th are three ordinary days (`seed.ts`).
+    await useHousehold(page, "states", "range-states");
+    await page.goto("/");
+    await switchToTestWorker(page);
+
+    const month = monthOf(TODAY);
+    const day = (of: number) =>
+      page.locator(`[data-date="${param(month)}-${String(of).padStart(2, "0")}"]`);
+    const marker = (of: number) => day(of).locator("[data-anchor-mark]");
+    const labelOf = (of: number, state: string) =>
+      `${of} ${monthLabel(month)}, ${state}`;
+
+    // Nothing is in a range before the first press.
+    for (const which of [9, 10, 11]) {
+      await expect(day(which)).not.toHaveAttribute("data-range-state", /.*/);
+      await expect(marker(which)).toHaveCount(0);
+    }
+
+    // **The first press anchors**: the pressed day alone, and it is the only
+    // day of the three that carries the marker.
+    await day(9).click();
+    await expect(day(9)).toHaveAttribute("data-range-state", "anchor");
+    await expect(marker(9)).toHaveCount(1);
+    await expect(day(9)).toHaveAttribute(
+      "aria-label",
+      labelOf(9, he.calendar.rangeState.anchor),
+    );
+    await expect(day(10)).not.toHaveAttribute("data-range-state", /.*/);
+    await expect(day(11)).not.toHaveAttribute("data-range-state", /.*/);
+
+    // **The range follows the pointer** and the marker stays on the anchor, so
+    // the open edge is the one the second press is still owed on.
+    await day(11).hover();
+    await expect(day(9)).toHaveAttribute("data-range-state", "anchor");
+    await expect(day(10)).toHaveAttribute("data-range-state", "range");
+    await expect(day(11)).toHaveAttribute("data-range-state", "range");
+    await expect(day(10)).toHaveAttribute(
+      "aria-label",
+      labelOf(10, he.calendar.rangeState.range),
+    );
+    await expect(page.locator("[data-anchor-mark]")).toHaveCount(1);
+    await page.screenshot({
+      path: "test-results/month-states-open-range.png",
+      fullPage: true,
+    });
+
+    // **The second press closes it**: three days in one state, the marker gone
+    // from the grid, and the picker asking what the range is.
+    await day(11).click();
+    for (const which of [9, 10, 11]) {
+      await expect(day(which)).toHaveAttribute(
+        "data-range-state",
+        "committed",
+      );
+      await expect(day(which)).toHaveAttribute(
+        "aria-label",
+        labelOf(which, he.calendar.rangeState.committed),
+      );
+    }
+    await expect(page.locator("[data-anchor-mark]")).toHaveCount(0);
+    await expect(
+      page.getByRole("button", {
+        name: he.calendar.marks(SATURDAY).vacation,
+        exact: true,
+      }),
+    ).toBeVisible();
+  });
+});

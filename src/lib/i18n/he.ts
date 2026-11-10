@@ -1590,6 +1590,15 @@ export const he = {
     /** Said once a first day is pressed, because nothing else on the screen
      * says the second press is what finishes it. */
     secondClick: "לחצו על היום האחרון, או שוב על אותו יום",
+    /** The three states a day of a range is in, said in the day's own label.
+     * The anchor's marker is drawn, and a reader who cannot see it is told the
+     * same thing in words (docs/agents/rtl.md). The open range and the closed
+     * one read differently because while it is open a press is still owed. */
+    rangeState: {
+      anchor: "תחילת הטווח, לחצו על היום האחרון",
+      range: "בתוך הטווח, לפני הלחיצה האחרונה",
+      committed: "בטווח שנבחר",
+    },
     /** The third of the navigation trio, and it moves the calendar by a month
      * like the other two: it jumps to the month containing today, never to a
      * day. It read "היום" until someone pressed it. */
