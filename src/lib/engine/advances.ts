@@ -229,6 +229,34 @@ export function nextAdvanceNumber(ledger: readonly AdvanceStanding[]): number {
 }
 
 /**
+ * What was still owed on every advance **at the end of one month**, which is
+ * what a month's own sheet reports beside the vacation and sick balances it
+ * carries (item 13).
+ *
+ * **It is not the figure the ledger above gives.** That one is the debt as it
+ * stands across the whole employment, which is the right question when a
+ * repayment is being recorded and the wrong one on a sheet of a month that has
+ * already been filed: a repayment entered in September 2026 would otherwise
+ * change what the sheet of August 2025 says was owed at the time. Balances are
+ * replayed and never stored (item 13), and this is replayed with them — months
+ * after the one asked about are simply not walked.
+ *
+ * The months ahead that a split wrote into are left out by the same cut, which
+ * is why a schedule agreed today does not shrink a past month's debt.
+ */
+export function advancesOwedAfter(
+  openingPosition: OpeningPosition,
+  months: readonly MonthWithAdvances[],
+  month: YearMonth,
+): number {
+  const upToIt = months.filter((each) => compareMonth(each.month, month) <= 0);
+  return advanceLedger(openingPosition, upToIt).reduce(
+    (total, standing) => total + standing.outstandingAgorot,
+    0,
+  );
+}
+
+/**
  * A movement the user is recording, as it leaves the browser. The amount
  * travels as they typed it and is parsed on the server side of the boundary
  * (Part 3), exactly as a line they add does.

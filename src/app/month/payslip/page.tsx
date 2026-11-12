@@ -4,7 +4,7 @@ import { PayslipScreen } from "@/components/PayslipScreen";
 import type { WorkerPayslip } from "@/components/PayslipScreen";
 import { getRepository } from "@/lib/store";
 import { householdSeries, refusalShown } from "@/lib/householdSeries";
-import { advanceLedger } from "@/lib/engine/advances";
+import { advancesOwedAfter } from "@/lib/engine/advances";
 import {
   blocksExport,
   exportQuestions,
@@ -42,23 +42,24 @@ export default async function PayslipPage() {
   const household: WorkerPayslip[] = await Promise.all(
     replayed.map(async (worker) => {
       const { profile, months: series } = worker;
-      // The stored months as they stand, for the ledger below: it sums what was
+      // The stored months as they stand, for the figure below: it sums what was
       // recorded and not what the replay came to.
       const stored = await repository.listMonths(profile.id);
-      // What is still owed after every month, which is a figure that carries
-      // across the whole employment rather than sitting in one of them. The
-      // payments screen walks the same ledger.
-      const owed = advanceLedger(profile.openingPosition, stored).reduce(
-        (total, standing) =>
-          total + standing.principalAgorot - standing.repaidAgorot,
-        0,
-      );
 
       return {
         workerId: profile.id,
         workerName: profile.name,
         refused: refusalShown(worker),
         months: series.map((month) => {
+          // **What was owed at the end of this month**, replayed like the two
+          // balances it is drawn beside (item 13). Read per month and not once
+          // for the worker: a repayment recorded a year later must not change
+          // what a filed sheet says was owed at the time.
+          const owed = advancesOwedAfter(
+            profile.openingPosition,
+            stored,
+            month.facts.month,
+          );
           const questions = exportQuestions(month.facts, today);
           const countOf = (key: string) =>
             questions.find((question) => question.key === key)?.counts ?? {};

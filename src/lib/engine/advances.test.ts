@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   advanceKey,
   advanceLedger,
+  advancesOwedAfter,
   blockingConfirmedMonth,
   duplicateAdvanceMovements,
   nextAdvanceNumber,
@@ -185,6 +186,62 @@ describe("what is still owed on an advance", () => {
  * and the instalments are those three months with those amounts. Nothing is
  * read back from the module.
  */
+/**
+ * What a month's own sheet reports as still owed (item 13), which is not the
+ * ledger's employment-wide figure.
+ *
+ * **The figures are stated here and none is read back from the module.** ₪3,000
+ * is granted in February and repaid ₪1,000 in March and ₪1,000 in April, so the
+ * debt reads ₪3,000 at the end of February, ₪2,000 at the end of March and
+ * ₪1,000 at the end of April — and the opening position's own ₪1,500 stands
+ * beside it in every one of them, since it was owed before any of these months.
+ *
+ * **What it would catch** is the behaviour this replaced: one figure for the
+ * whole employment, drawn on every month, so April's repayment changed what
+ * February's filed sheet said was owed at the time.
+ */
+describe("what was still owed at the end of one month", () => {
+  const months = [
+    monthOf(february, [granted(1, 300000)]),
+    monthOf(march, [repaid(1, 100000)]),
+    monthOf(april, [repaid(1, 100000)]),
+  ];
+
+  it("counts only the months up to and including the one asked about", () => {
+    const owed = (month: YearMonth) =>
+      advancesOwedAfter(opening([
+        { number: 9, principalAgorot: OPENING_PRINCIPAL, repaidAgorot: OPENING_REPAID },
+      ]), months, month);
+
+    // ₪1,500 of the opening advance throughout, and the grant on top of it.
+    expect(owed(february)).toBe(OPENING_OUTSTANDING + 300000);
+    expect(owed(march)).toBe(OPENING_OUTSTANDING + 200000);
+    expect(owed(april)).toBe(OPENING_OUTSTANDING + 100000);
+  });
+
+  /** A month before the grant owes the opening position and nothing else —
+   * the cut is "up to this month", not "every month this worker has". */
+  it("knows nothing of a grant made after the month asked about", () => {
+    expect(
+      advancesOwedAfter(
+        opening([
+          { number: 9, principalAgorot: OPENING_PRINCIPAL, repaidAgorot: OPENING_REPAID },
+        ]),
+        months,
+        { year: 2026, month: 1 },
+      ),
+    ).toBe(OPENING_OUTSTANDING);
+  });
+
+  /** The regression itself: a repayment recorded a year later leaves an
+   * earlier month's figure exactly where it was. */
+  it("does not let a later repayment change an earlier month's figure", () => {
+    const withALateOne = [...months, monthOf({ year: 2027, month: 4 }, [repaid(1, 100000)])];
+    expect(advancesOwedAfter(opening(), withALateOne, march)).toBe(200000);
+    expect(advancesOwedAfter(opening(), withALateOne, { year: 2027, month: 4 })).toBe(0);
+  });
+});
+
 describe("the months an advance was repaid in", () => {
   it("names each month and what it took, oldest first", () => {
     const [standing] = advanceLedger(opening(), [
