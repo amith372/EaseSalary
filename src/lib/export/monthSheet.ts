@@ -311,6 +311,12 @@ function put(
   sheet.getCell(address).value = value;
 }
 
+/** The accounting format the template already gives every other money cell —
+ * thousands separated, no decimals, a negative in its own slot and a dash for
+ * nought. Copied from the template's own `E7` rather than invented, so a sheet
+ * this file touches looks like the sheet beside it. */
+const WHOLE_SHEKELS = '_ * #,##0_ ;_ * -#,##0_ ;_ * "-"??_ ;_ @_ ';
+
 /**
  * The counts across the top of the sheet, each under the template's own
  * heading in row 1.
@@ -447,6 +453,12 @@ function writeLineRow(
   put(sheet, `C${row}`, line.units ?? null);
   put(sheet, `D${row}`, toShekels(line.rate));
   put(sheet, `${line.column}${row}`, toShekels(line.amount));
+  // **An amount is drawn as a whole shekel, whatever format the cell carried.**
+  // Every amount is already an integer (item 3), but a template cell left on
+  // two decimals renders it `6,248.00` beside lines reading `500` — and the one
+  // row that still carried that format was `E6`, the salary every sheet opens
+  // with. The rate above keeps its own format, because a rate keeps its agorot.
+  sheet.getCell(`${line.column}${row}`).numFmt = WHOLE_SHEKELS;
   putNote(sheet, row, note);
 }
 

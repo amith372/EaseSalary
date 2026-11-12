@@ -219,6 +219,33 @@ describe("the August 2025 month tab, filled (specs.md Part 4, criterion 1)", () 
     expect(numberAt(sheet, "F9")).toBe(1706); // 4 × ₪426.35 = ₪1,705.40
   });
 
+  /**
+   * **A figure that is a whole number is also drawn as one** (specs.md item 3).
+   *
+   * The value in `E6` has been an integer since whole shekels landed, but the
+   * template kept that one cell on two decimals, so Excel drew `6,248.00` under
+   * a sheet whose every other amount read `500` and `1,706`. The expected
+   * format is read out of the **template's own `E7`** and never written here,
+   * so this asserts that the salary row is drawn like the rows beside it rather
+   * than that it matches a string this file invented.
+   *
+   * What it would catch: the regression itself — a decimal format reaching any
+   * amount cell, on the rows the template holds or on a row added below them.
+   */
+  it("draws every amount in the same whole-shekel format as the rows beside it", async () => {
+    const unfilled = new ExcelJS.Workbook();
+    await unfilled.xlsx.load(template.slice(0));
+    const beside = unfilled.worksheets[0]?.getCell("E7").numFmt;
+    expect(beside).not.toContain("0.00");
+
+    const sheet = await sheetOf(inputFor(result));
+    for (const amount of ["E6", "E7", "F8", "F9"]) {
+      expect(sheet.getCell(amount).numFmt, amount).toBe(beside);
+    }
+    // And the rate beside it is untouched, because a rate keeps its agorot.
+    expect(sheet.getCell("D6").numFmt).toContain("0.00");
+  });
+
   it("writes the units and the unit price beside each amount (item 2)", async () => {
     const sheet = await sheetOf(inputFor(result));
     expect(numberAt(sheet, "C6")).toBe(1); // one month at the monthly rate
