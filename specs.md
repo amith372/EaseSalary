@@ -1148,11 +1148,14 @@ a question about one of them is the expensive mistake.
     is the workbook's own number and it is what the closing block's rows are addressed by,
     so it belongs to the worker for the life of the employment and is never reused.
 
-    **What is still owed is a fact about the whole employment and not about a month.** It
-    is the advance's principal less every repayment recorded against it in any month, which
-    is why it cannot be read off the month being edited: a repayment entered in June is
-    still a repayment of an advance granted in February. From it follow three refusals, and
-    each says which:
+    **What may still be repaid is a fact about the whole employment and not about a
+    month.** It is the advance's principal less every repayment recorded against it in any
+    month, which is why it cannot be read off the month being edited: a repayment entered
+    in June is still a repayment of an advance granted in February. From it follow three
+    refusals, and each says which. **A month's own sheet reports a different figure** —
+    what was still owed at the end of that month, replayed up to it like the balances
+    beside it (item 13) — so a repayment recorded later never changes what a filed sheet
+    already said:
 
     - **A repayment may not exceed what is still owed.** Over-repaying is not an advance
       at all — money withheld beyond the debt is a deduction, which item 20's own lines
