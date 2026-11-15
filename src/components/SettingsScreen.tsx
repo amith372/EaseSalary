@@ -10,7 +10,7 @@ import {
   withdrawInvitation,
   type InvitationResult,
 } from "@/app/settings/actions";
-import type { ProfileActionResult } from "@/app/workers/actions";
+import type { ProfileActionRefusal } from "@/app/workers/actions";
 import type { Done } from "@/lib/actionFault";
 import { Bidi } from "@/components/Bidi";
 import { Card } from "@/components/Card";
@@ -36,7 +36,7 @@ import {
   TermRow,
   type Submit,
 } from "@/components/WorkerTerms";
-import { useAction } from "@/components/useAction";
+import { useAction, useOneAtATime } from "@/components/useAction";
 import {
   OpeningPositionControl,
   StandingLinesControl,
@@ -132,14 +132,14 @@ export function SettingsScreen({
   // predicts what was saved; the card says the round trip is in flight with
   // `aria-busy`, and the control that was pressed is the one that wears it
   // (`busyAttrs` in `Field.tsx`).
-  const [saving, startSaving] = useTransition();
-  function handleAction(
-    action: () => Promise<ProfileActionResult>,
-    onResult: (result: ProfileActionResult) => void,
-  ) {
-    startSaving(async () => onResult(await action()));
-    return true;
-  }
+  //
+  // **One change at a time for the whole screen**, which is `useOneAtATime`'s
+  // own rule for a screen whose controls read-modify-write one record: every
+  // control here saves the worker profile whole (`saveProfile` reads it, spreads
+  // one field over it and upserts the row), so two of them saving at once would
+  // keep the second and lose the first. The guard belongs to the screen and not
+  // to each control, because the controls are what would collide.
+  const { saving, send: handleAction } = useOneAtATime<ProfileActionRefusal>();
 
   if (entry === undefined) return null;
   const { profile } = entry;

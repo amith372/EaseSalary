@@ -84,9 +84,15 @@ export function useOneAtATime<Reason>(): { saving: boolean; send: Send<Reason> }
  * the pressed one's name and `busyAt` answers for it.
  */
 export function useAction<Reason>(send?: Send<Reason>) {
-  // Its own way of sending, for a hook with no parent to send through. The
-  // guard is the same one either way, because it is the same rule and it is
-  // written once (`useOneAtATime`).
+  // Its own way of sending, for a hook with no parent to send through.
+  //
+  // **A `send` passed in replaces this one rather than adding to it**, so a
+  // parent that supplies a sender supplies the whole of what one does: the
+  // one-at-a-time rule *and* the catch that turns an action which never
+  // answered into `onFault`. `useOneAtATime` is that sender, so a parent
+  // wanting the rule for its whole screen passes it rather than writing a
+  // transition of its own — one that keeps neither half leaves a control
+  // spinning for ever on a throw and lets two writes race for one record.
   const own = useOneAtATime<Reason>();
   const through = send ?? own.send;
   // A parent's transition is the parent's; this is the hook's own record of
