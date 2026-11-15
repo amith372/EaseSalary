@@ -43,7 +43,11 @@ export async function dismiss(workerId: string, fingerprint: string): Promise<vo
       ? markedHandledOf(workerId, entry)
       : deferralOf(workerId, entry, today),
   );
-  revalidatePath("/alerts");
+  // **The whole tree and not this page**, because a deferral is read by more
+  // than the page it was pressed on: `householdAlerts` feeds the bell in the
+  // root layout and the blockages strip on `/`, so revalidating `/alerts`
+  // alone left a count standing that the user had just put off.
+  revalidatePath("/", "layout");
 }
 
 /** The warning kinds switched off from the page's pop-up (specs.md item 27).
@@ -51,5 +55,6 @@ export async function dismiss(workerId: string, fingerprint: string): Promise<vo
 export async function saveReminders(kinds: WarningKind[]): Promise<void> {
   const known = warningKinds.filter((kind) => kinds.includes(kind));
   await (await getRepository()).saveSwitchedOffWarnings(known);
-  revalidatePath("/alerts");
+  // The bell and `/` read the switched-off kinds too (`dismiss` above).
+  revalidatePath("/", "layout");
 }
