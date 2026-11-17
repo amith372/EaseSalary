@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SEEDED_RATES, rateInForce } from "@/lib/datedRates";
 import { createInMemoryRepository } from "@/lib/engine/repository";
-import {
-  minimumWageIsStale,
-  refreshMinimumWageIfStale,
-} from "@/lib/minimumWageRefresh";
+import { refreshMinimumWageIfStale } from "@/lib/minimumWageRefresh";
 import { he } from "@/lib/i18n/he";
 import { refreshMinimumWage } from "@/lib/minimumWageRefresh";
 import {
@@ -43,18 +40,10 @@ function countedFetch(body: () => string, status = 200) {
   return { calls, impl };
 }
 
-describe("whether the minimum wage is due to be read", () => {
-  const now = new Date("2026-09-17T12:00:00Z");
-  it("is due when it was never read", () => {
-    expect(minimumWageIsStale(null, now)).toBe(true);
-  });
-  it("is not due within a day", () => {
-    expect(minimumWageIsStale("2026-09-16T12:00:01Z", now)).toBe(false);
-  });
-  it("is due at a day", () => {
-    expect(minimumWageIsStale("2026-09-16T12:00:00Z", now)).toBe(true);
-  });
-});
+// When a figure is due to be read again is one rule for all three fetched
+// figures, so it is asserted once, in `fetchedFigures.test.ts`. What is held
+// here is the wage's own behaviour: which figure is saved, and what a read
+// records about itself.
 
 describe("the daily read", () => {
   it("reads the page once, saves the figure with its date, and not again that day", async () => {

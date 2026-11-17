@@ -205,7 +205,11 @@ export interface SalaryRepository {
   saveRate(rate: DatedRate): Promise<void>;
   /** When a row for `key` read from `source` was last saved, or `null` if none
    * ever was. The source is named because a figure the user confirmed is saved
-   * to the same table and says nothing about when the page was last read. */
+   * to the same table and says nothing about when the page was last read.
+   *
+   * **Whether that figure is due to be read again is not asked here**, and
+   * `fetchedFigures.ts` says why: a read that agrees with the recorded figure
+   * writes no row, so this answers `null` long after the page was read. */
   lastFetched(key: RateKey, source: string): Promise<string | null>;
 
   /**
@@ -230,10 +234,12 @@ export interface SalaryRepository {
    *
    * **Not keyed by year, because the year is what the fetch returns.** The
    * source page publishes one year's table and names the year in its own
-   * heading, so a caller asking "is this due to be read again" has no year to
-   * ask about yet; what it wants to know is when the page was last read, and
-   * that is one stamp. The seeded tables carry none, so a household that has
-   * never fetched reads as due.
+   * heading, so a caller has no year to ask about until the page has been read.
+   *
+   * **Whether the brackets are due to be read again is not asked here** but of
+   * the corpus (`fetchedFigures.ts`): a page that arrived and whose table this
+   * application could not choose saves nothing, so this answers `null` for a
+   * page that was read minutes ago.
    */
   lastFetchedBrackets(): Promise<string | null>;
 

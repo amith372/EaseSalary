@@ -3,9 +3,11 @@ import type { SalaryRepository } from "@/lib/engine/repository";
 import { keepPageText } from "@/lib/pageCorpus";
 import {
   CREDIT_POINT_SOURCE_URL,
+  TAX_BRACKETS_SOURCE_URL,
   fetchCreditPointValue,
   fetchTaxBrackets,
 } from "@/lib/scrape/incomeTax";
+import { pageIsDueToRead } from "@/lib/fetchedFigures";
 import type { TaxYearBrackets } from "@/lib/taxBrackets";
 
 /**
@@ -13,10 +15,9 @@ import type { TaxYearBrackets } from "@/lib/taxBrackets";
  * and saved (specs.md Part 1 item 17: "the brackets and the value of a credit
  * point are fetched per year and cached like the minimum wage").
  *
- * **Both are yearly figures, so both are read on a day's staleness** — the same
- * interval `minimumWageRefresh.ts` uses and for the same reason: the statute
- * restates them about once a year and the source publishes the change within
- * days of it.
+ * **Both are yearly figures, so both are read on the interval every fetched
+ * figure shares** — `fetchedFigures.ts`, which also says which stamp dueness is
+ * measured against and why it is the page's and not the figure's row.
  *
  * **Nothing here is load-bearing.** A fetched figure is written and a failed
  * one is not, so a broken source leaves the seeded tables standing and the
@@ -25,14 +26,6 @@ import type { TaxYearBrackets } from "@/lib/taxBrackets";
  * (item 17), which is why no failure is returned for a screen to draw — unlike
  * the minimum wage, there is nothing here for the user to type instead.
  */
-
-/** How long a fetched table is trusted before its page is read again. */
-const A_DAY_MS = 24 * 60 * 60 * 1000;
-
-function isStale(lastFetched: string | null, now: Date): boolean {
-  if (lastFetched === null) return true;
-  return now.getTime() - Date.parse(lastFetched) >= A_DAY_MS;
-}
 
 /**
  * The income tax's tables as they now stand, after reading whichever of the
@@ -49,12 +42,12 @@ export async function refreshIncomeTaxIfStale(
   now: Date,
   fetchImpl: typeof fetch = fetch,
 ): Promise<{ rates: DatedRate[]; taxBrackets: TaxYearBrackets[] }> {
-  const [lastBrackets, lastPoint] = await Promise.all([
-    repository.lastFetchedBrackets(),
-    repository.lastFetched("creditPointValue", CREDIT_POINT_SOURCE_URL),
+  const [bracketsDue, pointDue] = await Promise.all([
+    pageIsDueToRead(repository, TAX_BRACKETS_SOURCE_URL, now),
+    pageIsDueToRead(repository, CREDIT_POINT_SOURCE_URL, now),
   ]);
 
-  if (isStale(lastBrackets, now)) {
+  if (bracketsDue) {
     const fetched = await fetchTaxBrackets(fetchImpl);
     if (fetched.brackets.ok) {
       await repository.saveTaxBrackets(fetched.brackets.value);
@@ -62,7 +55,7 @@ export async function refreshIncomeTaxIfStale(
     await keepPageText(repository, fetched.text);
   }
 
-  if (isStale(lastPoint, now)) {
+  if (pointDue) {
     // The stored rows are read again rather than reused from above: the
     // plausibility check is "a point's value has never fallen", and it is the
     // table as it stands that the new figure has to clear.

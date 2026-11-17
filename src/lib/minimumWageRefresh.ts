@@ -3,20 +3,7 @@ import type { SalaryRepository } from "@/lib/engine/repository";
 import { keepPageText } from "@/lib/pageCorpus";
 import type { ScrapeFailureKind } from "@/lib/scrape/failure";
 import { MINIMUM_WAGE_SOURCE_URL, fetchMinimumWage } from "@/lib/scrape/minimumWage";
-
-/** How long a fetched minimum wage is trusted before the home screen reads the
- * page again. A day, because the figure changes about once a year and the
- * source updates within days of a change. */
-const A_DAY_MS = 24 * 60 * 60 * 1000;
-
-/**
- * Whether the minimum wage is due to be read again: never read, or last read a
- * day or more before `now`.
- */
-export function minimumWageIsStale(lastFetched: string | null, now: Date): boolean {
-  if (lastFetched === null) return true;
-  return now.getTime() - Date.parse(lastFetched) >= A_DAY_MS;
-}
+import { pageIsDueToRead } from "@/lib/fetchedFigures";
 
 /**
  * Reads the minimum wage from its source and saves it, and keeps the page's own
@@ -68,20 +55,15 @@ export async function refreshMinimumWage(
 }
 
 /**
- * The home screen's daily check: the refresh, only when the page was last read
- * a day or more ago.
- *
- * **It asks when the page was read and not which row was written**, because a
- * read that agrees with the figure already recorded writes no row at all — and
- * a check keyed to the row would then find nothing, call the figure stale on
- * every render, and read the page once per visit to the opening screen.
+ * The home screen's daily check: the refresh, only when the page is due to be
+ * read again — the interval and the stamp it is measured against are
+ * `fetchedFigures.ts`, which every fetched figure shares.
  */
 export async function refreshMinimumWageIfStale(
   repository: SalaryRepository,
   now: Date,
   fetchImpl: typeof fetch = fetch,
 ): Promise<void> {
-  const last = await repository.lastReadPage(MINIMUM_WAGE_SOURCE_URL);
-  if (!minimumWageIsStale(last, now)) return;
+  if (!(await pageIsDueToRead(repository, MINIMUM_WAGE_SOURCE_URL, now))) return;
   await refreshMinimumWage(repository, fetchImpl);
 }

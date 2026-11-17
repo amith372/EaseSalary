@@ -9,6 +9,7 @@ import { emptyBody } from "@/lib/scrape/minimum-wage-page.fixture";
 import {
   bracketsPage,
   creditPointPage,
+  headingMoved,
 } from "@/lib/scrape/income-tax-pages.fixture";
 import {
   CREDIT_POINT_SOURCE_URL,
@@ -177,6 +178,72 @@ describe("the daily read of the income tax's figures", () => {
 
     await refreshIncomeTaxIfStale(repository, new Date(), broken.impl);
     expect(broken.calls).toHaveLength(4);
+  });
+
+  /**
+   * **A page that arrived and could not be understood is still a page that was
+   * read**, so it waits its day like any other.
+   *
+   * Scenario: the brackets page serves `headingMoved()` — the real article with
+   * the heading the earned-income table is found by renamed, so the page
+   * arrives and segments while the table cannot be chosen. Two renders on one
+   * day, then one the next.
+   *
+   * Expected: one request for the brackets page on the first day and one on the
+   * next. The expectation is the minimum wage's established rule rather than
+   * this module's output — `minimumWageRefresh.test.ts`'s "counts an agreeing
+   * read as a read" is the same rule from the other direction, and
+   * `repository.ts` states it on `lastReadPage` (specs.md Part 3).
+   *
+   * What it would catch: dueness asked of the figure's own row. The row is
+   * written only by a read that parsed, so an unparseable page would read as
+   * never read and the opening screen would fetch someone else's site on every
+   * single render — invisible to the user, and the slowest thing on the screen.
+   */
+  it("reads a page it could not parse once a day and not once a render", async () => {
+    const repository = createInMemoryRepository(beforeAnyFetch());
+    const calls: string[] = [];
+    const impl = (async (url: string) => {
+      calls.push(url);
+      const body = url === TAX_BRACKETS_SOURCE_URL ? headingMoved() : creditPointPage();
+      return new Response(body, { status: 200 });
+    }) as typeof fetch;
+    const bracketCalls = () =>
+      calls.filter((url) => url === TAX_BRACKETS_SOURCE_URL).length;
+
+    await refreshIncomeTaxIfStale(repository, new Date(), impl);
+    // The table was indeed not stored: the household still holds no 2026 one.
+    expect(bracketsForYear(await repository.listTaxBrackets(), 2026)).toBeNull();
+    expect(bracketCalls()).toBe(1);
+
+    await refreshIncomeTaxIfStale(repository, new Date(), impl);
+    expect(bracketCalls()).toBe(1);
+
+    await refreshIncomeTaxIfStale(repository, new Date(Date.now() + DAY), impl);
+    expect(bracketCalls()).toBe(2);
+  });
+
+  /**
+   * And the page that never arrived is tried again at once, which is the other
+   * half of the rule above and the reason it is safe: nothing was learned, so
+   * there is nothing to wait a day for.
+   *
+   * What it would catch: a stamp written for a request that failed, which would
+   * leave a household whose source was briefly down untaxed by a new year's
+   * table for a day after it came back.
+   */
+  it("tries a page that never arrived again on the next render", async () => {
+    const repository = createInMemoryRepository(beforeAnyFetch());
+    const calls: string[] = [];
+    const impl = (async (url: string) => {
+      calls.push(url);
+      return new Response(challengePage(), { status: 403 });
+    }) as unknown as typeof fetch;
+
+    await refreshIncomeTaxIfStale(repository, new Date(), impl);
+    await refreshIncomeTaxIfStale(repository, new Date(), impl);
+    expect(calls.filter((url) => url === TAX_BRACKETS_SOURCE_URL)).toHaveLength(2);
+    expect(calls.filter((url) => url === CREDIT_POINT_SOURCE_URL)).toHaveLength(2);
   });
 
   it("does not let one broken page stop the other being read", async () => {
