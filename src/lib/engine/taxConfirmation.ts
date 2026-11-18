@@ -1,6 +1,6 @@
 import { calculateSeries } from "@/lib/engine/series";
 import { lineKeys } from "@/lib/engine/lines";
-import { sameMonth } from "@/lib/dates";
+import { yearMonthText } from "@/lib/dates";
 import type { DatedRate } from "@/lib/datedRates";
 import type {
   Employment,
@@ -74,9 +74,73 @@ function withTaxSetAside(facts: MonthFacts): MonthFacts {
 }
 
 /**
+ * What confirming each month would store as its income tax, keyed by
+ * `yearMonthText` — every month of the worker's series, from **one** walk of it.
+ *
+ * **One walk answers for all of them**, which is what keeps the screen that
+ * draws a month per row from costing a walk per row. The question is asked of
+ * each month with its own stored figure set aside, and setting every month's
+ * aside at once gives each the same answer as its own private walk would,
+ * because a stored `incomeTaxAgorot` reaches nothing outside its own month:
+ * `month.ts` reads it for that month's tax row and `warnings.ts` for that
+ * month's missing-table warning, while what `calculateSeries` carries forward is
+ * the vacation and sick balances and the two within-year day counters. **That is
+ * an invariant of the engine and not an assumption about it** — if a carried
+ * value ever reads the tax, `taxConfirmation.test.ts` compares every month
+ * against its own walk and fails.
+ *
+ * **The household's national-insurance base is deliberately not passed**
+ * (specs.md item 19). It moves that estimate and nothing else, and what is read
+ * out of this walk is the income-tax row and the month's warnings — the tax is
+ * computed from the wage either way, because a deduction to the state does not
+ * reduce the wage another is taken on. Anything added below that reads
+ * `nationalInsuranceEstimate` needs the setting handed in with it.
+ */
+export function taxesToConfirm(
+  months: readonly MonthFacts[],
+  worker: WorkerTerms & Employment,
+  today: IsoDate,
+  rates: DatedRate[],
+  taxBrackets: TaxYearBrackets[],
+): Map<string, TaxToConfirm> {
+  const walked = calculateSeries(
+    months.map(withTaxSetAside),
+    worker,
+    today,
+    rates,
+    taxBrackets,
+  );
+  // The months as they stand, for the amounts typed over their tax rows: the
+  // walk above is the same series with those taken off.
+  const asStored = new Map(months.map((facts) => [yearMonthText(facts.month), facts]));
+
+  const answers = new Map<string, TaxToConfirm>();
+  for (const entry of walked) {
+    const key = yearMonthText(entry.facts.month);
+    const line = entry.result.closing.find((row) => row.key === lineKeys.incomeTax);
+    const missing = entry.result.warnings.find(
+      (warning) => warning.key === "taxBracketsMissing",
+    );
+    const manual = asStored.get(key)?.overrides[lineKeys.incomeTax];
+    answers.set(key, {
+      agorot: Math.abs(line?.amount ?? 0),
+      setting: entry.facts.terms.incomeTax,
+      missingTableYear: missing === undefined ? null : entry.facts.month.year,
+      manualAgorot: manual === undefined ? null : Math.abs(manual.agorot),
+    });
+  }
+  return answers;
+}
+
+/**
  * What confirming this month would store as its income tax, and what the screen
  * has to say about it beforehand. `null` for a month outside the worker's
  * series — before their first month, or after the current one.
+ *
+ * **It is a lookup into the walk above and not a walk of its own**, so the
+ * figure a confirmation stores and the figure the screen drew cannot come from
+ * two implementations that agree today (`CLAUDE.md` rule 12). A caller wanting
+ * every month asks `taxesToConfirm` once instead of asking this per month.
  */
 export function taxToConfirm(
   months: readonly MonthFacts[],
@@ -86,35 +150,9 @@ export function taxToConfirm(
   taxBrackets: TaxYearBrackets[],
   month: YearMonth,
 ): TaxToConfirm | null {
-  // **The household's national-insurance base is deliberately not passed**
-  // (specs.md item 19). It moves that estimate and nothing else, and what is
-  // read out of this walk is the income-tax row and the month's warnings — the
-  // tax is computed from the wage either way, because a deduction to the state
-  // does not reduce the wage another is taken on. Anything added below that
-  // reads `nationalInsuranceEstimate` needs the setting handed in with it.
-  const entry = calculateSeries(
-    months.map((facts) =>
-      sameMonth(facts.month, month) ? withTaxSetAside(facts) : facts,
-    ),
-    worker,
-    today,
-    rates,
-    taxBrackets,
-  ).find((one) => sameMonth(one.facts.month, month));
-  if (entry === undefined) return null;
-
-  const line = entry.result.closing.find((row) => row.key === lineKeys.incomeTax);
-  const missing = entry.result.warnings.find(
-    (warning) => warning.key === "taxBracketsMissing",
+  return (
+    taxesToConfirm(months, worker, today, rates, taxBrackets).get(
+      yearMonthText(month),
+    ) ?? null
   );
-  // Read from the month as it stands and not from the copy above, which is the
-  // same month with its override taken off.
-  const manual = months.find((facts) => sameMonth(facts.month, month))
-    ?.overrides[lineKeys.incomeTax];
-  return {
-    agorot: Math.abs(line?.amount ?? 0),
-    setting: entry.facts.terms.incomeTax,
-    missingTableYear: missing === undefined ? null : month.year,
-    manualAgorot: manual === undefined ? null : Math.abs(manual.agorot),
-  };
 }

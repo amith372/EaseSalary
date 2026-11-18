@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { SATURDAY } from "@/lib/dates";
+import { SATURDAY, eachMonth, sameMonth, yearMonthText } from "@/lib/dates";
 import { SEEDED_RATES } from "@/lib/datedRates";
 import { lineKeys } from "@/lib/engine/lines";
-import { taxToConfirm } from "@/lib/engine/taxConfirmation";
+import { calculateSeries } from "@/lib/engine/series";
+import { taxToConfirm, taxesToConfirm } from "@/lib/engine/taxConfirmation";
+import type { TaxToConfirm } from "@/lib/engine/taxConfirmation";
 import { DEFAULT_INCOME_TAX } from "@/lib/engine/types";
 import type {
   IncomeTaxSetting,
@@ -264,5 +266,216 @@ describe("a year the application holds no bracket table for", () => {
     // rest-eve supplement alone. Asserted as "something was withheld" rather
     // than as a figure, since January 2030's own gross is not a workbook one.
     expect(answer?.agorot).toBeGreaterThan(0);
+  });
+});
+
+/**
+ * **The whole series, every month at once, against the same question asked one
+ * month at a time.**
+ *
+ * This is the only thing that makes the walk safe to share. The question
+ * `taxToConfirm` answers is "what would confirming *this* month store", which
+ * means setting that month's own stored figure aside — so the figure was
+ * reached by its own walk of the employment, once per month. One walk can only
+ * answer for all of them if a month's stored tax reaches nothing but its own
+ * lines: `month.ts` reads it for the month's own tax row and `warnings.ts` for
+ * the month's own missing-table warning, and what `calculateSeries` carries
+ * between months is the vacation and sick balances and the two within-year day
+ * counters, none of which it touches.
+ *
+ * **The oracle is the per-month walk, written here out of `calculateSeries`
+ * itself** — the engine, not the module under test (`CLAUDE.md` rule 11). It is
+ * the shape the screen used before it had an answer for the whole series, so a
+ * month whose answer differs is a month this change would have silently moved.
+ * Asserted for **every** month of the series rather than for a sampled one,
+ * because the figure is not only drawn: `confirmMonthRecord` stores it.
+ *
+ * The series is forty months of the things that could break the argument — a
+ * stored figure, an amount typed over the row, a spell crossing a month
+ * boundary, a vacation run that empties the balance, three year boundaries,
+ * two years the application holds no bracket table for, a July that owes
+ * recuperation, and two months later than today.
+ */
+describe("every month's answer, against the same question asked one month at a time", () => {
+  const FIRST: YearMonth = { year: 2025, month: 8 };
+  const TODAY = "2028-11-18";
+
+  /**
+   * The month's third Saturday, which is where a free rest day may be marked —
+   * the engine refuses one on any other day, and the 16th is a Saturday in two
+   * of these forty-two months. Built in UTC and from whole days, as every date
+   * in this application is (`CLAUDE.md`).
+   */
+  function thirdRestDay(month: YearMonth): string {
+    const first = Date.UTC(month.year, month.month - 1, 1);
+    const toSaturday = (6 - new Date(first).getUTCDay() + 7) % 7;
+    return new Date(first + (toSaturday + 14) * 86_400_000).toISOString().slice(0, 10);
+  }
+
+  /** A month of the long series. Which of them carry what is decided by their
+   * distance from the first, so the cases are spread over the years rather than
+   * bunched in one of them. */
+  function monthOf(month: YearMonth, index: number): MonthFacts {
+    const spans: MonthFacts["spans"] = [];
+    // A spell entered as one span across the turn of March 2026 into April.
+    if (month.year === 2026 && month.month === 3) {
+      spans.push({
+        id: "sick-crossing-2026-03",
+        kind: "sick",
+        from: "2026-03-28",
+        to: "2026-04-05",
+      });
+    }
+    // Twenty days off in one run, which is more than a year's accrual: the
+    // balance it leaves is what the months after it open on.
+    if (month.year === 2027 && month.month === 5) {
+      spans.push({
+        id: "vacation-2027-05",
+        kind: "vacation",
+        from: "2027-05-07",
+        to: "2027-05-26",
+      });
+    }
+    // Only where nothing is marked yet: the vacation run above covers the third
+    // Saturday of its own month, and one day cannot be two things (the engine
+    // refuses it, and rightly).
+    if (index % 7 === 0 && spans.length === 0) {
+      const saturday = thirdRestDay(month);
+      spans.push({
+        id: `free-${yearMonthText(month)}`,
+        kind: "freeRestDay",
+        from: saturday,
+        to: saturday,
+      });
+    }
+    return {
+      ...august(),
+      month,
+      spans,
+      // The automatic mode on most months, so the bracket tables and their
+      // absence are both exercised; a flat rate on every fourth, so a month
+      // whose terms need no table sits beside them.
+      terms: {
+        ...august().terms,
+        incomeTax: index % 4 === 0 ? FLAT : DEFAULT_INCOME_TAX,
+      },
+      // A figure already stored, as a month confirmed once and corrected since
+      // carries. It must not be the answer, and it must not reach any other
+      // month either.
+      ...(index % 3 === 0 ? { incomeTaxAgorot: 99900 } : {}),
+      // An amount typed over the tax row, which still wins on the sheet.
+      ...(index % 5 === 0
+        ? { overrides: { [lineKeys.incomeTax]: { agorot: 45000 } } }
+        : {}),
+    };
+  }
+
+  const months = eachMonth(FIRST, { year: 2029, month: 1 }).map(monthOf);
+  const profile = { ...worker(DEFAULT_INCOME_TAX), firstMonth: FIRST };
+
+  /** The module's own answer for one month, from the one walk of the series. */
+  const answerFor = (month: YearMonth) =>
+    taxesToConfirm(months, profile, TODAY, SEEDED_RATES, SEEDED_TAX_BRACKETS).get(
+      yearMonthText(month),
+    ) ?? null;
+
+  /**
+   * What the screen used to ask, month by month: the series walked with this
+   * one month's stored figure and typed-over amount set aside, and the month's
+   * own tax row read off it.
+   */
+  function perMonthWalk(month: YearMonth): TaxToConfirm | null {
+    const entry = calculateSeries(
+      months.map((facts) => {
+        if (!sameMonth(facts.month, month)) return facts;
+        const { incomeTaxAgorot, ...rest } = facts;
+        void incomeTaxAgorot;
+        const overrides = { ...facts.overrides };
+        delete overrides[lineKeys.incomeTax];
+        return { ...rest, overrides };
+      }),
+      profile,
+      TODAY,
+      SEEDED_RATES,
+      SEEDED_TAX_BRACKETS,
+    ).find((one) => sameMonth(one.facts.month, month));
+    if (entry === undefined) return null;
+    const typed = months.find((facts) => sameMonth(facts.month, month))
+      ?.overrides[lineKeys.incomeTax];
+    return {
+      agorot: Math.abs(
+        entry.result.closing.find((row) => row.key === lineKeys.incomeTax)?.amount ?? 0,
+      ),
+      setting: entry.facts.terms.incomeTax,
+      missingTableYear: entry.result.warnings.some(
+        (warning) => warning.key === "taxBracketsMissing",
+      )
+        ? month.year
+        : null,
+      manualAgorot: typed === undefined ? null : Math.abs(typed.agorot),
+    };
+  }
+
+  it("is forty-two months long, two of them later than today", () => {
+    // The fixture said out loud, so a change that shortened it cannot quietly
+    // reduce what the agreement below covers.
+    expect(months).toHaveLength(42);
+    expect(months.filter((facts) => facts.month.year === 2028)).toHaveLength(12);
+  });
+
+  it("answers every month exactly as its own walk does", () => {
+    for (const { month } of months) {
+      expect({ month, answer: answerFor(month) }).toEqual({
+        month,
+        answer: perMonthWalk(month),
+      });
+    }
+  });
+
+  /**
+   * The single-month call is the same answer and not a second implementation of
+   * it — the two readers of this figure are the screen and `confirmMonthRecord`,
+   * and a path of its own for either is a figure that can drift from the one the
+   * user was shown (`CLAUDE.md` rule 12).
+   */
+  it("answers one month the same way it answers all of them", () => {
+    for (const { month } of months) {
+      expect(
+        taxToConfirm(months, profile, TODAY, SEEDED_RATES, SEEDED_TAX_BRACKETS, month),
+      ).toEqual(answerFor(month));
+    }
+  });
+
+  it("says nothing for the two months later than today, from either", () => {
+    for (const month of [
+      { year: 2028, month: 12 },
+      { year: 2029, month: 1 },
+    ]) {
+      expect(answerFor(month)).toBeNull();
+      expect(perMonthWalk(month)).toBeNull();
+    }
+  });
+
+  /**
+   * The series is not answering zero everywhere, which a test comparing two
+   * calculations could otherwise do while proving nothing.
+   *
+   * The figures are the oracle's, so this is a floor and not a figure: what it
+   * holds is that real amounts, real settings, a real missing table and a real
+   * typed amount all appear among the forty — otherwise the agreement above is
+   * an agreement about nulls.
+   */
+  it("has something to disagree about", () => {
+    const answers = months
+      .map(({ month }) => answerFor(month))
+      .filter((answer): answer is TaxToConfirm => answer !== null);
+    expect(answers.filter((answer) => answer.agorot > 0).length).toBeGreaterThan(5);
+    expect(answers.filter((answer) => answer.manualAgorot !== null).length).toBeGreaterThan(
+      3,
+    );
+    expect(
+      answers.filter((answer) => answer.missingTableYear !== null).length,
+    ).toBeGreaterThan(5);
+    expect(new Set(answers.map((answer) => answer.setting.mode)).size).toBe(2);
   });
 });

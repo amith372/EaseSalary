@@ -9,7 +9,7 @@ import {
 import { BeforeExportScreen } from "@/components/BeforeExportScreen";
 import type { WorkerBeforeExport } from "@/components/BeforeExportScreen";
 import { rateInForce } from "@/lib/datedRates";
-import { parseYearMonth } from "@/lib/dates";
+import { parseYearMonth, yearMonthText } from "@/lib/dates";
 import { getRepository } from "@/lib/store";
 import { salaryFor } from "@/lib/engine/salary";
 import { calculateSeries } from "@/lib/engine/series";
@@ -21,7 +21,7 @@ import {
   recuperationToConfirm,
 } from "@/lib/engine/beforeExport";
 import { MINIMUM_WAGE_SOURCE_URL } from "@/lib/scrape/minimumWage";
-import { taxToConfirm } from "@/lib/engine/taxConfirmation";
+import { taxesToConfirm } from "@/lib/engine/taxConfirmation";
 import { refreshIncomeTaxIfStale } from "@/lib/incomeTaxRefresh";
 import { refreshMinimumWage } from "@/lib/minimumWageRefresh";
 import { readToday } from "@/lib/requestToday";
@@ -98,6 +98,13 @@ export default async function BeforeExportPage({
       const series = calculateSeries(stored, profile, today, rates, taxBrackets, {
         nationalInsuranceOnWhatWasPaid,
       });
+      // **One walk for every month's tax, outside the map below.** Asked per
+      // row it would walk the whole employment once per row — a cost that grows
+      // with the length of the employment, on the screen the family opens every
+      // month. It is a second walk and not this one: the tax walk deliberately
+      // leaves item 19's base out (`taxConfirmation.ts`), so the two have
+      // different inputs and are not one result.
+      const incomeTax = taxesToConfirm(stored, profile, today, rates, taxBrackets);
       return {
         worker: {
           id: profile.id,
@@ -134,14 +141,7 @@ export default async function BeforeExportPage({
           // has confirmed yet and differ for one being exported again after a
           // correction — and it is the second the user is being asked about, so
           // the screen and `confirmMonth` read one calculation rather than two.
-          incomeTax: taxToConfirm(
-            stored,
-            profile,
-            today,
-            rates,
-            taxBrackets,
-            facts.month,
-          ),
+          incomeTax: incomeTax.get(yearMonthText(facts.month)) ?? null,
         })),
       };
     }),
