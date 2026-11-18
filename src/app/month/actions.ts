@@ -46,6 +46,7 @@ import type {
 } from "@/lib/engine/thirdParty";
 import type {
   AdvanceKind,
+  MonthFacts,
   MonthSpan,
   ThirdPartyKind,
 } from "@/lib/engine/types";
@@ -255,10 +256,21 @@ async function monthToChange(
   profile: WorkerProfile,
   month: YearMonth,
 ) {
+  await openMonthToChange(profile, month);
+  return (await getRepository()).getMonth(workerId, month);
+}
+
+/**
+ * Open the month if nothing has yet, and read nothing back.
+ *
+ * It is the half of `monthToChange` a caller wants when it is about to read the
+ * worker's whole history anyway: that read sees the month this opened, so asking
+ * for it again is a second read of a row already in hand.
+ */
+async function openMonthToChange(profile: WorkerProfile, month: YearMonth) {
   if (compareMonth(month, monthOf(await readToday())) <= 0) {
     await openMonthIfMissing(await getRepository(), profile, month);
   }
-  return (await getRepository()).getMonth(workerId, month);
 }
 
 /**
@@ -273,12 +285,55 @@ async function changeMonth(
   workerId: string,
   month: YearMonth,
   change: (record: MonthRecord) => MonthRecord,
+  /**
+   * The month the caller has already read, where it has one.
+   *
+   * **An action that decided something from a read hands that read on**, rather
+   * than letting this read the month a second time: a decision taken against
+   * one copy and carried out against another is a decision about state that may
+   * no longer exist, and the second read's own changes are overwritten by the
+   * change applied on top of it.
+   */
+  read?: MonthFacts,
 ): Promise<MonthActionResult> {
   const repository = await getRepository();
-  const facts = await monthToChange(workerId, await requireWorker(workerId), month);
-  if (facts === null) return { ok: false, reason: "noMonth" };
+  const facts =
+    read ?? (await monthToChange(workerId, await requireWorker(workerId), month));
+  if (facts === null || facts === undefined) return { ok: false, reason: "noMonth" };
 
   await repository.saveMonth(workerId, change(recordOf(facts)));
+
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/**
+ * The same, for a change that **derived something from the read** — and so is
+ * refused rather than written where the month has moved since (specs.md item
+ * 20's last paragraph).
+ *
+ * The case it exists for is an advance's number: it is minted one past the
+ * highest the worker carries, nothing in the schema can refuse a second advance
+ * claiming it, and two grants sharing a number become one standing holding the
+ * sum of both — a figure the family never gave, which nothing stored can take
+ * back apart (`advances.test.ts`).
+ *
+ * **Ordinary changes do not come through here**, and that is deliberate: a note
+ * or an amount typed over a row derives nothing from what it read, so a refusal
+ * would cost the user a retry to protect a figure that was never at risk.
+ */
+async function recordIfUnchanged(
+  workerId: string,
+  read: MonthFacts,
+  change: (record: MonthRecord) => MonthRecord,
+): Promise<MonthActionResult> {
+  const repository = await getRepository();
+  const wrote = await repository.saveMonthIfUnchanged(
+    workerId,
+    change(recordOf(read)),
+    read.updatedAt,
+  );
+  if (!wrote) return { ok: false, reason: "recordedMeanwhile" };
 
   revalidatePath("/", "layout");
   return { ok: true };
@@ -485,9 +540,11 @@ export async function addAdvance(
   return answering(async () => {
     const repository = await getRepository();
     const profile = await requireWorker(workerId);
-    if ((await monthToChange(workerId, profile, month)) === null) {
-      return { ok: false, reason: "noMonth" };
-    }
+    await openMonthToChange(profile, month);
+    // **One read, and it is the one the write is guarded against.** The ledger
+    // the number is minted from, the month's own movements the review is held
+    // against, and the stamp below all come from this: a number minted from one
+    // read and written onto another is how two grants come to share one.
     const months = await repository.listMonths(workerId);
     const facts = months.find((candidate) => sameMonth(candidate.month, month));
     if (facts === undefined) return { ok: false, reason: "noMonth" };
@@ -499,7 +556,7 @@ export async function addAdvance(
     });
     if (!reviewed.ok) return { ok: false, reason: reviewed.reason };
 
-    return changeMonth(workerId, month, (record) => ({
+    return recordIfUnchanged(workerId, facts, (record) => ({
       ...record,
       advances: [...record.advances, reviewed.advance],
     }));
@@ -529,6 +586,18 @@ export async function addAdvance(
  * exactly as marking a range ahead of time opens one (item 21) — and the
  * repayments of an advance given this month fall in the months after it by
  * definition.
+ *
+ * **Its number is not guarded the way `addAdvance`'s is**, and that is a known
+ * gap rather than an oversight (the user, 2026-11-18). The number is minted from
+ * the read above, and `saveMonthIfUnchanged` guards one month against one
+ * stamp — while this writes N months in a single `saveMonths`, which is the
+ * all-or-nothing promise above and cannot be narrowed to a stamp per row without
+ * a transaction in the database. So a split begun while another grant was being
+ * recorded can still take a number that other grant took. Closing it means a
+ * table whose unique key is `(worker_id, number)`, which is a second record of a
+ * fact the month already holds. What makes the gap small is the gesture: a split
+ * is a form that is filled in and submitted once, not a button that can be
+ * double-pressed.
  */
 export async function splitAdvance(
   workerId: string,
@@ -622,8 +691,11 @@ export async function removeAdvance(
     );
     if (refused !== null) return { ok: false, reason: refused };
 
-    return changeMonth(workerId, month, (record) =>
-      withoutAdvance(record, advanceNumber, kind),
+    return changeMonth(
+      workerId,
+      month,
+      (record) => withoutAdvance(record, advanceNumber, kind),
+      facts,
     );
   });
 }
@@ -678,8 +750,11 @@ export async function updateAdvance(
     const reviewed = reviewAdvanceEdit(draft, movement, standing, month);
     if (!reviewed.ok) return { ok: false, reason: reviewed.reason };
 
-    return changeMonth(workerId, month, (record) =>
-      withUpdatedAdvance(record, reviewed.advance),
+    return changeMonth(
+      workerId,
+      month,
+      (record) => withUpdatedAdvance(record, reviewed.advance),
+      facts,
     );
   });
 }
@@ -712,10 +787,15 @@ export async function addThirdPartyPayment(
     const reviewed = reviewThirdPartyPayment(draft, facts.thirdPartyPayments);
     if (!reviewed.ok) return { ok: false, reason: reviewed.reason };
 
-    return changeMonth(workerId, month, (record) => ({
-      ...record,
-      thirdPartyPayments: [...record.thirdPartyPayments, reviewed.payment],
-    }));
+    return changeMonth(
+      workerId,
+      month,
+      (record) => ({
+        ...record,
+        thirdPartyPayments: [...record.thirdPartyPayments, reviewed.payment],
+      }),
+      facts,
+    );
   });
 }
 
@@ -850,12 +930,17 @@ export async function updateUserLine(
       return { ok: false, reason: "entryUnknown" };
     }
 
-    return changeMonth(workerId, month, (record) => ({
-      ...record,
-      userLines: record.userLines.map((line) =>
-        line.id === lineId ? reviewed.line : line,
-      ),
-    }));
+    return changeMonth(
+      workerId,
+      month,
+      (record) => ({
+        ...record,
+        userLines: record.userLines.map((line) =>
+          line.id === lineId ? reviewed.line : line,
+        ),
+      }),
+      facts,
+    );
   });
 }
 
@@ -902,18 +987,23 @@ export async function updateThirdPartyPayment(
     const reviewed = reviewThirdPartyPayment(draft, others);
     if (!reviewed.ok) return { ok: false, reason: reviewed.reason };
 
-    return changeMonth(workerId, month, (record) => {
-      const changed = {
-        ...record,
-        // Replaced where it stood, so the list does not reorder itself under a
-        // user who only changed an amount.
-        thirdPartyPayments: record.thirdPartyPayments.map((payment) =>
-          payment.kind === kind ? reviewed.payment : payment,
-        ),
-      };
-      return reviewed.payment.kind === kind
-        ? changed
-        : withoutOverride(changed, thirdPartyLineKey(kind));
-    });
+    return changeMonth(
+      workerId,
+      month,
+      (record) => {
+        const changed = {
+          ...record,
+          // Replaced where it stood, so the list does not reorder itself under a
+          // user who only changed an amount.
+          thirdPartyPayments: record.thirdPartyPayments.map((payment) =>
+            payment.kind === kind ? reviewed.payment : payment,
+          ),
+        };
+        return reviewed.payment.kind === kind
+          ? changed
+          : withoutOverride(changed, thirdPartyLineKey(kind));
+      },
+      facts,
+    );
   });
 }

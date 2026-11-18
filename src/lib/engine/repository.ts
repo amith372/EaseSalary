@@ -166,6 +166,32 @@ export interface SalaryRepository {
    * replays them in. */
   listMonths(workerId: string): Promise<MonthFacts[]>;
   saveMonth(workerId: string, record: MonthRecord): Promise<void>;
+  /**
+   * Write the month only if it still reads as it did when it was read, and say
+   * whether it was written (specs.md item 20's last paragraph).
+   *
+   * `seenAt` is the `updatedAt` the caller read, or `undefined` where it read no
+   * month at that position at all — a month nothing had opened yet. Both are
+   * answers about the same thing: what the caller based its decision on.
+   *
+   * **It exists because a decision and the write that carries it out are two
+   * round trips.** An advance's number is minted from the worker's months as
+   * they were read, and nothing in the schema can refuse a second advance
+   * claiming it — the numbers live inside the month row's `advances`, and they
+   * span the worker's months and the opening position, so there is no column a
+   * unique index could sit on. A month that moved in between is therefore a
+   * month whose read the caller no longer holds, and `false` is this store
+   * saying so rather than merging the two.
+   *
+   * **It is never the ordinary way to write a month.** `saveMonth` is, and a
+   * caller reaches for this one only where it has derived something from the
+   * read that a later write would invalidate.
+   */
+  saveMonthIfUnchanged(
+    workerId: string,
+    record: MonthRecord,
+    seenAt: string | undefined,
+  ): Promise<boolean>;
   /** Several months in one write, so a change that reaches them all lands on
    * all of them or on none — never half re-snapshotted. */
   saveMonths(workerId: string, records: MonthRecord[]): Promise<void>;
@@ -577,7 +603,16 @@ function stampFor(
   if (before !== undefined && onlyTheExportMoved(before, record)) {
     return before.updatedAt;
   }
-  return new Date().toISOString();
+  // **Two edits in one millisecond are two edits.** The clock here has
+  // millisecond resolution and the suite writes faster than that, so a stamp
+  // taken straight off it can repeat — and a repeated stamp says "nothing was
+  // written" to everything that reads it: `saveMonthIfUnchanged` would let a
+  // write through on a read that is already stale, and `monthState` would miss
+  // a correction made in the same millisecond as the confirmation. So the stamp
+  // only ever moves forward.
+  const now = new Date().toISOString();
+  if (before === undefined || now > before.updatedAt) return now;
+  return new Date(Date.parse(before.updatedAt) + 1).toISOString();
 }
 
 export function createInMemoryRepository(
@@ -715,6 +750,18 @@ export function createInMemoryRepository(
 
     async saveMonth(workerId, record) {
       await repository.saveMonths(workerId, [record]);
+    },
+
+    async saveMonthIfUnchanged(workerId, record, seenAt) {
+      const row = rowOf(workerId);
+      const before = row.months.get(monthKey(record.month));
+      // `undefined` on both sides is the insert case and matches: the caller
+      // read no month there and none has appeared since. A row that appeared,
+      // or one whose stamp moved, is the same refusal — the read the caller
+      // decided on is gone either way.
+      if (before?.updatedAt !== seenAt) return false;
+      await repository.saveMonths(workerId, [record]);
+      return true;
     },
 
     async saveMonths(workerId, records) {

@@ -783,6 +783,36 @@ export function createPostgresRepository(
 
     saveMonths,
 
+    async saveMonthIfUnchanged(workerId, record, seenAt) {
+      await requireWorker(workerId);
+      const row = monthRowOf(workerId, record);
+      // **An insert and an update, because the two say different things.** A
+      // caller that read no month must not overwrite one that appeared since,
+      // and a caller that read one must not write over a row that moved — so
+      // the first is an insert whose own unique key refuses the collision, and
+      // the second an update narrowed to the stamp that was read.
+      if (seenAt === undefined) {
+        const { error } = await client.from("months").insert(row);
+        // 23505 is a unique violation: a month appeared at that position while
+        // this caller was deciding, which is the refusal and not a fault.
+        if (error?.code === "23505") return false;
+        raise(error, "could not save the month");
+        return true;
+      }
+      const { data, error } = await client
+        .from("months")
+        .update(row)
+        .eq("worker_id", workerId)
+        .eq("year", record.month.year)
+        .eq("month", record.month.month)
+        .eq("updated_at", seenAt)
+        .select("year");
+      raise(error, "could not save the month");
+      // No row matched, so the stamp had moved. The trigger rewrites
+      // `updated_at` on every write, so this is the whole test.
+      return (data ?? []).length > 0;
+    },
+
     async listHolidayLists() {
       const { data, error } = await client.from("holiday_lists").select("*");
       raise(error, "could not read the holiday lists");

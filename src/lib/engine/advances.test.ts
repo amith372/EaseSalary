@@ -16,7 +16,12 @@ import {
   withUpdatedAdvance,
   withoutAdvance,
 } from "@/lib/engine/advances";
-import type { AdvanceDraft, AdvanceStanding } from "@/lib/engine/advances";
+import type {
+  AdvanceDraft,
+  AdvanceRefusal,
+  AdvanceStanding,
+} from "@/lib/engine/advances";
+import { he } from "@/lib/i18n/he";
 import type { Advance, MonthFacts, OpeningPosition } from "@/lib/engine/types";
 import type { YearMonth } from "@/lib/types";
 
@@ -1179,4 +1184,105 @@ describe("splitting a grant across months", () => {
       reviewAdvanceSplit({ ...splitDraft(["1000"]), amount: "0" }, context, []),
     ).toEqual({ ok: false, reason: "amount" });
   });
+});
+
+/**
+ * **What two grants sharing a number produce**, which is why the store refuses
+ * the second rather than the ledger sorting it out (specs.md item 20's last
+ * paragraph; `saveMonthIfUnchanged`).
+ *
+ * The figures are stated here and not read back: ₪1,000 handed over twice, each
+ * recorded as advance 4 because each was numbered from the same read of the
+ * worker's months. A number is what a standing *is* in this ledger, so the two
+ * become one — and the family is shown a single advance of ₪2,000 they never
+ * gave, with the closing block's row for number 4 addressing the pair of them.
+ *
+ * **It is not a defect in this function.** Grouping by number is exactly right,
+ * and this is what makes the duplicate impossible to recover from once written:
+ * nothing in the stored months says which of the two ₪1,000 grants was the
+ * second, so neither the ledger nor the family can take it back apart. That is
+ * the whole argument for refusing the write.
+ */
+describe("two grants that were numbered from the same read", () => {
+  const ONE_THOUSAND = 100000;
+
+  it("become one advance of twice the money", () => {
+    const ledger = advanceLedger(opening(), [
+      monthOf(march, [granted(4, ONE_THOUSAND), granted(4, ONE_THOUSAND)]),
+    ] as MonthFacts[]);
+
+    expect(ledger).toHaveLength(1);
+    expect(ledger[0]).toMatchObject({
+      number: 4,
+      principalAgorot: 2 * ONE_THOUSAND,
+      outstandingAgorot: 2 * ONE_THOUSAND,
+    });
+  });
+
+  it("do so across months too, so one month's own list cannot catch it", () => {
+    // The pair the month-level `duplicateAdvanceMovements` check does not see: one
+    // grant in each of two months, which is the race between two different
+    // months of one worker.
+    const ledger = advanceLedger(opening(), [
+      monthOf(march, [granted(4, ONE_THOUSAND)]),
+      monthOf(april, [granted(4, ONE_THOUSAND)]),
+    ] as MonthFacts[]);
+
+    expect(ledger).toHaveLength(1);
+    expect(ledger[0]?.principalAgorot).toBe(2 * ONE_THOUSAND);
+    // And it is reported as granted in the earlier of the two, so the later
+    // grant leaves no trace at all.
+    expect(ledger[0]?.grantedIn).toEqual(march);
+  });
+
+  it("is what the next number would then skip over", () => {
+    // The second consequence: the ledger holds one standing, so the number after
+    // the duplicate is 5 and not 6 — the count of advances and the highest
+    // number have silently stopped agreeing.
+    const ledger = advanceLedger(opening(), [
+      monthOf(march, [granted(4, ONE_THOUSAND), granted(4, ONE_THOUSAND)]),
+    ] as MonthFacts[]);
+    expect(nextAdvanceNumber(ledger)).toBe(5);
+  });
+});
+
+/**
+ * **Every refusal reaches the user as a sentence** (`CLAUDE.md` rule 13's
+ * agreement case: a test that two things agree belongs beside neither of them,
+ * and would otherwise never be written).
+ *
+ * `reviewAdvance` and its siblings answer with a reason; `MonthActions` indexes
+ * `he.month.actions.refused` with that reason and draws what comes back. Neither
+ * side's own tests would catch an arm added on one side only, and what the user
+ * would meet is an empty space where the explanation belongs.
+ *
+ * The list is exhaustive **by the compiler and not by hand**: the `satisfies`
+ * below fails to build the day an arm is added to `AdvanceRefusal` without being
+ * named here.
+ */
+describe("every reason an advance is refused for", () => {
+  const ARMS = {
+    amount: true,
+    shape: true,
+    recordedMeanwhile: true,
+    advanceUnknown: true,
+    advanceNotYetGiven: true,
+    advanceRecordedTwice: true,
+    advanceOverRepaid: true,
+    advanceDate: true,
+    splitMonths: true,
+    splitExceedsPrincipal: true,
+    confirmedMonthInSpan: true,
+    advanceRepaidAlready: true,
+    advanceBelowRepaid: true,
+  } satisfies Record<AdvanceRefusal, true>;
+
+  it.each(Object.keys(ARMS) as AdvanceRefusal[])(
+    "%s has a Hebrew sentence the screen can draw",
+    (arm) => {
+      const sentence = he.month.actions.refused[arm];
+      expect(typeof sentence).toBe("string");
+      expect(sentence.trim()).not.toBe("");
+    },
+  );
 });

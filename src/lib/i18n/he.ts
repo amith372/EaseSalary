@@ -2642,6 +2642,11 @@ export const he = {
           "הרישום הזה כבר לא קיים בחודש הזה. כדאי לרענן את הדף ולבדוק מה נשמר.",
         advanceUnknown:
           "המקדמה הזו כבר לא קיימת. כדאי לרענן את הדף ולבחור מחדש.",
+        /** The month was written while the entry was being made, so the number
+         * this grant would have taken is no longer free. Refused rather than
+         * renumbered: the number is what the sheet addresses the advance by. */
+        recordedMeanwhile:
+          "בחודש הזה נרשמה בינתיים מקדמה אחרת, ולכן שום דבר לא נשמר. כדאי לרענן את הדף ולרשום את המקדמה שוב.",
         advanceNotYetGiven:
           "המקדמה הזו ניתנה אחרי החודש הזה, ולכן אי אפשר לפרוע אותה בו.",
         advanceRecordedTwice:

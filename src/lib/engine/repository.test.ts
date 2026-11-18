@@ -815,3 +815,98 @@ describe("the household's dated rates", () => {
     expect(await repository.listRates()).toHaveLength(SEEDED_RATES.length);
   });
 });
+
+/**
+ * **A write that still holds the read it decided on** (specs.md item 20's last
+ * paragraph).
+ *
+ * The case it exists for: an advance's number is minted from the worker's months
+ * as they were read, and nothing in the schema can refuse a second advance
+ * claiming the same number — they live inside the month row's `advances` and
+ * span the worker's months and the opening position, so no column could carry a
+ * unique index. The guard is therefore the whole of what stops two grants
+ * numbered alike, and what two grants numbered alike produce is one standing
+ * holding the sum of both, which is the figure the family would be shown.
+ *
+ * What these would catch: a guard that wrote anyway (the duplicate it exists to
+ * refuse), a guard that refused a write nothing had touched (every ordinary
+ * entry refused), and a guard that let a caller who read nothing overwrite a
+ * month that appeared meanwhile.
+ */
+describe("a month written only if it has not moved since it was read", () => {
+  it("writes when the month still reads as it did", async () => {
+    const repository = store();
+    await repository.saveMonth("hanna", record(JANUARY, { incomeTaxAgorot: 100 }));
+    const read = await repository.getMonth("hanna", JANUARY);
+
+    const wrote = await repository.saveMonthIfUnchanged(
+      "hanna",
+      record(JANUARY, { incomeTaxAgorot: 200 }),
+      read?.updatedAt,
+    );
+
+    expect(wrote).toBe(true);
+    expect((await repository.getMonth("hanna", JANUARY))?.incomeTaxAgorot).toBe(200);
+  });
+
+  it("refuses, and writes nothing, when the month moved in between", async () => {
+    const repository = store();
+    await repository.saveMonth("hanna", record(JANUARY, { incomeTaxAgorot: 100 }));
+    const read = await repository.getMonth("hanna", JANUARY);
+
+    // Somebody else's write lands between the read and the write below.
+    await repository.saveMonth("hanna", record(JANUARY, { incomeTaxAgorot: 300 }));
+
+    const wrote = await repository.saveMonthIfUnchanged(
+      "hanna",
+      record(JANUARY, { incomeTaxAgorot: 200 }),
+      read?.updatedAt,
+    );
+
+    expect(wrote).toBe(false);
+    // The other write stands. A guard that reported `false` and wrote anyway
+    // would be the worse of the two failures: a refusal the user was told about
+    // and a change they were not.
+    expect((await repository.getMonth("hanna", JANUARY))?.incomeTaxAgorot).toBe(300);
+  });
+
+  it("writes a month that was not there, for a caller that read none", async () => {
+    const repository = store();
+    expect(await repository.getMonth("hanna", JANUARY)).toBeNull();
+
+    const wrote = await repository.saveMonthIfUnchanged(
+      "hanna",
+      record(JANUARY, { incomeTaxAgorot: 100 }),
+      undefined,
+    );
+
+    expect(wrote).toBe(true);
+    expect((await repository.getMonth("hanna", JANUARY))?.incomeTaxAgorot).toBe(100);
+  });
+
+  it("refuses a caller that read no month when one has appeared since", async () => {
+    const repository = store();
+    // The caller read nothing here, and then a month was opened.
+    await repository.saveMonth("hanna", record(JANUARY, { incomeTaxAgorot: 300 }));
+
+    const wrote = await repository.saveMonthIfUnchanged(
+      "hanna",
+      record(JANUARY, { incomeTaxAgorot: 100 }),
+      undefined,
+    );
+
+    expect(wrote).toBe(false);
+    expect((await repository.getMonth("hanna", JANUARY))?.incomeTaxAgorot).toBe(300);
+  });
+
+  it("leaves the other months alone", async () => {
+    const repository = store();
+    await repository.saveMonth("hanna", record(FEBRUARY, { incomeTaxAgorot: 700 }));
+    await repository.saveMonthIfUnchanged(
+      "hanna",
+      record(JANUARY, { incomeTaxAgorot: 100 }),
+      undefined,
+    );
+    expect((await repository.getMonth("hanna", FEBRUARY))?.incomeTaxAgorot).toBe(700);
+  });
+});

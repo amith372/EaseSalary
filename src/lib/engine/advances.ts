@@ -292,6 +292,17 @@ export type AdvanceDraft =
 export type AdvanceRefusal =
   | "amount"
   | "shape"
+  /**
+   * The month was written while this entry was being made, so the number this
+   * grant would have taken is no longer the number it was given (specs.md item
+   * 20's last paragraph).
+   *
+   * **It is refused and not renumbered.** A number is what the sheet addresses
+   * an advance by and what the family calls it, and two grants sharing one
+   * become a single standing holding the sum of both — which nothing stored can
+   * take back apart, because neither month records which of them was second.
+   */
+  | "recordedMeanwhile"
   /** A repayment naming an advance the worker does not have — a crafted
    * request, or a page held open over an advance since removed. */
   | "advanceUnknown"

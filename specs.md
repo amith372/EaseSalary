@@ -1197,6 +1197,11 @@ a question about one of them is the expensive mistake.
     enters the month's total. Its explanation says that the law requires no such payment
     and links to the rule (item 26). It is not overridable, because there is no calculated
     figure under it to replace: it is corrected by editing the amount.
+
+    **A movement that was recorded while this one was being entered is refused rather than
+    merged.** The application says so and asks for the entry again; it never renumbers, and
+    it never adds a second grant to a number already given out, because an advance's number
+    is what the sheet addresses it by and what the family calls it.
 21. A future month can be filled in ahead of time through the calendar. The current month
     can be exported before its last day, with a warning that it has not ended and that the
     days still ahead of it are counted as ordinary working days; a later event in those
