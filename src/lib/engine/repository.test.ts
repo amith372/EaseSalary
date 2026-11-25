@@ -12,6 +12,7 @@ import {
   type SalaryRepository,
   type WorkerProfile,
 } from "@/lib/engine/repository";
+import type { HolidayAmendment } from "@/lib/engine/holidayAmendments";
 import { monthState, type MonthState } from "@/lib/engine/monthState";
 import { snapshotTerms} from "@/lib/engine/types";
 import type { MonthSpan } from "@/lib/engine/types";
@@ -102,6 +103,87 @@ describe("the two-worker limit (specs.md item 11)", () => {
   });
 });
 
+/**
+ * **Every method that names a worker refuses one the store does not hold.**
+ *
+ * This is where isolation lives. `specs.md` Part 3 puts it in the store rather
+ * than in the interface, because "a rule enforced only where the user happens
+ * to be looking is a rule the stored data can walk around" — and a server
+ * action proves the worker only where it needs their profile, so for every
+ * other press this refusal is the whole of it. Against Postgres the same
+ * refusal is also the only thing that makes an unreachable worker *say* so:
+ * row-level security hides the row, and a write that matches no row succeeds
+ * having changed nothing.
+ *
+ * **The list is read off `SalaryRepository` and not off this implementation**,
+ * since what it pins is the contract both stores answer to —
+ * `scripts/check-the-repository-against-postgres.live.test.ts` asks the same
+ * thirteen of Postgres. A method added to the interface and not to this list is
+ * a worker-scoped method nobody proved refuses.
+ */
+describe("a worker the store does not hold", () => {
+  const span: MonthSpan = {
+    id: "v",
+    kind: "vacation",
+    from: "2026-01-05",
+    to: "2026-01-06",
+  };
+  const amendment: HolidayAmendment = {
+    id: "a",
+    agreedOn: "2026-01-02",
+    from: "2026-01-10",
+    to: "2026-01-11",
+    note: "הוזז",
+  };
+
+  /**
+   * Each entry asks one worker-scoped method about a worker who is not there.
+   *
+   * **A write is given something real to write.** `saveMonths` with no records
+   * and `saveSealedNumbers` with no keys both answer before they reach the
+   * worker at all, so an empty argument here would prove the refusal of
+   * neither store. `saveMonth` refuses only because it delegates to
+   * `saveMonths`, which is why it is asked in its own right.
+   */
+  const asked: [string, (repository: SalaryRepository) => Promise<unknown>][] = [
+    ["listSpans", (repository) => repository.listSpans("nobody")],
+    ["saveSpan", (repository) => repository.saveSpan("nobody", span)],
+    ["deleteSpan", (repository) => repository.deleteSpan("nobody", span.id)],
+    ["getMonth", (repository) => repository.getMonth("nobody", JANUARY)],
+    ["listMonths", (repository) => repository.listMonths("nobody")],
+    ["saveMonth", (repository) => repository.saveMonth("nobody", record(JANUARY))],
+    [
+      "saveMonthIfUnchanged",
+      (repository) =>
+        repository.saveMonthIfUnchanged("nobody", record(JANUARY), undefined),
+    ],
+    ["saveMonths", (repository) => repository.saveMonths("nobody", [record(JANUARY)])],
+    ["sealedNumbers", (repository) => repository.sealedNumbers("nobody")],
+    [
+      "saveSealedNumbers",
+      (repository) => repository.saveSealedNumbers("nobody", { passport: null }),
+    ],
+    [
+      "listHolidayAmendments",
+      (repository) => repository.listHolidayAmendments("nobody"),
+    ],
+    [
+      "saveHolidayAmendment",
+      (repository) => repository.saveHolidayAmendment("nobody", amendment),
+    ],
+  ];
+
+  it.each(asked)("%s refuses her", async (_name, ask) => {
+    await expect(ask(store())).rejects.toThrow(UnknownWorkerError);
+  });
+
+  // Absent worker, present question: `getWorker` answers rather than throws,
+  // because "is there such a worker" is a thing a caller may legitimately ask.
+  it("getWorker answers instead of refusing", async () => {
+    expect(await store().getWorker("nobody")).toBeNull();
+  });
+});
+
 describe("a worker's facts written and read back", () => {
   it("returns the profile it was given", async () => {
     expect(await store().getWorker("hanna")).toEqual(HANNA);
@@ -160,19 +242,6 @@ describe("a worker's facts written and read back", () => {
 
   it("has no month before one is written, and no such month is an error", async () => {
     expect(await store().getMonth("hanna", JANUARY)).toBeNull();
-  });
-
-  it("refuses a worker it does not hold", async () => {
-    const repository = store();
-    await expect(repository.getMonth("nobody", JANUARY)).rejects.toThrow(
-      UnknownWorkerError,
-    );
-    await expect(repository.listMonths("nobody")).rejects.toThrow(
-      UnknownWorkerError,
-    );
-    // Absent worker, present question: `getWorker` answers rather than throws,
-    // because "is there such a worker" is a thing a caller may legitimately ask.
-    expect(await repository.getWorker("nobody")).toBeNull();
   });
 
   it("keeps a worker's months and spans when her profile is replaced", async () => {

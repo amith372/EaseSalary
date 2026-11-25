@@ -5,6 +5,7 @@ import { SEEDED_RATES, type DatedRate } from "@/lib/datedRates";
 import { openNumber, sealNumber } from "@/lib/encryption";
 import { UnknownWorkerError } from "@/lib/engine/repository";
 import type { MonthRecord, SalaryRepository, WorkerProfile } from "@/lib/engine/repository";
+import type { HolidayAmendment } from "@/lib/engine/holidayAmendments";
 import type { MonthSpan } from "@/lib/engine/types";
 import { createPostgresRepository } from "@/lib/supabase/repository";
 
@@ -219,19 +220,92 @@ describe("the worker", () => {
     expect(all).toEqual([profile]);
   });
 
-  test("a worker nobody has heard of is null, and asking for her facts raises", async () => {
-    const stranger = randomUUID();
-    expect(await repository.getWorker(stranger)).toBeNull();
-    await expect(repository.listSpans(stranger)).rejects.toBeInstanceOf(
-      UnknownWorkerError,
-    );
-  });
-
   test("her own country's list is stored as an absence and not as a copy of her country", async () => {
     const profile = await aStoredWorker({ holidaySource: undefined });
     const read = await repository.getWorker(profile.id);
     expect(read?.holidaySource).toBeUndefined();
     expect(read?.country).toBe("IN");
+  });
+});
+
+/**
+ * **Every method that names a worker refuses one this household cannot reach.**
+ *
+ * This is the same thirteen the in-memory store is asked for in
+ * `src/lib/engine/repository.test.ts`, asked here of Postgres, and it is the
+ * refusal the server actions lean on: an action proves the worker only where it
+ * needs their profile, so for every other press this is the whole of the
+ * isolation (`specs.md` Part 3 — in the store rather than where the user
+ * happens to be looking).
+ *
+ * **Against a database it is also the only thing that makes an unreachable
+ * worker say so.** Row-level security hides the row; an `update` or a `delete`
+ * that matches no row succeeds having changed nothing, so without the refusal a
+ * crafted request would be answered as though it had worked. That the row is
+ * hidden at all is `scripts/check-household-isolation.mjs`' subject and is not
+ * re-proved here — a worker who does not exist and one in a household we are no
+ * member of are one answer under the policies, which is what
+ * `UnknownWorkerError` already means.
+ *
+ * A fresh id per run, never a worker of ours: what the policies return for it
+ * is nothing, which is exactly the state being asked about.
+ */
+describe("a worker this household cannot reach", () => {
+  const stranger = randomUUID();
+  const span: MonthSpan = {
+    id: "v-stranger",
+    kind: "vacation",
+    from: "2026-01-05",
+    to: "2026-01-06",
+  };
+  const amendment: HolidayAmendment = {
+    id: "a-stranger",
+    agreedOn: "2026-01-02",
+    from: "2026-01-10",
+    to: "2026-01-11",
+    note: "הוזז",
+  };
+
+  /**
+   * **A write is given something real to write.** `saveMonths` with no records
+   * answers before it reaches the worker — in this implementation it returns on
+   * the empty list — so an empty argument would prove nothing. `saveMonth`
+   * refuses only by delegating to `saveMonths`, and `sealedNumbers` and
+   * `saveSealedNumbers` refuse by their own reading rather than through the
+   * shared helper, which is why each is asked in its own right.
+   */
+  const asked: [string, () => Promise<unknown>][] = [
+    ["listSpans", () => repository.listSpans(stranger)],
+    ["saveSpan", () => repository.saveSpan(stranger, span)],
+    ["deleteSpan", () => repository.deleteSpan(stranger, span.id)],
+    ["getMonth", () => repository.getMonth(stranger, { year: 2026, month: 1 })],
+    ["listMonths", () => repository.listMonths(stranger)],
+    ["saveMonth", () => repository.saveMonth(stranger, aMonth(2026, 1))],
+    [
+      "saveMonthIfUnchanged",
+      () => repository.saveMonthIfUnchanged(stranger, aMonth(2026, 1), undefined),
+    ],
+    ["saveMonths", () => repository.saveMonths(stranger, [aMonth(2026, 1)])],
+    ["sealedNumbers", () => repository.sealedNumbers(stranger)],
+    [
+      "saveSealedNumbers",
+      () => repository.saveSealedNumbers(stranger, { passport: null }),
+    ],
+    ["listHolidayAmendments", () => repository.listHolidayAmendments(stranger)],
+    [
+      "saveHolidayAmendment",
+      () => repository.saveHolidayAmendment(stranger, amendment),
+    ],
+  ];
+
+  test.each(asked)("%s refuses her", async (_name, ask) => {
+    await expect(ask()).rejects.toBeInstanceOf(UnknownWorkerError);
+  });
+
+  // Absent worker, present question: `getWorker` answers rather than throws,
+  // because "is there such a worker" is a thing a caller may legitimately ask.
+  test("getWorker answers instead of refusing", async () => {
+    expect(await repository.getWorker(stranger)).toBeNull();
   });
 });
 

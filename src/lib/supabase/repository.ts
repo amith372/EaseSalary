@@ -852,6 +852,11 @@ export function createPostgresRepository(
      * Read through the caller's own client like everything else here, so a
      * worker in another household comes back as no worker rather than as bytes
      * somebody else's key opens.
+     *
+     * **It refuses an unreachable worker without calling `requireWorker`**, and
+     * that is not an oversight to tidy: the row it reads carries the household
+     * the permit hangs off, so the proof is already in hand and the shared
+     * helper would be a second round trip for an answer this select gives.
      */
     async sealedNumbers(workerId) {
       const worker = await client
@@ -882,6 +887,11 @@ export function createPostgresRepository(
       };
     },
 
+    /**
+     * **Also refuses without `requireWorker`**, for the reason `sealedNumbers`
+     * gives: `householdOf` has to be asked before anything can be written, and
+     * a worker it cannot find is a worker this household cannot reach.
+     */
     async saveSealedNumbers(workerId, numbers) {
       const household = await householdOf(workerId);
       if (household === null) throw new UnknownWorkerError(workerId);

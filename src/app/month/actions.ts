@@ -160,7 +160,6 @@ export async function clearRange(
 ): Promise<Done> {
   return answering(async () => {
     const repository = await getRepository();
-    await requireWorker(workerId);
     const ordered = orderDates(from, to);
 
     for (const span of await repository.listSpans(workerId)) {
@@ -189,7 +188,6 @@ export async function setHolidayWorked(
 ): Promise<Done> {
   return answering(async () => {
     const repository = await getRepository();
-    await requireWorker(workerId);
 
     const span = (await repository.listSpans(workerId)).find(
       (candidate) => candidate.id === spanId,
@@ -832,9 +830,13 @@ export async function removeThirdPartyPayment(
  * compile clean and quietly stop covering the next row the engine grows.
  *
  * The month comes from the household's replay, which is where the whole
- * history is walked and the clock is read once for the request. The worker is
- * still checked by name first: an action is reachable by a crafted request, and
- * an unknown id is a throw rather than a month that merely was not found.
+ * history is walked and the clock is read once for the request.
+ *
+ * **The worker is proved here and nowhere else in this path**, which is what
+ * makes the call unlike the ones the other actions do without: they go on to
+ * `listSpans` or `getMonth`, which refuse an unreachable worker themselves,
+ * while `monthInSeries` walks `listWorkers` and answers `null`. Without it a
+ * crafted id would read as a month that merely was not recorded.
  */
 async function linesOf(workerId: string, month: YearMonth) {
   await requireWorker(workerId);
@@ -921,7 +923,6 @@ export async function updateUserLine(
     if (!reviewed.ok) return { ok: false, reason: reviewed.reason };
 
     const repository = await getRepository();
-    await requireWorker(workerId);
     const facts = await repository.getMonth(workerId, month);
     if (facts === null) return { ok: false, reason: "noMonth" };
     // A page held open over a line another tab has since removed. Refused rather
@@ -972,7 +973,6 @@ export async function updateThirdPartyPayment(
 ): Promise<MonthActionResult> {
   return answering(async () => {
     const repository = await getRepository();
-    await requireWorker(workerId);
 
     const facts = await repository.getMonth(workerId, month);
     if (facts === null) return { ok: false, reason: "noMonth" };

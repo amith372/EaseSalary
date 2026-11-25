@@ -945,10 +945,10 @@ export async function setIdentifyingNumber(
     if (known === undefined) return { ok: false, reason: "numberName" };
 
     const repository = await getRepository();
-    // Checked rather than assumed: a number written against an id nobody checked
-    // is a number written into somebody else's worker.
-    await requireWorker(workerId);
-
+    // The id is not proved here. One number is always named, so the write below
+    // always reaches `saveSealedNumbers`, which refuses a worker this household
+    // cannot reach — and that refusal is what keeps a number from being written
+    // against somebody else's worker.
     await saveIdentifyingNumbers(repository, workerId, { [known]: value });
     revalidatePath("/", "layout");
     return { ok: true };
