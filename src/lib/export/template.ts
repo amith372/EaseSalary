@@ -17,6 +17,14 @@ import path from "node:path";
  * Resolved from `process.cwd()` and not from `import.meta.url`: the server
  * bundle does not sit beside `data/`, and a fixture that reads a saved file in
  * this repository resolves it the same way.
+ *
+ * **The directory holds three files and this module names two.**
+ * `template_month_advance_given.xlsx` is loaded by nothing: it is the month tab
+ * as the family built it for a month an advance was *given* in, kept as the
+ * specimen `monthSheet.ts` read the one-lettered-row rule off — the same layout
+ * with one extra row carrying no letter, no label and no styling. It is
+ * committed under the same `.gitignore` exception as the two below, and it is
+ * read by a person rather than by the export.
  */
 export const MONTH_TEMPLATE = "template_month_standard.xlsx";
 export const BALANCES_TEMPLATE = "template_balances_yearly.xlsx";
