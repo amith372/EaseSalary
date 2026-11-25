@@ -224,3 +224,96 @@ test.describe("a sweep whose action cannot answer", () => {
     await expect(page.locator('[data-role="fault"]')).toHaveCount(0);
   });
 });
+
+/**
+ * The test worker's card for months confirmed and never exported, in the `filed`
+ * seed — one card standing for four months, each with a button of its own
+ * (`specs.md` item 27). The singular "טרם יוצא" opens the plural as well.
+ */
+function notExported(page: Page) {
+  return page
+    .locator('[data-role="alert"][data-list="warning"]')
+    .filter({ hasText: "טרם יוצא" })
+    .filter({ hasText: he.placeholder.name });
+}
+
+const JANUARY = `${he.calendar.monthNames[0]} 2026`;
+
+test.describe("a dismissal that cannot answer", () => {
+  /**
+   * **The defect this exists to catch, and it is not the throw.** `dismiss`
+   * answered `void`, and the card made the success `useAction` waits for by
+   * returning `{ ok: true }` after awaiting it. So on all three paths where
+   * `dismiss` returned without recording anything — an unparseable fingerprint,
+   * an entry that cannot be put off, a worker the household no longer holds —
+   * the card reported that the month had been marked as handled. The gesture
+   * cannot be undone from the screen (the user, 2026-09-25), so a family told it
+   * had been done has no way to find out otherwise.
+   *
+   * The reachable one is the third, staged the way every test in this file
+   * stages a fault: the card is drawn for a worker who exists, the household is
+   * swapped for one that does not hold them, and the press lands on the
+   * `getWorker` check inside the action.
+   */
+  test("says so in Hebrew, and the month is not marked as handled", async ({
+    page,
+  }) => {
+    await useHousehold(page, "filed", "dismiss-fault");
+    await page.goto("/alerts");
+
+    const months = notExported(page);
+    await expect(months).toHaveCount(1);
+    const january = months.getByRole("button", {
+      name: he.alerts.markHandledMonth(JANUARY),
+    });
+    await expect(january).toHaveCount(1);
+    await expect(page.locator('[data-role="fault"]')).toHaveCount(0);
+
+    await loseTheWorker(page);
+    await january.click();
+
+    // 1. The card says what happened, on the card the press was made on.
+    const fault = page.locator('[data-role="fault"]');
+    await expect(fault).toBeVisible();
+    await expect(fault).toHaveText(FAULT);
+
+    // 2. Not one Latin character in it (specs.md item 30).
+    expect(await fault.innerText()).not.toMatch(/[A-Za-z]/);
+
+    // 3. The card is still the card, so the press can be made again once the
+    //    household is the right one.
+    await expect(months).toHaveCount(1);
+
+    // 4. Nothing is left waiting.
+    await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+
+    // 5. **January is still owed**, which is the assertion that fails against
+    //    the old behaviour: it drew no sentence at all, and a test reading only
+    //    the card's presence would have passed on it, because nothing was
+    //    written either way. What was wrong was that the screen said nothing
+    //    while the user believed the month was handled.
+    await expect(january).toHaveCount(1);
+  });
+
+  /**
+   * The same press against the household that does hold the worker. Without it
+   * the test above passes on a card that draws the sentence unconditionally —
+   * the cheapest way to satisfy it and the least useful — and on one that never
+   * marks a month handled at all.
+   */
+  test("says nothing when the dismissal does answer", async ({ page }) => {
+    await useHousehold(page, "filed", "dismiss-ok");
+    await page.goto("/alerts");
+
+    const months = notExported(page);
+    await months
+      .getByRole("button", { name: he.alerts.markHandledMonth(JANUARY) })
+      .click();
+
+    // January alone leaves, and the card stays over the three still owed.
+    await expect(
+      months.getByRole("button", { name: he.alerts.markHandledMonth(JANUARY) }),
+    ).toHaveCount(0);
+    await expect(page.locator('[data-role="fault"]')).toHaveCount(0);
+  });
+});

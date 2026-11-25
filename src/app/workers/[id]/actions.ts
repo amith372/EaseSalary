@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { ACTION_FAULT, type ActionFault } from "@/lib/actionFault";
+import { answering, type ActionFault } from "@/lib/actionFault";
 import { compareMonth } from "@/lib/dates";
 import {
   bulkConfirmFigures,
@@ -59,7 +59,7 @@ export async function confirmMonths(
   workerId: string,
   months: YearMonth[],
 ): Promise<ConfirmMonthsResult> {
-  try {
+  return answering(async () => {
     const repository = await getRepository();
     const profile = await requireWorker(workerId, repository);
     const today = await readToday();
@@ -95,7 +95,5 @@ export async function confirmMonths(
     // revalidated: a list of routes kept by hand is a list that misses one.
     revalidatePath("/", "layout");
     return { ok: true, outcomes };
-  } catch {
-    return ACTION_FAULT;
-  }
+  });
 }

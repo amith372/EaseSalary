@@ -23,6 +23,14 @@ import { supabaseOnServer } from "@/lib/supabase/server";
  * a household nobody is a member of is a fault and `store.ts` says why. What is
  * kept closed here is the window in which it is reachable, and
  * `e2e/first-sign-in.spec.ts` fails on the thrown error if it opens again.
+ *
+ * **No fault arm, and the boundary is the answer instead.** It runs from a
+ * mount-time effect on the sign-in screen, inside the transition that also makes
+ * the household — there is no control that was pressed for a sentence to sit
+ * beside, and `SignInScreen` records what happened the last time this flow
+ * reported a fault: the account and the household had both in fact been made.
+ * Returning one from here would be a sentence over a screen that is about to
+ * navigate anyway.
  */
 export async function acceptInvitation(): Promise<void> {
   const jar = await cookies();

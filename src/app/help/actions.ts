@@ -30,6 +30,12 @@ import type { CachedPage } from "@/lib/scrape/pageSections";
  * only in where it is stored — it is Kol Zchut's text, the same for everyone —
  * so this answers the same thing for any member, and a clone that has never
  * scraped gets an empty list and a working panel (`match.ts`).
+ *
+ * **No fault arm, on purpose.** It is a read, and `HelpPanel` passes a rejection
+ * handler that keeps the failure off the screen: a corpus that cannot be read is
+ * a narrower matcher and not a broken panel, so what the user asked for still
+ * reaches every topic and every screen. A fault here would replace a panel that
+ * works with a sentence saying it does not.
  */
 export async function loadHelpPages(): Promise<CachedPage[]> {
   const repository = await getRepository();
@@ -106,6 +112,14 @@ export interface AnswerGiven {
  * left out, which is the difference between this and the alerts list: a family
  * asking what they owe has asked a question, and silence about one worker is an
  * answer they would read as "nothing".
+ *
+ * **No fault arm, and a throw is the arm it has instead.** It is a read, called
+ * outside a transition, and `HelpConversation` passes a rejection handler that
+ * settles the asking turn as `"failed"` — so the failure lands on the question
+ * that caused it and the rest of the thread stays usable. A fault's one sentence
+ * would say less than that, and it has nowhere on a thread to sit. Which is also
+ * why the unknown id below throws rather than answering: nothing a hostile post
+ * sends has a turn to be told about.
  */
 export async function answerFromAccount(
   id: AnswerId,
@@ -204,6 +218,10 @@ export type Staging =
  * about one worker, so where the household holds two and the sentence names
  * neither, the choice is put to the user — unlike an answer, which is given
  * for both (item 24).
+ *
+ * **No fault arm, for `answerFromAccount`'s reason.** It is a read whose caller
+ * stages the turn as `"failed"` when it does not come back, which says where the
+ * failure happened; `performGesture` below writes and does return the fault.
  */
 export async function stageGesture(
   question: string,

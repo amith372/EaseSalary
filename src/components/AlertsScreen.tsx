@@ -128,17 +128,8 @@ function OpenCard({ card }: { card: AlertCard }) {
   // rather than dropping the press in silence.
   const { run, saving, busyAt, fault } = useAction<never>();
   const dismissal = card.dismiss;
-  /** `dismiss` answers nothing — it drops a fingerprint it cannot read — so the
-   * success `useAction` waits for is made here. */
   const put = (fingerprint: string) =>
-    run(
-      async () => {
-        await dismiss(card.workerId, fingerprint);
-        return { ok: true } as const;
-      },
-      undefined,
-      fingerprint,
-    );
+    run(() => dismiss(card.workerId, fingerprint), undefined, fingerprint);
   return (
     <Card
       radius="md"
@@ -274,11 +265,42 @@ export function RemindersDialog({
   const dialog = useRef<HTMLDialogElement>(null);
   const [off, setOff] = useState(switchedOff);
   const [, startSaving] = useTransition();
+  const [fault, setFault] = useState(false);
 
+  /**
+   * **The tick moves at once and is put back if the store would not take it.**
+   *
+   * A native checkbox that does not move until a round trip has finished reads
+   * as broken, so the optimistic move stays — what was missing was the other
+   * half. The tick moved and `saveReminders` answered nothing, so a failure left
+   * a kind showing as off while the store still had it on, and the next thing
+   * the user does is trust it. Now it springs back with the fault's sentence
+   * beneath it.
+   *
+   * **No one-at-a-time rule here, unlike every other control** (`useAction`):
+   * each tick is a different kind, so seven switched off in a row are seven
+   * presses the user meant and not one press arriving seven times.
+   *
+   * The `catch` is the transport half, as `useOneAtATime` has one and for its
+   * reason: `answering` means the server no longer throws, so what is left is
+   * the request never arriving.
+   */
   function toggle(kind: WarningKind) {
+    const before = off;
     const next = off.includes(kind) ? off.filter((one) => one !== kind) : [...off, kind];
+    setFault(false);
     setOff(next);
-    startSaving(() => saveReminders(next));
+    startSaving(async () => {
+      try {
+        if (!(await saveReminders(next)).ok) {
+          setOff(before);
+          setFault(true);
+        }
+      } catch {
+        setOff(before);
+        setFault(true);
+      }
+    });
   }
 
   return (
@@ -326,6 +348,7 @@ export function RemindersDialog({
           >
             {words.alwaysShown}
           </p>
+          {fault ? <FaultLine /> : null}
           <button
             type="button"
             onClick={() => dialog.current?.close()}

@@ -14,6 +14,14 @@ import { supabaseOnServer } from "@/lib/supabase/server";
  * cookies the proxy reads (`supabase/client.ts`): signing out here clears them
  * in the same response that sends them to `/sign-in`, so no request can arrive
  * in between still carrying the session the user just ended.
+ *
+ * **The one action here with no fault arm, and the only one that cannot have
+ * one** (the user, 2026-10-02). Both its controls are `<form action={signOut}>`
+ * — the bar's and `/settings`' — and a form action may not return a value, so a
+ * sentence at the control would mean rebuilding both as client presses and
+ * drawing a slot the bar does not have. Signing out fails rarely and the screen
+ * behind it is stale when it does, so item 30's whole-screen sentence is the
+ * right cost here. Every other action in the application returns the fault.
  */
 export async function signOut(): Promise<void> {
   const supabase = await supabaseOnServer();
@@ -106,6 +114,17 @@ export async function inviteToHousehold(
     }
     if (token === undefined) return { ok: false, reason: "failed" };
 
+    // **`/settings` and not the whole tree, alone of the twenty-four
+    // revalidations here, and this is the reason for all three sharing
+    // actions.** Everywhere else a write changes what every screen reads, so
+    // the tree is revalidated and the comment beside those calls says why. A
+    // share changes somebody *else's* membership: `remove_household_share`
+    // deletes their `household_members` row, and inviting or withdrawing moves
+    // a pending row. None of it touches the workers or months this household
+    // holds, so nothing outside this screen is stale — and the other person's
+    // screens cannot be revalidated from this request whatever path is named.
+    // Widening these to `("/", "layout")` would revalidate the tree on every
+    // invitation for no change at all.
     revalidatePath("/settings");
     return { ok: true, email, token };
   });
@@ -118,6 +137,7 @@ export async function withdrawInvitation(invitationId: string): Promise<Done> {
   return answering(async () => {
     const supabase = await supabaseOnServer();
     await supabase.from("household_invitations").delete().eq("id", invitationId);
+    // `/settings` alone — `inviteToHousehold` above says why.
     revalidatePath("/settings");
     return DONE;
   });
@@ -129,6 +149,7 @@ export async function removeShare(invitationId: string): Promise<Done> {
   return answering(async () => {
     const supabase = await supabaseOnServer();
     await supabase.rpc("remove_household_share", { invitation_id: invitationId });
+    // `/settings` alone — `inviteToHousehold` above says why.
     revalidatePath("/settings");
     return DONE;
   });

@@ -1,7 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { ACTION_FAULT, type ActionFault } from "@/lib/actionFault";
+import { answering, type ActionFault } from "@/lib/actionFault";
 import { revalidatePath } from "next/cache";
 import { getRepository, requireWorker } from "@/lib/store";
 import {
@@ -113,7 +113,7 @@ export async function setHolidaySource(
   workerId: string,
   source: HolidaySource,
 ): Promise<HolidayActionResult> {
-  try {
+  return answering(async () => {
     const repository = await getRepository();
     const profile = await requireWorker(workerId, repository);
     await repository.saveWorker({ ...profile, holidaySource: source });
@@ -121,9 +121,7 @@ export async function setHolidaySource(
     // revalidated: a list of routes kept by hand is a list that misses one.
     revalidatePath("/", "layout");
     return { ok: true };
-  } catch {
-    return ACTION_FAULT;
-  }
+  });
 }
 
 /**
@@ -142,7 +140,7 @@ export async function chooseHoliday(
   date: IsoDate,
   year: number,
 ): Promise<HolidayActionResult> {
-  try {
+  return answering(async () => {
     const repository = await getRepository();
     const profile = await requireWorker(workerId, repository);
     const state = await stateOf(repository, profile, year);
@@ -167,9 +165,7 @@ export async function chooseHoliday(
     await repository.saveSpan(profile.id, span);
     revalidatePath("/", "layout");
     return { ok: true };
-  } catch {
-    return ACTION_FAULT;
-  }
+  });
 }
 
 /** A chosen date unchosen. The span is deleted rather than emptied: a date
@@ -178,15 +174,13 @@ export async function unchooseHoliday(
   workerId: string,
   spanId: string,
 ): Promise<HolidayActionResult> {
-  try {
+  return answering(async () => {
     const repository = await getRepository();
     const profile = await requireWorker(workerId, repository);
     await repository.deleteSpan(profile.id, spanId);
     revalidatePath("/", "layout");
     return { ok: true };
-  } catch {
-    return ACTION_FAULT;
-  }
+  });
 }
 
 /**
@@ -207,7 +201,7 @@ export async function moveHoliday(
   year: number,
   amendment?: { agreedOn: string; note: string },
 ): Promise<HolidayActionResult> {
-  try {
+  return answering(async () => {
     const opened = await openChosenHoliday(workerId, spanId, year);
     if (opened === null) return { ok: false, reason: "entryUnknown" };
     const { repository, profile, state, span } = opened;
@@ -246,9 +240,7 @@ export async function moveHoliday(
     }
     revalidatePath("/", "layout");
     return { ok: true };
-  } catch {
-    return ACTION_FAULT;
-  }
+  });
 }
 
 /**
@@ -264,7 +256,7 @@ export async function setHolidayPart(
   fraction: number,
   year: number,
 ): Promise<HolidayActionResult> {
-  try {
+  return answering(async () => {
     const opened = await openChosenHoliday(workerId, spanId, year);
     if (opened === null) return { ok: false, reason: "entryUnknown" };
     const { repository, profile, state, span } = opened;
@@ -286,7 +278,5 @@ export async function setHolidayPart(
     });
     revalidatePath("/", "layout");
     return { ok: true };
-  } catch {
-    return ACTION_FAULT;
-  }
+  });
 }

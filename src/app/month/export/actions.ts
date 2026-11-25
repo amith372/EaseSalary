@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { ACTION_FAULT, type ActionFault } from "@/lib/actionFault";
+import { answering, type ActionFault } from "@/lib/actionFault";
 import { getRepository, requireWorker } from "@/lib/store";
 import {
   blocksExport,
@@ -88,7 +88,7 @@ export async function closeSickSpell(
   spanId: string,
   returnedOn: string,
 ): Promise<BeforeExportResult> {
-  try {
+  return answering(async () => {
     const repository = await getRepository();
     const spans = await repository.listSpans(workerId);
     const spell = spans.find((span) => span.id === spanId);
@@ -113,9 +113,7 @@ export async function closeSickSpell(
     // revalidated: a list of routes kept by hand is a list that misses one.
     revalidatePath("/", "layout");
     return { ok: true };
-  } catch {
-    return ACTION_FAULT;
-  }
+  });
 }
 
 /** The figures the confirmation carries. Text, because they are what was typed
@@ -165,7 +163,7 @@ export async function confirmMonth(
   month: YearMonth,
   confirmation: MonthConfirmation,
 ): Promise<BeforeExportResult> {
-  try {
+  return answering(async () => {
     const minimumAgorot = parseShekels(confirmation.minimumText);
     if (minimumAgorot === null) return { ok: false, reason: "amount" };
     // Item 4: the stored date is the official תאריך תחולה, which is always a
@@ -239,7 +237,5 @@ export async function confirmMonth(
 
     revalidatePath("/", "layout");
     return { ok: true };
-  } catch {
-    return ACTION_FAULT;
-  }
+  });
 }
