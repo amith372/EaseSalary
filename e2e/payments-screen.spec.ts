@@ -1,5 +1,5 @@
 ﻿import { expect, test, type Page } from "@playwright/test";
-import { switchToTestWorker, openPaymentSections, TODAY } from "./household";
+import { openPaymentSections, settled, switchToTestWorker, TODAY } from "./household";
 import { addMonths, monthOf, SATURDAY } from "../src/lib/dates";
 import { he } from "../src/lib/i18n/he";
 import { formatAgorot } from "../src/lib/money";
@@ -76,13 +76,6 @@ async function useHousehold(page: Page, label: string): Promise<void> {
       url: "http://localhost:3000",
     },
   ]);
-}
-
-/** Wait until a change has reached the store and come back. Both screens dim
- * and say so with `aria-busy`, and a spec that asserted inside that window
- * would be racing a write the user never races. */
-async function settled(page: Page): Promise<void> {
-  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
 }
 
 function row(page: Page, key: string) {

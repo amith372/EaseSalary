@@ -14,7 +14,7 @@ import { SummaryRow } from "@/components/SummaryRow";
 import { ValueChip } from "@/components/ValueChip";
 import { useWorkerScope } from "@/components/WorkerScope";
 import { fullDayLabel, monthLabel } from "@/lib/dateLabels";
-import type { RestDay } from "@/lib/dates";
+import { yearMonthText, type RestDay } from "@/lib/dates";
 import { monthLevels } from "@/lib/engine/month";
 import type { ClosingLine } from "@/lib/types";
 import { bottomFigure, he } from "@/lib/i18n/he";
@@ -140,7 +140,7 @@ export function PayslipScreen({ household }: PayslipScreenProps) {
     mine.months.find(
       (entry) =>
         wanted ===
-        `${entry.month.year}-${String(entry.month.month).padStart(2, "0")}`,
+        yearMonthText(entry.month),
     ) ??
     [...mine.months]
       .reverse()
@@ -163,7 +163,7 @@ export function PayslipScreen({ household }: PayslipScreenProps) {
   // month alone: the worker is the shell's, as on every screen, and an address
   // that named one too would have two sources for one answer — with the URL's
   // silently losing, which is a link that lies about what it opens.
-  const monthQuery = `worker=${encodeURIComponent(mine.workerId)}&month=${shown.month.year}-${String(shown.month.month).padStart(2, "0")}`;
+  const monthQuery = `worker=${encodeURIComponent(mine.workerId)}&month=${yearMonthText(shown.month)}`;
 
   const thirdPartyLines = result.lines.filter((line) => line.column === "H");
   const thirdPartySubtotal = result.subtotals.find(
@@ -591,7 +591,7 @@ export function PayslipScreen({ household }: PayslipScreenProps) {
             <Bidi>{he.payslip.correct}</Bidi>
           </Link>
           <Link
-            href={`/?month=${shown.month.year}-${String(shown.month.month).padStart(2, "0")}#month-note`}
+            href={`/?month=${yearMonthText(shown.month)}#month-note`}
             className="text-lead text-ink-soft hover:text-forest"
           >
             <Bidi>{shown.note === null ? he.payslip.addNote : he.payslip.editNote}</Bidi>

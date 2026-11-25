@@ -1,6 +1,6 @@
 import ExcelJS from "exceljs";
 import { expect, test, type Page } from "@playwright/test";
-import { openPaymentSections, switchToTestWorker, TODAY } from "./household";
+import { openPaymentSections, settled, switchToTestWorker, TODAY } from "./household";
 import { monthOf } from "../src/lib/dates";
 import { he } from "../src/lib/i18n/he";
 import { formatAgorot } from "../src/lib/money";
@@ -43,10 +43,6 @@ async function useHousehold(page: Page, label: string): Promise<void> {
       url: "http://localhost:3000",
     },
   ]);
-}
-
-async function settled(page: Page): Promise<void> {
-  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
 }
 
 function row(page: Page, key: string) {

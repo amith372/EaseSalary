@@ -11,7 +11,7 @@ import { MoneyValue } from "@/components/MoneyValue";
 import { RefusalCard } from "@/components/RefusalCard";
 import { useWorkerScope } from "@/components/WorkerScope";
 import { monthLabel } from "@/lib/dateLabels";
-import { sameMonth } from "@/lib/dates";
+import { sameMonth, yearMonthText } from "@/lib/dates";
 import type { ExportBlockKey } from "@/lib/engine/beforeExport";
 import { he } from "@/lib/i18n/he";
 import type { RefusedMonth } from "@/lib/refusalView";
@@ -153,7 +153,7 @@ function fileHref(workerId: string, report: string, year?: number): string {
 function monthHref(workerId: string, month: YearMonth, notes = true): string {
   const query = new URLSearchParams({
     worker: workerId,
-    month: `${month.year}-${String(month.month).padStart(2, "0")}`,
+    month: yearMonthText(month),
   });
   if (notes) query.set("notes", "1");
   return `/month/export/file?${query.toString()}`;
@@ -162,7 +162,7 @@ function monthHref(workerId: string, month: YearMonth, notes = true): string {
 /** The confirmation screen, opened on one month: what a month nobody has
  * confirmed offers in place of its file (specs.md items 4, 17). */
 function confirmHref(month: YearMonth): string {
-  return `/month/export?month=${month.year}-${String(month.month).padStart(2, "0")}`;
+  return `/month/export?month=${yearMonthText(month)}`;
 }
 
 export function ReportsScreen({ household }: ReportsScreenProps) {
@@ -400,7 +400,7 @@ export function ReportsScreen({ household }: ReportsScreenProps) {
                           </span>
                         )}
                         <Link
-                          href={`/month/payslip?month=${entry.month.year}-${String(entry.month.month).padStart(2, "0")}`}
+                          href={`/month/payslip?month=${yearMonthText(entry.month)}`}
                           className="py-1 text-lead whitespace-nowrap text-ink-soft hover:text-forest"
                         >
                           <Bidi>{words.previousMonths.payslip}</Bidi>

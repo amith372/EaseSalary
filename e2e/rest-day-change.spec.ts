@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
   openSettingsGroups,
+  settled,
   switchToTestWorker,
   useHousehold,
 } from "./household";
@@ -52,12 +53,6 @@ const AUGUST = "2026-08";
  * and after. */
 const VACATION_BEFORE = 15.5;
 const VACATION_AFTER = 14.5;
-
-/** Wait until the server action has come back — the screen says so with
- * `aria-busy`, so this is the screen's own signal and not a sleep. */
-async function settled(page: Page): Promise<void> {
-  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
-}
 
 /** Marks one Saturday as a free rest day, through the calendar, as a user
  * does. */

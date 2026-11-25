@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import {
   openPaymentSections,
   openSettingsForTestWorker,
+  settled,
   switchToTestWorker,
   useHousehold,
 } from "./household";
@@ -42,12 +43,6 @@ import { he } from "../src/lib/i18n/he";
  */
 
 const RUN = Date.now().toString(36);
-
-/** The screen's own signal that a server action has come back, and not a
- * sleep: a control dims and says `aria-busy` while one is in flight. */
-async function settled(page: Page): Promise<void> {
-  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
-}
 
 /** Flips the one chip that records the gender, on the only screen that changes
  * a worker's terms (`household.ts`). */

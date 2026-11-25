@@ -8,7 +8,7 @@ import { busyAttrs, primaryButtonClass } from "@/components/Field";
 import { MoneyValue } from "@/components/MoneyValue";
 import { useOneAtATime } from "@/components/useAction";
 import { confirmMonths } from "@/app/workers/[id]/actions";
-import { monthOf, sameMonth } from "@/lib/dates";
+import { monthOf, sameMonth, yearMonthText } from "@/lib/dates";
 import { monthLabel } from "@/lib/dateLabels";
 import type { BulkConfirmVerdict } from "@/lib/engine/bulkConfirm";
 import type { MonthState } from "@/lib/engine/monthState";
@@ -184,12 +184,12 @@ export function MonthsSection({
         ) : (
           <ul className="flex flex-col">
             {months.map((one) => {
-              const id = `month-${monthParam(one.month)}`;
+              const id = `month-${yearMonthText(one.month)}`;
               const why = cannotBecause(one);
               return (
                 <li
-                  key={monthParam(one.month)}
-                  data-month={monthParam(one.month)}
+                  key={yearMonthText(one.month)}
+                  data-month={yearMonthText(one.month)}
                   className="border-t border-line-soft first:border-t-0"
                 >
                   {/* **The tick sits beside the link and not inside it.** The
@@ -218,7 +218,7 @@ export function MonthsSection({
                       <span aria-hidden="true" className="ms-4.5 size-4.5 flex-none sm:ms-6" />
                     )}
                     <Link
-                      href={`/month/payslip?month=${monthParam(one.month)}`}
+                      href={`/month/payslip?month=${yearMonthText(one.month)}`}
                       className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4.5 gap-y-2 py-3 transition-colors hover:bg-tint sm:py-3.5"
                     >
                       <span
@@ -375,12 +375,6 @@ function sentenceFor(
 ): string {
   const words = he.workers.profile.months.confirm.cannot;
   return why === "openSickSpell" ? words.openSickSpell(gender) : words[why];
-}
-
-/** A month as both this screen and `/reports` spell it in an address: `YYYY-MM`
- * sorts as the date does and the two cannot spell it two ways. */
-function monthParam(month: YearMonth): string {
-  return `${month.year}-${String(month.month).padStart(2, "0")}`;
 }
 
 /**

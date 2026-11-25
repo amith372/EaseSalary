@@ -186,10 +186,12 @@ export async function leaveTheIntroduction(page: Page): Promise<void> {
 /**
  * Waits until a change has reached the store and come back.
  *
- * The pressed control says it is working with `aria-busy`, and an assertion made
- * inside that window races a write no user can race: a navigation in the same
- * tick as a submit cancels the request the submit made, and the assertion then
- * fails on a row that is correctly absent rather than on a wrong figure.
+ * **This is not a sleep and it is not flake management.** The pressed control
+ * says it is working with `aria-busy`, and an assertion made inside that window
+ * races a write no user can race: a navigation in the same tick as a submit
+ * cancels the request the submit made, and the assertion then fails on a row
+ * that is correctly absent rather than on a wrong figure. A user does not move
+ * faster than the screen tells them it is saving, so neither does a spec.
  */
 export async function settled(page: Page): Promise<void> {
   await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);

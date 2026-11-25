@@ -281,10 +281,11 @@ function buildLines(
 
   // Column F — the pay for rest days and holidays, both at the rest-day rate,
   // and each day paid once between the two lines. `leave.ts` owns that
-  // division: a rest day they worked which is also a holiday they worked are left
-  // with the holiday line and taken out of the rest days here, because both
-  // lines pay the same rate off the same date and item 9 says the day is paid
-  // once. `counts.restDaysWorked` stays the true count of rest days attended.
+  // division, and it makes it before this line is drawn: a holiday falling on
+  // the weekly rest day is not a holiday at all (item 9), so it never reaches
+  // the holiday line and there is nothing to take out of the rest days here.
+  // That is why `restDayUnitsOf` is the count itself — `counts.restDaysWorked`
+  // is already the days this line is meant to pay.
   const restDayUnits = restDayUnitsOf(counts.restDaysWorked);
   if (restDayUnits > 0) {
     drafts.push({

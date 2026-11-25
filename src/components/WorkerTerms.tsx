@@ -828,7 +828,7 @@ export function SalaryControl({
             {changes.map((change) => (
               <li
                 key={`${change.from.year}-${change.from.month}`}
-                data-salary-change={`${change.from.year}-${String(change.from.month).padStart(2, "0")}`}
+                data-salary-change={yearMonthText(change.from)}
                 className={[
                   "flex flex-wrap items-baseline gap-1.5",
                   compareMonth(change.from, month) > 0 ? "text-ink-mute" : "",

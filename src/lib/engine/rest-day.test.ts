@@ -6,7 +6,8 @@ import { calculateMonth } from "@/lib/engine/month";
 import { InvalidMonthError, validateMonth } from "@/lib/engine/validate";
 import { snapshotTerms} from "@/lib/engine/types";
 import type { ClosedMonthFacts, ClosedSpan, WorkerTerms } from "@/lib/engine/types";
-import type { MonthResult, YearMonth } from "@/lib/types";
+import type { YearMonth } from "@/lib/types";
+import { columnTotal } from "@/lib/engine/subtotals.fixture";
 
 /**
  * The weekly rest day generalised: a Friday-resting and a Sunday-resting worker
@@ -122,12 +123,6 @@ function facts(
   };
 }
 
-function columnTotal(result: MonthResult, column: string): number {
-  return result.lines
-    .filter((line) => line.column === column)
-    .reduce((total, line) => total + (line.amount ?? 0), 0);
-}
-
 describe("a Friday-resting worker, August 2025 (specs.md items 5, 14)", () => {
   const worker = terms({ restDay: FRIDAY });
   const result = calculateMonth(facts(worker, AUGUST_2025), worker);
@@ -205,7 +200,6 @@ describe("a Sunday-resting worker, March 2026 (specs.md items 5, 14)", () => {
     expect(march.gross).toBe(835400);
   });
 });
-
 
 /**
  * A rest day inside a spell of sickness advances the tier without being paid

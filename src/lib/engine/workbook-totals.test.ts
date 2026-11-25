@@ -5,7 +5,7 @@ import {
   workbookFacts,
   workbookWorker,
 } from "@/lib/engine/workbook.fixture";
-import type { MonthResult } from "@/lib/types";
+import { columnTotal } from "@/lib/engine/subtotals.fixture";
 
 /**
  * The four figures of criterion 1, checked against fifteen months instead of
@@ -26,12 +26,6 @@ import type { MonthResult } from "@/lib/types";
  * from the calendar year rather than from the month (`חודש  1.26` to
  * `חודש  3.26` are still at the 2025 wage).
  */
-
-function columnTotal(result: MonthResult, column: string): number {
-  return result.lines
-    .filter((line) => line.column === column)
-    .reduce((total, line) => total + (line.amount ?? 0), 0);
-}
 
 describe("the family's own months, to the shekel", () => {
   for (const m of WORKBOOK_MONTHS) {

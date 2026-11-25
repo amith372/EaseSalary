@@ -1,5 +1,5 @@
 ﻿import { expect, test, type Page } from "@playwright/test";
-import { switchToTestWorker, openSettingsForTestWorker, openPaymentSections } from "./household";
+import { openPaymentSections, openSettingsForTestWorker, settled, switchToTestWorker } from "./household";
 import { SATURDAY } from "../src/lib/dates";
 import { he } from "../src/lib/i18n/he";
 import { formatAgorot } from "../src/lib/money";
@@ -92,10 +92,6 @@ async function useHousehold(page: Page, label: string): Promise<void> {
       url: "http://localhost:3000",
     },
   ]);
-}
-
-async function settled(page: Page): Promise<void> {
-  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
 }
 
 /** One row of the month screen's calculation, by the key the engine gives it. */

@@ -20,7 +20,8 @@ import type {
 import { InvalidMonthError, validateMonth } from "@/lib/engine/validate";
 import { he } from "@/lib/i18n/he";
 import { shekelsUp } from "@/lib/money";
-import type { MonthResult, YearMonth } from "@/lib/types";
+import type { YearMonth } from "@/lib/types";
+import { columnTotal } from "@/lib/engine/subtotals.fixture";
 
 /**
  * Column H, and the national-insurance estimate that sits beside it without
@@ -128,12 +129,6 @@ function facts(payments: ThirdPartyPayment[] = []): ClosedMonthFacts {
     incomeTaxAgorot: 0,
     overrides: {},
   };
-}
-
-function columnTotal(result: MonthResult, column: string): number {
-  return result.lines
-    .filter((line) => line.column === column)
-    .reduce((total, line) => total + (line.amount ?? 0), 0);
 }
 
 // Read from the engine's own list rather than kept by hand here. A second copy

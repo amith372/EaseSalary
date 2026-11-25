@@ -7,7 +7,6 @@ import {
   holidayAllowanceFor,
   holidayDaysOf,
   holidayDaysWorked,
-  restDayUnitsOf,
 } from "@/lib/engine/leave";
 import { lineKeys } from "@/lib/engine/lines";
 import { calculateMonth } from "@/lib/engine/month";
@@ -15,6 +14,7 @@ import { snapshotTerms} from "@/lib/engine/types";
 import type { ClosedMonthFacts, ClosedSpan, WorkerTerms } from "@/lib/engine/types";
 import { validateMonth } from "@/lib/engine/validate";
 import type { MonthResult, YearMonth } from "@/lib/types";
+import { columnTotal } from "@/lib/engine/subtotals.fixture";
 
 /**
  * Leave: the holidays that are paid, the entitlement they are drawn from, the
@@ -119,12 +119,6 @@ function unitsOf(result: MonthResult, key: string): number | null | undefined {
   return result.lines.find((line) => line.key === key)?.units;
 }
 
-function columnTotal(result: MonthResult, column: string): number {
-  return result.lines
-    .filter((line) => line.column === column)
-    .reduce((total, line) => total + (line.amount ?? 0), 0);
-}
-
 describe("a holiday changes the money and never the count (items 5, 9)", () => {
   // An ordinary August: nothing marked, all five rest days worked.
   const bare = calculateMonth(facts([]), terms());
@@ -184,7 +178,6 @@ describe("a holiday on her weekly rest day is not a holiday (specs.md item 9)", 
     // would carry at zero is a payment the family would look for.
     expect(unitsOf(result, lineKeys.holidaysWorked)).toBeUndefined();
     expect(unitsOf(result, lineKeys.restDays)).toBe(5);
-    expect(restDayUnitsOf(5)).toBe(5);
   });
 
   /**

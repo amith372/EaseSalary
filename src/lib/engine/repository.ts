@@ -1,4 +1,4 @@
-import { compareMonth, eachMonth, monthOf } from "@/lib/dates";
+import { compareMonth, eachMonth, monthOf, yearMonthText } from "@/lib/dates";
 import { salaryFor } from "@/lib/engine/salary";
 import { SEEDED_RATES, rateInForce, withFetchedRate } from "@/lib/datedRates";
 import type { DatedRate, RateKey } from "@/lib/datedRates";
@@ -493,10 +493,6 @@ function spansOf(spans: MonthSpan[], month: YearMonth): MonthSpan[] {
   return spans.filter((span) => overlapsMonth(span, month));
 }
 
-function monthKey(month: YearMonth): string {
-  return `${month.year}-${String(month.month).padStart(2, "0")}`;
-}
-
 /**
  * Tells the months a span covers that they changed.
  *
@@ -515,7 +511,7 @@ function touchMonthsOf(row: WorkerRow, spans: MonthSpan[]): void {
   const at = new Date().toISOString();
   for (const span of spans) {
     for (const month of eachMonth(monthOf(span.from), monthOf(span.to ?? span.from))) {
-      const record = row.months.get(monthKey(month));
+      const record = row.months.get(yearMonthText(month));
       if (record !== undefined) record.updatedAt = at;
     }
   }
@@ -733,7 +729,7 @@ export function createInMemoryRepository(
 
     async getMonth(workerId, month) {
       const row = rowOf(workerId);
-      const record = row.months.get(monthKey(month));
+      const record = row.months.get(yearMonthText(month));
       return record === undefined ? null : factsOf(row, record);
     },
 
@@ -754,7 +750,7 @@ export function createInMemoryRepository(
 
     async saveMonthIfUnchanged(workerId, record, seenAt) {
       const row = rowOf(workerId);
-      const before = row.months.get(monthKey(record.month));
+      const before = row.months.get(yearMonthText(record.month));
       // `undefined` on both sides is the insert case and matches: the caller
       // read no month there and none has appeared since. A row that appeared,
       // or one whose stamp moved, is the same refusal — the read the caller
@@ -767,7 +763,7 @@ export function createInMemoryRepository(
     async saveMonths(workerId, records) {
       const row = rowOf(workerId);
       for (const record of records) {
-        const key = monthKey(record.month);
+        const key = yearMonthText(record.month);
         const before = row.months.get(key);
         row.months.set(key, {
           ...structuredClone(record),
@@ -904,7 +900,7 @@ export function createInMemoryRepository(
       spans: structuredClone(seed.spans?.[profile.id] ?? []),
       months: new Map(
         (seed.months?.[profile.id] ?? []).map((record) => [
-          monthKey(record.month),
+          yearMonthText(record.month),
           {
             ...structuredClone(record),
             // A seeded month was not edited after it was confirmed, so the two

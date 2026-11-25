@@ -1,5 +1,5 @@
 ﻿import { expect, test, type Page } from "@playwright/test";
-import { switchToTestWorker, openPaymentSections, openSettingsGroups } from "./household";
+import { openPaymentSections, openSettingsGroups, settled, switchToTestWorker } from "./household";
 import { he } from "../src/lib/i18n/he";
 import { formatAgorot } from "../src/lib/money";
 
@@ -32,10 +32,6 @@ async function useHousehold(page: Page, label: string): Promise<void> {
       url: "http://localhost:3000",
     },
   ]);
-}
-
-async function settled(page: Page): Promise<void> {
-  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
 }
 
 test.describe("the worker's own page", () => {

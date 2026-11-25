@@ -1,5 +1,5 @@
 ﻿import { expect, test, type Page } from "@playwright/test";
-import { switchToTestWorker, TODAY } from "./household";
+import { settled, switchToTestWorker, TODAY } from "./household";
 import { monthOf } from "../src/lib/dates";
 import { fullDayLabel } from "../src/lib/dateLabels";
 import { he } from "../src/lib/i18n/he";
@@ -66,10 +66,6 @@ async function useHousehold(page: Page, label: string): Promise<void> {
       url: "http://localhost:3000",
     },
   ]);
-}
-
-async function settled(page: Page): Promise<void> {
-  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
 }
 
 /** The month the suite runs in, as `YYYY-MM` — the month the spell is open in. */

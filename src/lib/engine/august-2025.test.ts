@@ -6,6 +6,7 @@ import type { ClosedMonthFacts, ClosedSpan, WorkerTerms } from "@/lib/engine/typ
 import { he } from "@/lib/i18n/he";
 import { formatAgorot, formatDays, shekelsUp } from "@/lib/money";
 import type { MonthResult } from "@/lib/types";
+import { columnTotal } from "@/lib/engine/subtotals.fixture";
 
 /**
  * The known case (specs.md Part 4). Every expected figure below is quoted from
@@ -100,12 +101,6 @@ const terms: WorkerTerms = {
     advances: [{ number: 1, principalAgorot: 1000000, repaidAgorot: 0 }],
   },
 };
-
-function columnTotal(result: MonthResult, column: string): number {
-  return result.lines
-    .filter((line) => line.column === column)
-    .reduce((total, line) => total + (line.amount ?? 0), 0);
-}
 
 describe("August 2025, to the shekel and with no tolerance (specs.md Part 4)", () => {
   const result = calculateMonth(facts, terms);

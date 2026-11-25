@@ -1,5 +1,5 @@
 ﻿import { expect, test, type Page } from "@playwright/test";
-import { switchToTestWorker, openSettingsForTestWorker, openPaymentSections, openSettingsGroups, useToday, TODAY } from "./household";
+import { openPaymentSections, openSettingsForTestWorker, openSettingsGroups, settled, switchToTestWorker, TODAY, useToday } from "./household";
 import { FRIDAY, SATURDAY, addMonths, monthOf, yearMonthText } from "../src/lib/dates";
 import { fullDayLabel, monthLabel } from "../src/lib/dateLabels";
 import { he, type Said } from "../src/lib/i18n/he";
@@ -114,22 +114,6 @@ function monthShift(months: number): string {
  * prefix is the whole of what a test can name. */
 function standingLines(page: Page) {
   return page.locator('[data-row^="standing."]');
-}
-
-/**
- * Wait until the change reaching the store has come back.
- *
- * **This is not a sleep and it is not flake management.** The profile and the
- * payments screen both dim while a server action is in flight and say so with
- * `aria-busy` (`WorkerProfileScreen`, `PaymentsScreen`), and a spec that
- * navigated away in that window would be asking the next page about a write
- * that had not landed — which is a race the *test* invented and not one the
- * user can meet, since a user does not move faster than the screen tells them
- * it is saving. Every gesture below is followed by this before anything is
- * asserted or any page is opened.
- */
-async function settled(page: Page): Promise<void> {
-  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
 }
 
 /**

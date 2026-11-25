@@ -1,5 +1,5 @@
 ﻿import { expect, test, type Page } from "@playwright/test";
-import { switchToTestWorker, openSettingsForTestWorker, TODAY } from "./household";
+import { openSettingsForTestWorker, settled, switchToTestWorker, TODAY } from "./household";
 import { addMonths, monthOf, SATURDAY } from "../src/lib/dates";
 import { he } from "../src/lib/i18n/he";
 import { weekdayDayLabel } from "../src/lib/dateLabels";
@@ -103,13 +103,6 @@ async function useHousehold(page: Page, label: string): Promise<void> {
       url: "http://localhost:3000",
     },
   ]);
-}
-
-/** Wait until the change reaching the store has come back. The picker dims and
- * says `aria-busy` while a server action is in flight, so this is the screen's
- * own signal and not a sleep. */
-async function settled(page: Page): Promise<void> {
-  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
 }
 
 function holidayRow(page: Page, date: string) {

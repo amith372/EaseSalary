@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import {
   openSettingsForTestWorker,
   openSettingsGroups,
+  settled,
   switchToTestWorker,
   TODAY,
 } from "./household";
@@ -87,10 +88,6 @@ async function failTheWageSource(
   await page.context().addCookies([
     { name: SCRAPE_FAILURE_COOKIE, value: kind, url: "http://localhost:3000" },
   ]);
-}
-
-async function settled(page: Page): Promise<void> {
-  await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
 }
 
 /** The `openSpell` seed, which is the one household here that arrives with the
