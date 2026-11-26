@@ -58,6 +58,10 @@ if (!url || !publishable || !serviceRole) {
 const password = randomUUID();
 const address = `repository-check-${Date.now()}@easesalary.test`;
 
+/** When this file began, for the one assertion whose expected value is a clock
+ * rather than a fixture. */
+const startedAt = Date.now();
+
 let userId: string;
 let client: SupabaseClient;
 let repository: SalaryRepository;
@@ -373,7 +377,15 @@ describe("the spans and the months", () => {
     ]);
 
     const january = await repository.getMonth(profile.id, { year: 2026, month: 1 });
-    expect(january).toEqual({ ...aMonth(2026, 1), spans: [] });
+    // `updatedAt` is the one field on the way out that was never on the way in:
+    // `MonthRecord` omits it and the `months_touch_updated_at` trigger sets it,
+    // so it has no expected value and is held against the clock instead. The
+    // window is wide because the stamp is Postgres's `now()` and the bound is
+    // this machine's, and the two are not the same clock.
+    const { updatedAt, ...facts } = january ?? {};
+    expect(facts).toEqual({ ...aMonth(2026, 1), spans: [] });
+    expect(Date.parse(updatedAt ?? "")).toBeGreaterThan(startedAt - 5 * 60_000);
+    expect(Date.parse(updatedAt ?? "")).toBeLessThan(Date.now() + 5 * 60_000);
   });
 
   test("a month with no recuperation rate comes back without one, rather than with a zero", async () => {
